@@ -1,1 +1,456 @@
 //! Domotique par Home Assistant.
+//!
+//! Les états arrivent par WebSocket ; les actions partent par l'API REST, dont la
+//! réponse confirme le résultat. Le modèle ne voit que les entités permises, et
+//! une action sensible attend toujours un toucher à l'écran.
+
+#[allow(clippy::pedantic, reason = "code généré")]
+mod bindings {
+    wit_bindgen::generate!({ path: "../../wit", world: "module" });
+}
+mod home;
+
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
+
+use bindings::{Guest, Reply};
+use home::{ACTIONS, Entity, Patterns, Rules, Service, search, service, tap};
+use serde_json::{Value, json};
+
+/// Validité d'une confirmation : un bouton oublié à l'écran ne doit plus rien ouvrir.
+const CONFIRM_DELAY: Duration = Duration::from_mins(2);
+
+/// Identifiants des messages WebSocket envoyés à la connexion.
+const GET_STATES: u64 = 1;
+const SUBSCRIBE: u64 = 2;
+
+struct Pending {
+    id: u64,
+    service: Service,
+    since: Instant,
+}
+
+#[derive(Default)]
+struct Home {
+    url: String,
+    token: String,
+    rules: Rules,
+    tiles: Patterns,
+    entities: BTreeMap<String, Entity>,
+    socket: Option<u32>,
+    /// Vrai quand les états arrivent en direct.
+    live: bool,
+    rejected: bool,
+    pending: Option<Pending>,
+    next: u64,
+}
+
+thread_local! {
+    static HOME: RefCell<Home> = RefCell::default();
+}
+
+struct HomeAssistant;
+
+impl Guest for HomeAssistant {
+    fn describe() -> String {
+        json!({
+            "name": "Maison",
+            "version": env!("CARGO_PKG_VERSION"),
+            "description": "Lumières, capteurs, chauffage et serrures de Home Assistant.",
+            "refresh_seconds": 60,
+            "settings": [
+                { "key": "url", "label": "Adresse de Home Assistant", "kind": "url",
+                  "default": "http://homeassistant.local:8123" },
+                { "key": "token", "label": "Jeton d'accès longue durée", "kind": "secret" },
+                { "key": "visible", "label": "Entités visibles (« sensor.* », « light.salon »)",
+                  "default": "climate.*, weather.*" },
+                { "key": "controllable", "label": "Entités commandables", "default": "light.*, scene.*" },
+                { "key": "confirm", "label": "Entités à confirmer à l'écran, en plus des serrures, alarmes et portes" },
+                { "key": "tiles", "label": "Entités affichées en permanence" }
+            ],
+            "tools": [
+                {
+                    "name": "find",
+                    "description": "Cherche des appareils et capteurs de la maison et donne leur état. \
+                                    À appeler avant « control » pour connaître l'identifiant exact.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": { "type": "string", "description": "Mots du nom, par exemple « lampe salon ». Vide pour tout lister." }
+                        }
+                    }
+                },
+                {
+                    "name": "control",
+                    "description": "Commande un appareil de la maison. Une serrure, une alarme ou un garage \
+                                    attend ensuite une confirmation à l'écran.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "entity_id": { "type": "string", "description": "Identifiant donné par « find »" },
+                            "action": { "type": "string", "enum": ACTIONS },
+                            "value": { "type": "number", "description": "Pourcentage pour set_brightness, degrés pour set_temperature" }
+                        },
+                        "required": ["entity_id", "action"]
+                    }
+                }
+            ]
+        })
+        .to_string()
+    }
+
+    fn init(config: String) -> Result<(), String> {
+        let config = parse(&config)?;
+        let text = |key: &str| config[key].as_str().unwrap_or_default().trim().to_owned();
+        let (url, token) = (text("url"), text("token"));
+        if !url.starts_with("http://") && !url.starts_with("https://") {
+            return Err("l'adresse doit commencer par http:// ou https://".to_owned());
+        }
+        if token.is_empty() {
+            return Err("indique un jeton d'accès".to_owned());
+        }
+        HOME.set(Home {
+            url: url.trim_end_matches('/').to_owned(),
+            token,
+            rules: Rules {
+                visible: Patterns::parse(&text("visible")),
+                controllable: Patterns::parse(&text("controllable")),
+                confirm: Patterns::parse(&text("confirm")),
+            },
+            tiles: Patterns::parse(&text("tiles")),
+            ..Home::default()
+        });
+        Ok(())
+    }
+
+    fn call(tool: String, args: String) -> Result<Reply, String> {
+        let args = parse(&args)?;
+        load()?;
+        match tool.as_str() {
+            "find" => Ok(find(args["query"].as_str().unwrap_or_default())),
+            "control" => control(&args),
+            _ => Err(format!("outil inconnu : {tool}")),
+        }
+    }
+
+    fn refresh() -> Result<String, String> {
+        connect()?;
+        HOME.with_borrow(|home| Ok(tile(home).to_string()))
+    }
+
+    fn on_action(id: String) -> Result<(), String> {
+        let (kind, target) = id.split_once(':').ok_or("bouton inconnu")?;
+        match kind {
+            "confirm" => {
+                let pending = HOME.with_borrow_mut(|home| {
+                    // Un ancien bouton ne touche pas à la demande en cours.
+                    home.pending
+                        .take_if(|pending| pending.id.to_string() == target)
+                });
+                let pending = pending
+                    .filter(|pending| pending.since.elapsed() < CONFIRM_DELAY)
+                    .ok_or("cette confirmation a expiré")?;
+                send(&pending.service)
+            }
+            "cancel" => {
+                HOME.with_borrow_mut(|home| {
+                    home.pending
+                        .take_if(|pending| pending.id.to_string() == target)
+                });
+                Ok(())
+            }
+            "tap" => {
+                let entity = allowed(target)?;
+                let action = tap(&entity).ok_or("cet appareil ne se commande pas ainsi")?;
+                let service = service(&entity, action, None)?;
+                if HOME.with_borrow(|home| home.rules.is_sensitive(&entity)) {
+                    // La tuile montre alors les boutons de confirmation.
+                    hold(service);
+                    Ok(())
+                } else {
+                    send(&service)
+                }
+            }
+            _ => Err("bouton inconnu".to_owned()),
+        }
+    }
+
+    fn on_message(socket: u32, message: String) -> bool {
+        let Ok(message) = parse(&message) else {
+            return false;
+        };
+        HOME.with_borrow_mut(|home| home.receive(socket, &message))
+    }
+
+    fn on_close(socket: u32) {
+        HOME.with_borrow_mut(|home| {
+            if home.socket == Some(socket) {
+                home.socket = None;
+                home.live = false;
+            }
+        });
+    }
+}
+
+bindings::export!(HomeAssistant with_types_in bindings);
+
+impl Home {
+    /// Traite un message WebSocket ; vrai si la tuile peut avoir changé.
+    fn receive(&mut self, socket: u32, message: &Value) -> bool {
+        match message["type"].as_str().unwrap_or_default() {
+            "auth_required" => {
+                let auth = json!({ "type": "auth", "access_token": self.token });
+                transmit(socket, &auth);
+                false
+            }
+            "auth_ok" => {
+                transmit(socket, &json!({ "id": GET_STATES, "type": "get_states" }));
+                transmit(
+                    socket,
+                    &json!({ "id": SUBSCRIBE, "type": "subscribe_events", "event_type": "state_changed" }),
+                );
+                false
+            }
+            "auth_invalid" => {
+                bindings::log("Home Assistant refuse le jeton d'accès");
+                self.rejected = true;
+                true
+            }
+            "result" if message["id"] == GET_STATES => {
+                self.live = message["success"] == true;
+                self.replace(&message["result"]);
+                true
+            }
+            "event" => {
+                let data = &message["event"]["data"];
+                let id = data["entity_id"].as_str().unwrap_or_default();
+                if !self.rules.is_visible(id) {
+                    return false;
+                }
+                match Entity::parse(&data["new_state"]) {
+                    Some(entity) => {
+                        let shown = self.tiles.matches(id);
+                        let old = self.entities.insert(id.to_owned(), entity);
+                        shown && old.as_ref() != self.entities.get(id)
+                    }
+                    None => self.entities.remove(id).is_some(),
+                }
+            }
+            _ => false,
+        }
+    }
+
+    fn replace(&mut self, states: &Value) {
+        self.entities = states
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Entity::parse)
+            .filter(|entity| self.rules.is_visible(&entity.id))
+            .map(|entity| (entity.id.clone(), entity))
+            .collect();
+    }
+}
+
+fn parse(json: &str) -> Result<Value, String> {
+    serde_json::from_str(json).map_err(|error| format!("réponse illisible : {error}"))
+}
+
+fn transmit(socket: u32, message: &Value) {
+    if let Err(error) = bindings::ws_send(socket, &message.to_string()) {
+        bindings::log(&format!("envoi impossible à Home Assistant : {error}"));
+    }
+}
+
+/// Ouvre le WebSocket s'il est fermé.
+fn connect() -> Result<(), String> {
+    let address = HOME.with_borrow(|home| {
+        let needed = home.socket.is_none() && !home.rejected;
+        // `http` devient `ws`, et `https` devient `wss`.
+        needed.then(|| format!("ws{}/api/websocket", home.url.trim_start_matches("http")))
+    });
+    if let Some(address) = address {
+        let socket = bindings::ws_connect(&address)?;
+        HOME.with_borrow_mut(|home| home.socket = Some(socket));
+    }
+    Ok(())
+}
+
+/// Lit les états par l'API REST tant que le direct n'est pas établi.
+fn load() -> Result<(), String> {
+    if HOME.with_borrow(|home| home.live) {
+        return Ok(());
+    }
+    let states = parse(&request("GET", "states", None)?)?;
+    HOME.with_borrow_mut(|home| home.replace(&states));
+    Ok(())
+}
+
+fn request(method: &str, path: &str, body: Option<&Value>) -> Result<String, String> {
+    let (url, token) = HOME.with_borrow(|home| (home.url.clone(), home.token.clone()));
+    let headers = [
+        ("Authorization".to_owned(), format!("Bearer {token}")),
+        ("Content-Type".to_owned(), "application/json".to_owned()),
+    ];
+    let body = body.map(Value::to_string);
+    bindings::http_request(
+        method,
+        &format!("{url}/api/{path}"),
+        &headers,
+        body.as_deref(),
+    )
+    .map_err(|error| {
+        if error.starts_with("HTTP 401") {
+            "Home Assistant refuse le jeton d'accès".to_owned()
+        } else {
+            format!("Home Assistant : {error}")
+        }
+    })
+}
+
+fn send(service: &Service) -> Result<(), String> {
+    let path = format!("services/{}", service.path);
+    let changed = parse(&request("POST", &path, Some(&service.body))?)?;
+    HOME.with_borrow_mut(|home| {
+        for entity in changed
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Entity::parse)
+        {
+            if home.rules.is_visible(&entity.id) {
+                home.entities.insert(entity.id.clone(), entity);
+            }
+        }
+    });
+    Ok(())
+}
+
+fn hold(service: Service) -> u64 {
+    HOME.with_borrow_mut(|home| {
+        home.next += 1;
+        home.pending = Some(Pending {
+            id: home.next,
+            service,
+            since: Instant::now(),
+        });
+        home.next
+    })
+}
+
+/// Rend l'entité si elle est commandable, sans dire si une autre existe.
+fn allowed(id: &str) -> Result<Entity, String> {
+    HOME.with_borrow(|home| {
+        home.entities
+            .get(id)
+            .filter(|_| home.rules.controllable.matches(id))
+            .cloned()
+            .ok_or_else(|| format!("appareil inconnu ou non commandable : {id}"))
+    })
+}
+
+fn find(query: &str) -> Reply {
+    HOME.with_borrow(|home| {
+        let found = search(&home.entities, query);
+        if found.is_empty() {
+            return Reply {
+                summary: "Aucun appareil permis ne correspond.".to_owned(),
+                widgets: String::new(),
+            };
+        }
+        let lines: Vec<String> = found
+            .iter()
+            .map(|entity| format!("{} ({}) : {}", entity.name, entity.id, entity.readable()))
+            .collect();
+        let rows: Vec<Value> = found
+            .iter()
+            .map(|entity| json!([entity.name, entity.readable()]))
+            .collect();
+        Reply {
+            summary: lines.join("\n"),
+            widgets: json!([{ "type": "table", "title": "Appareils",
+                "columns": ["Nom", "État"], "rows": rows }])
+            .to_string(),
+        }
+    })
+}
+
+fn control(args: &Value) -> Result<Reply, String> {
+    let entity = allowed(args["entity_id"].as_str().unwrap_or_default())?;
+    let action = args["action"].as_str().unwrap_or_default();
+    let service = service(&entity, action, args["value"].as_f64())?;
+    if HOME.with_borrow(|home| home.rules.is_sensitive(&entity)) {
+        let label = service.label.clone();
+        let id = hold(service);
+        return Ok(Reply {
+            summary: format!(
+                "Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran."
+            ),
+            widgets: Value::Array(vec![confirmation(id, &label)]).to_string(),
+        });
+    }
+    send(&service)?;
+    let state = HOME.with_borrow(|home| home.entities.get(&entity.id).map(Entity::readable));
+    Ok(Reply {
+        summary: format!(
+            "Fait. {} : {}",
+            service.label,
+            state.unwrap_or_else(|| entity.readable())
+        ),
+        widgets: String::new(),
+    })
+}
+
+fn confirmation(id: u64, label: &str) -> Value {
+    json!({ "type": "actions", "title": "Confirmation", "actions": [
+        { "id": format!("confirm:{id}"), "label": label, "tone": "danger" },
+        { "id": format!("cancel:{id}"), "label": "Annuler" },
+    ]})
+}
+
+fn tile(home: &Home) -> Value {
+    if home.rejected {
+        return json!([{ "type": "text", "title": "Home Assistant",
+            "body": "Le jeton d'accès est refusé. Corrige-le dans l'administration." }]);
+    }
+    let mut widgets = Vec::new();
+    let pending = home.pending.as_ref();
+    if let Some(pending) = pending.filter(|pending| pending.since.elapsed() < CONFIRM_DELAY) {
+        widgets.push(confirmation(pending.id, &pending.service.label));
+    }
+    let shown = home
+        .entities
+        .values()
+        .filter(|entity| !home.tiles.is_empty() && home.tiles.matches(&entity.id));
+    let mut buttons = Vec::new();
+    let mut rows = Vec::new();
+    for entity in shown {
+        let label = format!("{} : {}", entity.name, entity.readable());
+        if home.rules.controllable.matches(&entity.id) && tap(entity).is_some() {
+            let tone = if entity.state == "on" {
+                "good"
+            } else {
+                "neutral"
+            };
+            buttons
+                .push(json!({ "id": format!("tap:{}", entity.id), "label": label, "tone": tone }));
+        } else if entity.unit.is_empty() {
+            rows.push(json!([entity.name, entity.readable()]));
+        } else {
+            widgets.push(json!({ "type": "kpi", "title": entity.name,
+                "value": entity.state.replace('.', ","), "unit": entity.unit }));
+        }
+    }
+    if !rows.is_empty() {
+        widgets.push(
+            json!({ "type": "table", "title": "États", "columns": ["Nom", "État"], "rows": rows }),
+        );
+    }
+    if !buttons.is_empty() {
+        widgets.push(json!({ "type": "actions", "title": "Commandes", "actions": buttons }));
+    }
+    // L'hôte refuse une tuile de plus de 24 blocs.
+    widgets.truncate(24);
+    Value::Array(widgets)
+}
