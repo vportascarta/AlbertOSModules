@@ -65,13 +65,19 @@ impl Guest for HomeAssistant {
                 { "key": "token", "label": "Jeton d'accès longue durée", "kind": "secret" },
                 { "key": "visible", "label": "Entités visibles (« sensor.* », « light.salon »)",
                   "default": "climate.*, weather.*" },
-                { "key": "controllable", "label": "Entités commandables", "default": "light.*, scene.*" },
-                { "key": "confirm", "label": "Entités à confirmer à l'écran, en plus des serrures, alarmes et portes" },
+                { "key": "controllable", "label": "Entités commandables", "default": "light.*, scene.*", "tool": "control" },
+                { "key": "scenes", "label": "Scènes, scripts et boutons", "kind": "choice", "default": "ask", "tool": "control",
+                  "options": [
+                      { "value": "ask", "label": "Demander à l'écran : ils peuvent déverrouiller une porte" },
+                      { "value": "free", "label": "Lancer sans demander" }
+                  ] },
+                { "key": "confirm", "label": "Autres entités à confirmer à l'écran", "tool": "control" },
                 { "key": "tiles", "label": "Entités affichées en permanence" }
             ],
             "tools": [
                 {
                     "name": "find",
+                    "title": "Chercher un appareil",
                     "description": "Cherche des appareils et capteurs de la maison et donne leur état. \
                                     À appeler avant « control » pour connaître l'identifiant exact.",
                     "parameters": {
@@ -83,6 +89,7 @@ impl Guest for HomeAssistant {
                 },
                 {
                     "name": "control",
+                    "title": "Commander un appareil",
                     "description": "Commande un appareil de la maison. Une serrure, une alarme ou un garage \
                                     attend ensuite une confirmation à l'écran.",
                     "parameters": {
@@ -117,6 +124,8 @@ impl Guest for HomeAssistant {
                 visible: Patterns::parse(&text("visible")),
                 controllable: Patterns::parse(&text("controllable")),
                 confirm: Patterns::parse(&text("confirm")),
+                // Tout autre réglage que « free » demande : le doute protège.
+                free_scenes: text("scenes") == "free",
             },
             tiles: Patterns::parse(&text("tiles")),
             ..Home::default()

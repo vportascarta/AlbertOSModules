@@ -35,13 +35,17 @@ impl Guest for Meteo {
             "name": "Météo",
             "version": env!("CARGO_PKG_VERSION"),
             "description": "Conditions actuelles et prévisions d'Open-Meteo.",
-            "hosts": ["api.open-meteo.com", "geocoding-api.open-meteo.com"],
+            "hosts": [
+                { "host": "api.open-meteo.com", "why": "Prévisions" },
+                { "host": "geocoding-api.open-meteo.com", "why": "Trouver une ville par son nom" },
+            ],
             "settings": [
                 { "key": "city", "label": "Ville", "default": "Montréal" },
             ],
             "refresh_seconds": 900,
             "tools": [{
                 "name": "forecast",
+                "title": "Prévisions",
                 "description": "Donne la météo actuelle et les prévisions des prochains jours. \
                                 Sans ville, utilise celle de la maison.",
                 "parameters": {

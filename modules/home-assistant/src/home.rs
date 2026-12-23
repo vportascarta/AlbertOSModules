@@ -122,6 +122,8 @@ pub struct Rules {
     pub visible: Patterns,
     pub controllable: Patterns,
     pub confirm: Patterns,
+    /// Lance scènes, scripts et boutons sans demander.
+    pub free_scenes: bool,
 }
 
 impl Rules {
@@ -131,10 +133,17 @@ impl Rules {
     }
 
     /// Serrures, alarmes et portes d'accès exigent toujours un toucher à l'écran.
+    ///
+    /// Une scène ou un script peut cacher une serrure, et une ouverture sans nature
+    /// connue peut être un garage : sans avis contraire, ils demandent aussi.
     pub fn is_sensitive(&self, entity: &Entity) -> bool {
         matches!(entity.domain(), "lock" | "alarm_control_panel")
-            || matches!(entity.class.as_str(), "garage" | "gate" | "door")
-                && entity.domain() == "cover"
+            || entity.domain() == "cover"
+                && !matches!(
+                    entity.class.as_str(),
+                    "awning" | "blind" | "curtain" | "shade" | "shutter"
+                )
+            || !self.free_scenes && matches!(entity.domain(), "scene" | "script" | "button")
             || self.confirm.matches(&entity.id)
     }
 }
@@ -277,6 +286,7 @@ mod tests {
             visible: Patterns::parse("sensor.*, climate.salon"),
             controllable: Patterns::parse("light.*"),
             confirm: Patterns::parse("switch.four"),
+            free_scenes: false,
         };
         assert!(rules.is_visible("sensor.x") && rules.is_visible("light.x"));
         assert!(!rules.is_visible("climate.salon2") && !rules.controllable.matches("sensor.x"));
@@ -286,6 +296,9 @@ mod tests {
             ("cover.store", "blind", false),
             ("switch.four", "", true),
             ("light.salon", "", false),
+            ("cover.inconnu", "", true),
+            ("scene.nuit", "", true),
+            ("script.partir", "", true),
         ] {
             assert_eq!(
                 rules.is_sensitive(&entity(id, "x", "on", class)),
@@ -293,6 +306,12 @@ mod tests {
                 "{id}"
             );
         }
+        let free = Rules {
+            free_scenes: true,
+            ..rules
+        };
+        assert!(!free.is_sensitive(&entity("scene.nuit", "x", "on", "")));
+        assert!(free.is_sensitive(&entity("lock.entree", "x", "locked", "")));
     }
 
     #[test]
