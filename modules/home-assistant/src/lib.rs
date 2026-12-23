@@ -1,0 +1,1 @@
+//! Domotique par Home Assistant.

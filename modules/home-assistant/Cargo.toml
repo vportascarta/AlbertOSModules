@@ -1,0 +1,17 @@
+[package]
+name = "home-assistant"
+description = "Domotique par Home Assistant"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde_json = { workspace = true }
+wit-bindgen = { workspace = true }
+
+[lints]
+workspace = true
