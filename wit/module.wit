@@ -36,6 +36,8 @@ world module {
   export refresh: func() -> result<string, string>;
 
   /// Bouton touché à l'écran. Le modèle ne peut pas déclencher cet appel.
+  /// Un `id` qui commence par « cancel » annule : des boutons où il y en a un
+  /// demandent une confirmation, et le visage le montre.
   export on-action: func(id: string) -> result<_, string>;
 
   /// Rend vrai si la tuile doit être rafraîchie.
