@@ -264,6 +264,8 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 | `controls` | `groups`, voir plus bas | `title` |
 | `image` | `alt`, `data` (PNG ou JPEG en base64) | `title` |
 
+Tout widget accepte aussi un **`id`**. La personne peut masquer ou déplacer chaque widget de la page de repos : son choix est noté sous cet `id`, ou sous le titre s'il n'y en a pas. Donne un `id` fixe à chaque widget de `refresh`, pour qu'un titre qui change, ou une autre langue, ne fasse pas oublier ce choix.
+
 `tone` vaut `neutral`, `good`, `warning` ou `danger`.
 
 ```json
