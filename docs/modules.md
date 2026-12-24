@@ -1,0 +1,282 @@
+# Créer un module
+
+Un module donne des outils à l'assistant et des widgets à l'écran. C'est un fichier `.wasm`, isolé : ni fichiers, ni variables d'environnement, et un réseau limité aux adresses que la personne approuve.
+
+Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
+
+- [Faire écrire un module par Claude](#faire-écrire-un-module-par-claude)
+- [Démarrer](#démarrer)
+- [Le contrat](#le-contrat)
+- [La description](#la-description)
+- [Les widgets](#les-widgets)
+- [Le réseau](#le-réseau)
+- [Boutons et actions sensibles](#boutons-et-actions-sensibles)
+- [Écrire pour un modèle de langage](#écrire-pour-un-modèle-de-langage)
+- [Essayer](#essayer)
+- [Installer](#installer)
+- [Limites](#limites)
+- [Liste de contrôle](#liste-de-contrôle)
+
+## Faire écrire un module par Claude
+
+Ouvre Claude Code dans ce dépôt : le skill `module-albertos` lui donne ce guide. Remplis puis colle ceci :
+
+```text
+Crée un module AlbertOS qui [ce qu'il doit faire].
+
+Service : [nom et adresse, lien vers la documentation de son API]
+Accès : [public, clé d'API, jeton ; ne me donne pas de vraie clé à écrire dans le code]
+On doit pouvoir demander : « … », « … », « … »
+Toujours affiché sur la page de repos : [quoi, ou rien]
+Actions qui demandent un toucher à l'écran : [lesquelles, ou aucune]
+
+Suis docs/modules.md. Termine quand scripts/essayer-module.sh réussit pour chaque
+outil, que tu as regardé l'image des widgets en grand et en petit, et que les tests,
+clippy et le formatage passent.
+```
+
+Ne colle jamais un vrai jeton dans la conversation. Pour un essai réel, lance toi-même `scripts/essayer-module.sh` avec `--reglage`.
+
+## Démarrer
+
+Il faut Rust et la cible WebAssembly :
+
+```sh
+rustup target add wasm32-wasip2
+```
+
+Crée le squelette. Le nom a des minuscules, des chiffres et des tirets, 30 au plus :
+
+```sh
+scripts/nouveau-module.sh horaires "Horaires de bus"
+```
+
+Compile et essaie, sans appareil :
+
+```sh
+scripts/essayer-module.sh horaires greet '{"name":"Léa"}'
+```
+
+Tout est dans `modules/horaires/src/lib.rs`. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). [`modules/demo`](../modules/demo/src/lib.rs) montre tous les widgets.
+
+**Hors de ce dépôt :** copie `wit/module.wit`, adapte `path` dans `wit_bindgen::generate!`, et compile pour `wasm32-wasip2`. Tout langage qui produit un composant WebAssembly conforme à ce contrat convient ; seul Rust a été essayé.
+
+## Le contrat
+
+Il est dans [`wit/module.wit`](../wit/module.wit). Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
+
+| Fonction à écrire | Quand | Rend |
+| --- | --- | --- |
+| `describe()` | Avant toute approbation, sans réseau | La description, en JSON |
+| `init(config)` | Au démarrage, et à chaque changement de réglage | Une erreur si un réglage est inutilisable |
+| `call(tool, args)` | L'assistant utilise un outil | `summary` pour le modèle, `widgets` pour l'écran |
+| `refresh()` | Au démarrage, puis toutes les `refresh_seconds` | La tuile de la page de repos, ou un texte vide |
+| `on_action(id)` | Quelqu'un touche un bouton du module | Une erreur, montrée à l'écran |
+| `on_message(socket, message)` | Un WebSocket reçoit un message | Vrai pour rafraîchir la tuile |
+| `on_close(socket)` | Un WebSocket se ferme | Rien |
+
+| Fonction fournie | Effet |
+| --- | --- |
+| `http_request(méthode, url, en-têtes, corps)` | Rend le corps. Un statut hors 2xx est une erreur qui commence par `HTTP 404` |
+| `ws_connect(url)` | Ouvre un WebSocket et rend son numéro |
+| `ws_send(socket, message)` | Envoie un texte |
+| `log(message)` | Écrit dans le journal de l'appareil |
+
+Règles à connaître :
+
+- **`init` ne va pas sur le réseau.** Il peut être absent au démarrage : garde les réglages et connecte-toi au premier besoin, dans `call` ou `refresh`.
+- **`refresh` répare.** C'est le moment de rouvrir une connexion perdue.
+- **Une erreur est une phrase**, en français, sans majuscule ni point : le modèle la lit et l'explique. `Err("ville introuvable : Montréa".to_owned())`.
+- **Un module qui panique, boucle ou dépasse sa mémoire est relancé à neuf.** Ne compte pas sur la mémoire pour garder une information précieuse.
+- **Mémoire partagée :** le module n'a qu'un fil. `thread_local!` avec `RefCell` suffit.
+
+## La description
+
+`describe` rend cet objet. Seul `name` est obligatoire.
+
+```json
+{
+  "name": "Horaires de bus",
+  "version": "1.0.0",
+  "description": "Prochains passages à ton arrêt.",
+  "hosts": [
+    { "host": "api.exemple.ca", "why": "Lire les horaires" }
+  ],
+  "settings": [
+    { "key": "stop", "label": "Numéro d'arrêt", "default": "" },
+    { "key": "token", "label": "Clé d'API", "kind": "secret" },
+    { "key": "units", "label": "Affichage", "kind": "choice", "default": "relative",
+      "options": [
+        { "value": "relative", "label": "Dans 5 minutes" },
+        { "value": "clock", "label": "À 14 h 05" }
+      ] }
+  ],
+  "refresh_seconds": 60,
+  "tools": [{
+    "name": "next_buses",
+    "title": "Prochains bus",
+    "description": "Donne les prochains passages. Sans arrêt, utilise celui de la maison.",
+    "mode": "free",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "stop": { "type": "string", "description": "Numéro d'arrêt, seulement si la personne en donne un" }
+      }
+    }
+  }]
+}
+```
+
+**`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse.
+
+**`settings`** : `init` les reçoit dans un objet JSON, tous en texte, avec `language` en plus.
+
+| `kind` | Champ affiché | Valeur reçue |
+| --- | --- | --- |
+| `text` (par défaut) | Texte | Le texte |
+| `secret` | Masqué, jamais réaffiché | Le texte ; caché dans le journal |
+| `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte |
+| `choice` | Liste, d'après `options` | Le `value` choisi |
+| `toggle` | Interrupteur | `yes` ou `no` |
+
+Ajoute `"tool": "next_buses"` pour ranger un réglage sous un outil.
+
+**`tools`** : `name` a des lettres sans accent, chiffres, `_` et `-`, 30 au plus. `parameters` est un schéma JSON. `mode` est proposé, la personne peut le changer :
+
+| `mode` | L'assistant utilise l'outil |
+| --- | --- |
+| `free` | Librement (par défaut) |
+| `ask` | Après un toucher à l'écran |
+| `off` | Jamais |
+
+**`refresh_seconds`** : 300 par défaut, 10 au moins. Choisis la plus longue période acceptable.
+
+## Les widgets
+
+`widgets` et `refresh` rendent un tableau JSON, en texte. Un texte vide veut dire aucun widget.
+
+| `type` | Champs | Facultatifs |
+| --- | --- | --- |
+| `kpi` | `title`, `value` (texte) | `unit`, `detail`, `tone` |
+| `chart` | `title`, `labels`, `values` (nombres) | `unit`, `kind` : `line` ou `bar` |
+| `table` | `title`, `columns`, `rows` | |
+| `timeline` | `title`, `items` de `time`, `label` | `detail` par élément |
+| `text` | `body` | `title` |
+| `actions` | `actions` de `id`, `label` | `title`, `tone` par bouton |
+| `image` | `alt`, `data` (PNG ou JPEG en base64) | `title` |
+
+`tone` vaut `neutral`, `good`, `warning` ou `danger`.
+
+```json
+[
+  { "type": "kpi", "title": "Ligne 80", "value": "5", "unit": "min", "detail": "Direction nord", "tone": "good" },
+  { "type": "table", "title": "Ensuite", "columns": ["Ligne", "Passage"], "rows": [["80", "14 h 12"], ["435", "14 h 20"]] },
+  { "type": "actions", "title": "Rappel", "actions": [{ "id": "remind:80", "label": "Me prévenir" }] }
+]
+```
+
+- Autant de `labels` que de `values`, et autant de cellules que de `columns` : sinon tout est refusé.
+- Les valeurs sont du texte prêt à lire : `"21,5"` et non `21.5`.
+- Donne un titre stable à chaque widget de la tuile : la personne le masque et le déplace d'après ce titre.
+- Pense au plus petit écran : une colonne y fait 236 px. Deux colonnes par tableau, titres courts.
+
+## Le réseau
+
+```rust
+let headers = [("Authorization".to_owned(), format!("Bearer {token}"))];
+let body = bindings::http_request("GET", "https://api.exemple.ca/stops/52618", &headers, None)?;
+```
+
+- Seuls répondent les hôtes de `hosts` que la personne a approuvés, ceux qu'elle a ajoutés et l'hôte d'un réglage `url` enregistré.
+- Les redirections ne sont pas suivies : donne l'adresse finale.
+- Encode ce que tu mets dans une adresse (voir `encode` dans `modules/meteo`).
+- Garde en mémoire ce qui change peu, plutôt que de redemander à chaque appel.
+- Les secrets déclarés `secret` sont masqués dans le journal. Un jeton que le module fabrique ou reçoit ne l'est pas : ne l'écris jamais avec `log`.
+
+## Boutons et actions sensibles
+
+L'assistant peut se tromper, ou suivre un texte piégé venu d'Internet. Pour ce qui ouvre, déverrouille, achète, envoie ou efface, deux moyens :
+
+1. **`"mode": "ask"` sur l'outil** : AlbertOS affiche lui-même la demande et n'appelle le module qu'après un toucher. C'est le plus simple.
+2. **Un bouton du module**, si seuls certains cas sont sensibles. `call` ne fait rien et rend deux boutons ; `on_action` agit. Le modèle ne peut pas appeler `on_action`.
+
+```rust
+widgets: json!([{ "type": "actions", "title": "Confirmation", "actions": [
+    { "id": "confirm:porte", "label": "Déverrouiller la porte", "tone": "danger" },
+    { "id": "cancel:porte", "label": "Annuler" },
+]}]).to_string(),
+summary: "Rien n'est fait : la personne doit confirmer à l'écran.".to_owned(),
+```
+
+Un `id` qui commence par `cancel` annule, et le visage le montre. Pour le second moyen, vérifie dans `on_action` que la demande est récente, et ne l'accepte qu'une fois.
+
+## Écrire pour un modèle de langage
+
+- **`description` d'outil :** dis ce qu'il fait et quand l'utiliser. C'est tout ce que le modèle sait de lui.
+- **Description d'un paramètre facultatif :** précise « seulement si la personne le donne », sinon le modèle invente.
+- **`summary` :** des faits complets, avec unités et jours en toutes lettres. Le modèle ne voit pas les widgets et calcule mal.
+- **Court :** un petit modèle local lit tout, à chaque demande. Peu d'outils, peu de texte.
+- **Honnête :** si l'action attend une confirmation ou a échoué, dis-le.
+
+## Essayer
+
+```sh
+scripts/essayer-module.sh meteo --reglage city=Québec --image /tmp/meteo.png forecast '{}'
+```
+
+Le script compile le module, le lance dans le vrai hôte, l'approuve, puis montre la description, la tuile, le résumé, les widgets et le journal. Il se termine en erreur dès qu'une étape échoue.
+
+| Option | Effet |
+| --- | --- |
+| `--reglage CLÉ=VALEUR` | Donne un réglage |
+| `--hote HÔTE` | Permet un hôte de plus, par exemple un faux serveur local |
+| `--geste ID` | Touche un bouton après l'outil |
+| `--attendre SECONDES` | Laisse vivre le module, pour un WebSocket ou une tuile |
+| `--image FICHIER.png` | Dessine les widgets en 1280 × 720 |
+| `--petit` | Dessine en 800 × 480 |
+
+Il joint les vrais services et approuve tout ce que le module demande. Un outil qui agit agira pour vrai : utilise un faux serveur pour une serrure.
+
+Un jeton écrit dans la commande reste dans l'historique de ton terminal. Lis-le plutôt d'un fichier : `--reglage token="$(cat ~/jeton)"`.
+
+Ajoute des tests pour ce qui ne demande pas de réseau (lecture des réponses, mise en forme, réponses vides), puis vérifie tout :
+
+```sh
+cd modules && cargo fmt --check && cargo test -p horaires && cargo clippy -p horaires --target wasm32-wasip2 -- -D warnings
+```
+
+## Installer
+
+```sh
+scripts/build-modules.sh
+```
+
+Le fichier est dans `modules/dist/`. Dans l'administration, **Modules > Installer un module**, puis **Autoriser ce module**. Remplacer un fichier redemande l'accord ; ses réglages sont gardés.
+
+Un module du dossier `modules/` est aussi inclus dans la prochaine image, à autoriser comme les autres.
+
+## Limites
+
+| Limite | Valeur |
+| --- | --- |
+| Mémoire | 512 Mo, 64 Mo pendant `describe` |
+| Fichier `.wasm` | 64 Mo |
+| Outils | 32 |
+| Durée d'un appel | 30 s, puis le module est relancé |
+| Requête HTTP | 15 s, réponse de 16 Mo au plus |
+| WebSockets ouverts | 4 |
+| Message WebSocket | 16 Mo |
+| Widgets par réponse | 24, de 200 éléments chacun |
+| Ligne de journal | 1 000 caractères |
+| Rafraîchissement | 10 s au moins |
+
+## Liste de contrôle
+
+- [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
+- [ ] `init` refuse un réglage inutilisable, avec une phrase claire.
+- [ ] Une panne du service donne une erreur lisible, pas une panique ni un widget vide.
+- [ ] Aucun jeton dans le code, les tests, `log` ou les messages d'erreur.
+- [ ] Une action sensible demande un toucher.
+- [ ] `summary` suffit au modèle pour répondre sans voir l'écran.
+- [ ] Les widgets se lisent en 800 × 480.
+- [ ] `scripts/essayer-module.sh` réussit pour chaque outil ; tests, clippy et formatage passent.
