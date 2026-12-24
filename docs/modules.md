@@ -9,6 +9,7 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Le contrat](#le-contrat)
 - [La description](#la-description)
 - [Les widgets](#les-widgets)
+- [Les notifications](#les-notifications)
 - [Le réseau](#le-réseau)
 - [Boutons et actions sensibles](#boutons-et-actions-sensibles)
 - [Écrire pour un modèle de langage](#écrire-pour-un-modèle-de-langage)
@@ -29,6 +30,7 @@ Accès : [public, clé d'API, jeton ; ne me donne pas de vraie clé à écrire d
 On doit pouvoir demander : « … », « … », « … »
 Toujours affiché sur la page de repos : [quoi, ou rien]
 Actions qui demandent un toucher à l'écran : [lesquelles, ou aucune]
+Notifications : [ce qui mérite de prévenir, ou aucune]
 
 Suis docs/modules.md. Termine quand scripts/essayer-module.sh réussit pour chaque
 outil, que tu as regardé l'image des widgets en grand et en petit, et que les tests,
@@ -80,6 +82,8 @@ Il est dans [`wit/module.wit`](../wit/module.wit). Le module reste chargé et ga
 | `http_request(méthode, url, en-têtes, corps)` | Rend le corps. Un statut hors 2xx est une erreur qui commence par `HTTP 404` |
 | `ws_connect(url)` | Ouvre un WebSocket et rend son numéro |
 | `ws_send(socket, message)` | Envoie un texte |
+| `notify(canal, id, titre, texte)` | Envoie une notification, voir plus bas |
+| `withdraw(canal, id)` | La retire |
 | `log(message)` | Écrit dans le journal de l'appareil |
 
 Règles à connaître :
@@ -180,6 +184,47 @@ Ajoute `"tool": "next_buses"` pour ranger un réglage sous un outil.
 - Donne un titre stable à chaque widget de la tuile : la personne le masque et le déplace d'après ce titre.
 - Pense au plus petit écran : une colonne y fait 236 px. Deux colonnes par tableau, titres courts.
 
+## Les notifications
+
+Un module prévient la personne sans qu'elle demande rien : rendez-vous qui approche, courriel reçu, colis livré. Déclare d'abord tes **canaux** dans `describe`, un par sorte de notification, 12 au plus :
+
+```json
+{
+  "name": "Agenda",
+  "channels": [
+    { "name": "soon", "title": "Rendez-vous proches", "description": "Trente minutes avant chaque rendez-vous." },
+    { "name": "invites", "title": "Invitations", "description": "Quand quelqu'un t'invite.",
+      "prompt": "Dis-moi qui invite, quand, et si cela tombe en même temps qu'autre chose." },
+    { "name": "changes", "title": "Changements", "description": "Heure ou lieu modifié.", "mode": "silent" }
+  ]
+}
+```
+
+La personne choisit ce que devient chaque canal, à l'écran ou dans l'administration :
+
+| Choix | Effet |
+| --- | --- |
+| Afficher et sonner (`show`, par défaut) | Bannière, son, lecture à voix haute, puis gardée dans le volet |
+| Garder en silence (`silent`) | Dans le volet seulement |
+| Analyser avec l'assistant | Le modèle lit la notification avec la consigne de la personne, et n'affiche que ce qui mérite son attention |
+| Ne rien montrer (`off`) | Ignorée |
+
+`mode` propose `show`, `silent` ou `off`. L'analyse coûte des appels au modèle : seule la personne peut la choisir. `prompt` propose sa consigne.
+
+Envoie ensuite, d'où tu veux sauf `describe` :
+
+```rust
+bindings::notify("soon", &event.id, "Dentiste dans 30 minutes", "Pars à 9 h 05.")?;
+bindings::withdraw("soon", &event.id)?; // rendez-vous annulé
+```
+
+- **`id` désigne la chose signalée**, pas l'envoi : l'identifiant du rendez-vous ou du message. Le même `id` avec un autre texte met la notification à jour, sans sonner de nouveau.
+- **Renvoyer la même ne fait rien**, même si la personne l'a écartée, même après un redémarrage. Tu peux donc parcourir tes rendez-vous à chaque `refresh` et tout renvoyer, sans rien retenir.
+- **Pas d'heure relative qui change** dans le titre ou le texte : « dans 12 minutes » recalculé à chaque passage serait un nouveau texte. Écris « à 9 h 30 », ou fixe la phrase au premier envoi.
+- **Titre court et complet**, texte qui se suffit : il est lu à voix haute, et c'est tout ce que l'analyse connaît.
+- **Le texte est tenu pour étranger.** AlbertOS le donne au modèle comme une donnée, sans outils sauf si la personne le permet. N'y mets pas de consigne pour le modèle.
+- **Limites :** 60 notifications par heure, 12 analyses par heure, 20 affichées à la fois par module.
+
 ## Le réseau
 
 ```rust
@@ -224,7 +269,7 @@ Un `id` qui commence par `cancel` annule, et le visage le montre. Pour le second
 scripts/essayer-module.sh meteo --reglage city=Québec --image /tmp/meteo.png forecast '{}'
 ```
 
-Le script compile le module, le lance dans le vrai hôte, l'approuve, puis montre la description, la tuile, le résumé, les widgets et le journal. Il se termine en erreur dès qu'une étape échoue.
+Le script compile le module, le lance dans le vrai hôte, l'approuve, puis montre la description, la tuile, le résumé, les widgets, les notifications et le journal. Il se termine en erreur dès qu'une étape échoue.
 
 | Option | Effet |
 | --- | --- |
@@ -277,6 +322,7 @@ Un module du dossier `modules/` est aussi inclus dans la prochaine image, à aut
 - [ ] Une panne du service donne une erreur lisible, pas une panique ni un widget vide.
 - [ ] Aucun jeton dans le code, les tests, `log` ou les messages d'erreur.
 - [ ] Une action sensible demande un toucher.
+- [ ] Chaque sorte de notification a son canal, et le même objet garde le même `id`.
 - [ ] `summary` suffit au modèle pour répondre sans voir l'écran.
 - [ ] Les widgets se lisent en 800 × 480.
 - [ ] `scripts/essayer-module.sh` réussit pour chaque outil ; tests, clippy et formatage passent.

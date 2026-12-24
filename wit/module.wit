@@ -18,6 +18,15 @@ world module {
   import ws-connect: func(url: string) -> result<u32, string>;
   import ws-send: func(socket: u32, message: string) -> result<_, string>;
 
+  /// Affiche une notification dans un des canaux déclarés par `describe`. La personne
+  /// décide ce que devient chaque canal : affiché, silencieux, analysé ou ignoré.
+  /// `id` la désigne : le même remplace la précédente. Renvoyer la même ne fait rien,
+  /// même si elle a été écartée ; l'appeler à chaque `refresh` est donc sans danger.
+  import notify: func(channel: string, id: string, title: string, body: string) -> result<_, string>;
+
+  /// Retire une notification qui n'a plus lieu d'être.
+  import withdraw: func(channel: string, id: string) -> result<_, string>;
+
   /// `summary` est rendu au modèle ; `widgets` est un tableau JSON affiché tel quel.
   record reply { summary: string, widgets: string }
 
