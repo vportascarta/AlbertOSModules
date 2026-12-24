@@ -92,12 +92,17 @@ impl Guest for HomeAssistant {
                 {
                     "name": "find",
                     "title": { "fr": "Chercher un appareil", "en": "Find a device" },
-                    "description": "Cherche des appareils et capteurs de la maison et donne leur état. \
-                                    À appeler avant « control » pour connaître l'identifiant exact.",
+                    "description": {
+"fr": "Cherche des appareils et capteurs de la maison et donne leur état. À appeler avant « control » pour connaître l'identifiant exact.",
+"en": "Finds devices and sensors in the home and gives their state. Call it before “control” to get the exact identifier."
+},
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            "query": { "type": "string", "description": "Mots du nom, par exemple « lampe salon ». Vide pour tout lister." }
+                            "query": { "type": "string", "description": {
+"fr": "Mots du nom, par exemple « lampe salon ». Vide pour tout lister.",
+"en": "Words of the name, for example “living room lamp”. Empty to list everything."
+} }
                         }
                     }
                 },
@@ -105,14 +110,22 @@ impl Guest for HomeAssistant {
                     "name": "control",
                     "acts": true,
                     "title": { "fr": "Commander un appareil", "en": "Control a device" },
-                    "description": "Commande un appareil de la maison. Une serrure, une alarme ou un garage \
-                                    attend ensuite une confirmation à l'écran.",
+                    "description": {
+"fr": "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran.",
+"en": "Controls a device in the home. A lock, an alarm or a garage then waits for a confirmation on the screen."
+},
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            "entity_id": { "type": "string", "description": "Identifiant donné par « find »" },
+                            "entity_id": { "type": "string", "description": {
+"fr": "Identifiant donné par « find »",
+"en": "Identifier given by “find”"
+} },
                             "action": { "type": "string", "enum": ACTIONS },
-                            "value": { "type": "number", "description": "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature" }
+                            "value": { "type": "number", "description": {
+"fr": "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature",
+"en": "Percentage for set_brightness, set_volume and set_speed, degrees for set_temperature"
+} }
                         },
                         "required": ["entity_id", "action"]
                     }

@@ -260,7 +260,7 @@ La personne choisit la langue de l'appareil : français ou anglais pour l'écran
 { "key": "city", "label": { "fr": "Ville", "en": "City" }, "default": "Montréal" }
 ```
 
-L'hôte garde la langue de l'appareil, sinon le français, sinon l'anglais. `describe` est appelé une seule fois, avant de connaître la langue : donne-les toutes. Les descriptions d'outils et de paramètres, lues par le modèle seulement, n'ont pas besoin d'être traduites.
+L'hôte garde la langue de l'appareil, sinon le français, sinon l'anglais. `describe` est appelé une seule fois, avant de connaître la langue : donne-les toutes. Traduis aussi les descriptions d'outils et de paramètres : le modèle les lit, et la page d'administration montre celles des outils.
 
 **Dans le reste du module**, `configure` reçoit un code dans `language` : `fr`, `en`, ou une autre langue choisie pour la voix. Le module est relancé quand elle change. Garde-la, puis choisis chaque texte :
 

@@ -91,7 +91,10 @@ impl Guest for Holidays {
             "tools": [{
                 "name": "next_holidays",
                 "title": { "fr": "Prochains jours fériés", "en": "Upcoming public holidays" },
-                "description": "Donne les prochains jours fériés de la province de la maison, d'ici la fin de l'année.",
+                "description": {
+"fr": "Donne les prochains jours fériés de la province de la maison, d'ici la fin de l'année.",
+"en": "Gives the upcoming public holidays in the province of the home, until the end of the year."
+},
                 "parameters": { "type": "object", "properties": {} }
             }]
         })

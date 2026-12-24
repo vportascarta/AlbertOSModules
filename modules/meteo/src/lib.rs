@@ -46,12 +46,17 @@ impl Guest for Meteo {
             "tools": [{
                 "name": "forecast",
                 "title": { "fr": "Prévisions", "en": "Forecast" },
-                "description": "Donne la météo actuelle et les prévisions des prochains jours. \
-                                Sans ville, utilise celle de la maison.",
+                "description": {
+"fr": "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison.",
+"en": "Gives the current weather and the forecast for the coming days. Without a city, uses the one of the home."
+},
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "city": { "type": "string", "description": "Ville, seulement si la personne en nomme une" }
+                        "city": { "type": "string", "description": {
+"fr": "Ville, seulement si la personne en nomme une",
+"en": "City, only if the person names one"
+} }
                     }
                 }
             }]
