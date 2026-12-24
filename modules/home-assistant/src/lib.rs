@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use bindings::{Guest, Reply};
-use home::{ACTIONS, Entity, Patterns, Rules, Service, search, service, tap};
+use home::{ACTIONS, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, tap};
 use serde_json::{Value, json};
 
 /// Validité d'une confirmation : un bouton oublié à l'écran ne doit plus rien ouvrir.
@@ -24,9 +24,11 @@ const CONFIRM_DELAY: Duration = Duration::from_mins(2);
 /// Identifiants des messages WebSocket envoyés à la connexion.
 const GET_STATES: u64 = 1;
 const SUBSCRIBE: u64 = 2;
+/// Ce qui dit dans quelle pièce est chaque appareil.
+const REGISTRIES: [&str; 3] = ["area", "device", "entity"];
 
 /// Entités de la tuile tant que la personne n'en a pas choisi.
-const DEFAULT_TILES: usize = 12;
+const DEFAULT_TILES: usize = 40;
 
 struct Pending {
     id: u64,
@@ -41,6 +43,11 @@ struct Home {
     rules: Rules,
     tiles: Patterns,
     entities: BTreeMap<String, Entity>,
+    rooms: Rooms,
+    /// Registre demandé par chaque message sans réponse.
+    asked: BTreeMap<u64, &'static str>,
+    /// Dernier numéro de message : Home Assistant exige qu'il augmente.
+    sent: u64,
     socket: Option<u32>,
     /// Vrai quand les états arrivent en direct.
     live: bool,
@@ -77,7 +84,7 @@ impl Guest for HomeAssistant {
                   ] },
                 { "key": "confirm", "label": "Autres entités à confirmer à l'écran", "tool": "control" },
                 { "key": "tiles", "label": "Entités affichées en permanence",
-                  "hint": "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 12 premières." }
+                  "hint": "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières." }
             ],
             "tools": [
                 {
@@ -102,7 +109,7 @@ impl Guest for HomeAssistant {
                         "properties": {
                             "entity_id": { "type": "string", "description": "Identifiant donné par « find »" },
                             "action": { "type": "string", "enum": ACTIONS },
-                            "value": { "type": "number", "description": "Pourcentage pour set_brightness, degrés pour set_temperature" }
+                            "value": { "type": "number", "description": "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature" }
                         },
                         "required": ["entity_id", "action"]
                     }
@@ -177,14 +184,16 @@ impl Guest for HomeAssistant {
             "tap" => {
                 let entity = allowed(target)?;
                 let action = tap(&entity).ok_or("cet appareil ne se commande pas ainsi")?;
-                let service = service(&entity, action, None)?;
-                if HOME.with_borrow(|home| home.rules.is_sensitive(&entity)) {
-                    // La tuile montre alors les boutons de confirmation.
-                    hold(service);
-                    Ok(())
-                } else {
-                    send(&service)
-                }
+                run(&entity, action, None)
+            }
+            // « do:action:appareil », et « =valeur » quand un curseur a été réglé.
+            "do" => {
+                let (action, target) = target.split_once(':').ok_or("bouton inconnu")?;
+                let (id, value) = match target.split_once('=') {
+                    Some((id, value)) => (id, Some(value.parse().map_err(|_| "valeur illisible")?)),
+                    None => (target, None),
+                };
+                run(&allowed(id)?, action, value)
             }
             _ => Err("bouton inconnu".to_owned()),
         }
@@ -224,6 +233,17 @@ impl Home {
                     socket,
                     &json!({ "id": SUBSCRIBE, "type": "subscribe_events", "event_type": "state_changed" }),
                 );
+                self.sent = SUBSCRIBE;
+                self.asked.clear();
+                for registry in REGISTRIES {
+                    self.ask(socket, registry);
+                    self.sent += 1;
+                    let kind = format!("{registry}_registry_updated");
+                    transmit(
+                        socket,
+                        &json!({ "id": self.sent, "type": "subscribe_events", "event_type": kind }),
+                    );
+                }
                 false
             }
             "auth_invalid" => {
@@ -236,7 +256,26 @@ impl Home {
                 self.replace(&message["result"]);
                 true
             }
+            "result" => {
+                let id = message["id"].as_u64().unwrap_or_default();
+                let Some(registry) = self.asked.remove(&id) else {
+                    return false;
+                };
+                // Un refus laisse les appareils dans une seule carte.
+                if message["success"] == true {
+                    self.rooms.read(registry, &message["result"]);
+                }
+                true
+            }
             "event" => {
+                let kind = message["event"]["event_type"].as_str().unwrap_or_default();
+                let mut registries = REGISTRIES.into_iter();
+                if let Some(registry) = registries
+                    .find(|registry| kind.strip_suffix("_registry_updated") == Some(registry))
+                {
+                    self.ask(socket, registry);
+                    return false;
+                }
                 let data = &message["event"]["data"];
                 let id = data["entity_id"].as_str().unwrap_or_default();
                 if !self.rules.is_visible(id) {
@@ -253,6 +292,14 @@ impl Home {
             }
             _ => false,
         }
+    }
+
+    /// Demande un registre ; la réponse arrive par `receive`.
+    fn ask(&mut self, socket: u32, registry: &'static str) {
+        self.sent += 1;
+        self.asked.insert(self.sent, registry);
+        let kind = format!("config/{registry}_registry/list");
+        transmit(socket, &json!({ "id": self.sent, "type": kind }));
     }
 
     /// Entités de la tuile : celles que la personne a choisies, sinon les premières
@@ -362,6 +409,16 @@ fn send(service: &Service) -> Result<(), String> {
     Ok(())
 }
 
+/// Fait ce que demande un bouton de la tuile, ou affiche sa confirmation.
+fn run(entity: &Entity, action: &str, value: Option<f64>) -> Result<(), String> {
+    let service = service(entity, action, value)?;
+    if HOME.with_borrow(|home| home.rules.is_sensitive(entity)) {
+        hold(service);
+        return Ok(());
+    }
+    send(&service)
+}
+
 fn hold(service: Service) -> u64 {
     HOME.with_borrow_mut(|home| {
         home.next += 1;
@@ -459,32 +516,30 @@ fn tile(home: &Home) -> Value {
         widgets.push(json!({ "type": "text", "title": "Home Assistant",
             "body": "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module." }));
     }
-    let mut buttons = Vec::new();
-    let mut rows = Vec::new();
+    let mut rooms: BTreeMap<&str, Vec<Value>> = BTreeMap::new();
+    let mut others = Vec::new();
     for entity in shown {
-        let label = format!("{} : {}", entity.name, entity.readable());
-        if home.rules.controllable.matches(&entity.id) && tap(entity).is_some() {
-            let tone = if entity.state == "on" {
-                "good"
-            } else {
-                "neutral"
-            };
-            buttons
-                .push(json!({ "id": format!("tap:{}", entity.id), "label": label, "tone": tone }));
-        } else if entity.unit.is_empty() {
-            rows.push(json!([entity.name, entity.readable()]));
-        } else {
-            widgets.push(json!({ "type": "kpi", "title": entity.name,
-                "value": entity.state.replace('.', ","), "unit": entity.unit }));
+        let controllable = home.rules.controllable.matches(&entity.id);
+        match home.rooms.of(&entity.id) {
+            Some(room) => {
+                let mut entity = entity.clone();
+                entity.name = short(&entity.name, room);
+                let groups = rooms.entry(room).or_default();
+                groups.push(group(&entity, controllable));
+            }
+            None => others.push(group(entity, controllable)),
         }
     }
-    if !rows.is_empty() {
-        widgets.push(
-            json!({ "type": "table", "title": "États", "columns": ["Nom", "État"], "rows": rows }),
-        );
-    }
-    if !buttons.is_empty() {
-        widgets.push(json!({ "type": "actions", "title": "Commandes", "actions": buttons }));
+    // Ce qui n'est dans aucune pièce vient à la fin.
+    let rest = if home.rooms.is_empty() {
+        "Appareils"
+    } else {
+        "Autres"
+    };
+    for (title, groups) in rooms.into_iter().chain([(rest, others)]) {
+        if !groups.is_empty() {
+            widgets.push(json!({ "type": "controls", "title": title, "groups": groups }));
+        }
     }
     // L'hôte refuse une tuile de plus de 24 blocs.
     widgets.truncate(24);
@@ -506,7 +561,7 @@ mod tests {
             ..Home::default()
         };
         let lights =
-            (0..20).map(|n| json!({ "entity_id": format!("light.l{n:02}"), "state": "on" }));
+            (0..60).map(|n| json!({ "entity_id": format!("light.l{n:02}"), "state": "on" }));
         let others = [
             json!({ "entity_id": "climate.salon", "state": "heat" }),
             json!({ "entity_id": "climate.panne", "state": "unavailable" }),
@@ -529,8 +584,19 @@ mod tests {
         assert_eq!(all[0], "climate.salon");
         assert!(!all.contains(&"climate.panne".to_owned()));
         assert_eq!(ids(&home("light.l19")), ["light.l19"]);
+        // Sans pièce connue, une seule carte ; ensuite, une par pièce.
+        let mut home = self::home("climate.*, light.l00");
+        assert_eq!(tile(&home)[0]["title"], "Appareils");
+        home.rooms
+            .read("area", &json!([{ "area_id": "s", "name": "Salon" }]));
+        home.rooms.read(
+            "entity",
+            &json!([{ "entity_id": "light.l00", "area_id": "s" }]),
+        );
+        let titles = |tile: Value| [tile[0]["title"].clone(), tile[1]["title"].clone()];
+        assert_eq!(titles(tile(&home)), ["Salon", "Autres"]);
         // Une entité choisie mais pas permise ne laisse pas un écran vide sans raison.
-        let nothing = tile(&home("sensor.secret")).to_string();
+        let nothing = tile(&self::home("sensor.secret")).to_string();
         assert!(nothing.contains("Aucun appareil"), "{nothing}");
     }
 }

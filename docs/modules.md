@@ -12,7 +12,7 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Dans ce dépôt](#dans-ce-dépôt)
 - [Le contrat](#le-contrat)
 - [La description](#la-description)
-- [Les widgets](#les-widgets)
+- [Les widgets](#les-widgets), avec les [icônes](icones.md)
 - [Les notifications](#les-notifications)
 - [Le réseau](#le-réseau)
 - [Boutons et actions sensibles](#boutons-et-actions-sensibles)
@@ -259,6 +259,7 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 | `timeline` | `title`, `items` de `time`, `label` | `detail` par élément |
 | `text` | `body` | `title` |
 | `actions` | `actions` de `id`, `label` | `title`, `tone` par bouton |
+| `controls` | `groups`, voir plus bas | `title` |
 | `image` | `alt`, `data` (PNG ou JPEG en base64) | `title` |
 
 `tone` vaut `neutral`, `good`, `warning` ou `danger`.
@@ -275,6 +276,38 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 - Les valeurs sont du texte prêt à lire : `"21,5"` et non `21.5`.
 - Donne un titre stable à chaque widget de la tuile : la personne le masque et le déplace d'après ce titre.
 - Pense au plus petit écran : une colonne y fait 236 px. Deux colonnes par tableau, titres courts.
+
+### Commandes : boutons à icône et curseurs
+
+`controls` réunit des appareils, par exemple ceux d'une pièce. Chaque élément de `groups` en est un, et tous ses champs sont facultatifs :
+
+| Champ | Effet |
+| --- | --- |
+| `title`, `detail` | Nom, puis état ou précision en plus petit |
+| `icon` | Icône qui montre l'état |
+| `on`, `tint` | Actif : l'icône prend sa couleur |
+| `value`, `unit` | Mesure en grand, déjà mise en forme : `"21,5"` |
+| `level` | Barre de 0 à 100, pour une batterie ou un volet |
+| `buttons` | Boutons de `id`, `icon`, `label`, avec `on` et `tint` au besoin. Un seul se range à côté du nom ; plusieurs forment un bloc sur une ligne, 8 au plus |
+| `sliders` | Curseurs de `id`, `label`, `value`, avec au besoin `min` (0), `max` (100), `step` (1), `unit`, `icon`, `on`, `tint`, et `toggle` : l'`id` envoyé quand on touche l'icône |
+
+```json
+{ "type": "controls", "title": "Salon", "groups": [
+  { "title": "Température", "icon": "thermometer", "value": "21,5", "unit": "°C" },
+  { "sliders": [{ "id": "dim:plafond", "label": "Plafonnier", "value": 60, "step": 5, "unit": "%",
+                  "icon": "lightbulb", "toggle": "tap:plafond", "on": true, "tint": "light" }] },
+  { "title": "Musique", "detail": "Gymnopédie nº 1", "icon": "speaker", "on": true,
+    "buttons": [
+      { "id": "previous", "icon": "skip-back", "label": "Précédent" },
+      { "id": "pause", "icon": "pause", "label": "Mettre en pause", "on": true },
+      { "id": "mute", "icon": "volume-x", "label": "Couper le son" }] }
+] }
+```
+
+- **Un curseur envoie `id=valeur`** à `on_action` quand le doigt se lève : `dim:plafond=45`. La valeur est toujours entre `min` et `max`, et suit `step`.
+- **Rends la tuile à jour après l'action.** L'écran montre la nouvelle valeur en attendant, puis la tienne.
+- **`icon`** est un nom de Lucide : [liste complète](icones.md). Choisis celle de l'état actuel, `lightbulb` ou `lightbulb-off`, et dis dans `label` ce que fera le bouton.
+- **`tint`** a un sens, le même partout : `accent` (actif, par défaut), `light` (lumière), `heat` (chaleur), `cool` (froid, eau), `good` (en ordre), `warning` (à surveiller), `danger` (problème). L'icône et `detail` doivent suffire à qui ne voit pas la couleur.
 
 ## Les notifications
 
@@ -396,6 +429,7 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 | WebSockets ouverts | 4 |
 | Message WebSocket | 16 Mo |
 | Widgets par réponse | 24, de 200 éléments chacun |
+| Boutons à icône sur une ligne | 8 |
 | Ligne de journal | 1 000 caractères |
 | Rafraîchissement | 10 s au moins |
 

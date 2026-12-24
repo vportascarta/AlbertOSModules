@@ -17,6 +17,20 @@ pub struct Entity {
     pub class: String,
     /// Précision utile : luminosité, température mesurée ou visée.
     pub detail: String,
+    /// Luminosité, volume ou vitesse de 0 à 100, ou température visée ; absent si
+    /// l'appareil n'en a pas.
+    pub level: Option<f64>,
+    /// Température mesurée, ou ouverture d'un volet de 0 à 100.
+    pub measure: Option<f64>,
+    /// Températures permises : minimum, maximum et pas.
+    pub range: Option<(f64, f64, f64)>,
+    /// Modes d'un thermostat.
+    pub modes: Vec<String>,
+    /// Nombre de vitesses d'un ventilateur.
+    pub speeds: u32,
+    /// Ce que sait faire un lecteur : bits `supported_features` de Home Assistant.
+    pub features: u64,
+    pub muted: bool,
 }
 
 impl Entity {
@@ -26,7 +40,35 @@ impl Entity {
         let attributes = &value["attributes"];
         let text = |name: &str| attributes[name].as_str().unwrap_or_default().to_owned();
         let name = Some(text("friendly_name")).filter(|name| !name.is_empty());
-        let mut details = Vec::new();
+        let number = |name: &str| attributes[name].as_f64();
+        let level = match id.split('.').next() {
+            Some("light") => {
+                let mut modes = attributes["supported_color_modes"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str);
+                let dimmable = modes.any(|mode| !matches!(mode, "onoff" | "unknown"));
+                number("brightness")
+                    .map(|level| (level / 255.0 * 100.0).round())
+                    .or(dimmable.then_some(0.0))
+            }
+            Some("media_player") => number("volume_level").map(|level| (level * 100.0).round()),
+            Some("climate") => number("temperature"),
+            Some("fan") => number("percentage"),
+            _ => None,
+        };
+        let range = number("min_temp")
+            .zip(number("max_temp"))
+            .map(|(low, high)| (low, high, number("target_temp_step").unwrap_or(0.5)))
+            .filter(|(low, high, step)| low < high && *step > 0.0 && *step <= high - low);
+        let modes = attributes["hvac_modes"].as_array().into_iter().flatten();
+        let modes = modes.filter_map(Value::as_str).map(str::to_owned);
+        let mut details: Vec<String> = ["media_title", "media_artist"]
+            .into_iter()
+            .map(text)
+            .filter(|text| !text.is_empty())
+            .collect();
         if let Some(brightness) = attributes["brightness"].as_f64() {
             details.push(format!("{:.0} %", brightness / 255.0 * 100.0));
         }
@@ -47,6 +89,17 @@ impl Entity {
             unit: text("unit_of_measurement"),
             class: text("device_class"),
             detail: details.join(", "),
+            level,
+            measure: match id.split('.').next() {
+                Some("weather") => number("temperature"),
+                Some("cover") => number("current_position"),
+                _ => number("current_temperature"),
+            },
+            range,
+            modes: modes.collect(),
+            speeds: speeds(number("percentage_step")),
+            features: attributes["supported_features"].as_u64().unwrap_or(0),
+            muted: attributes["is_volume_muted"] == true,
             id,
         })
     }
@@ -55,13 +108,33 @@ impl Entity {
         self.id.split('.').next().unwrap_or_default()
     }
 
-    /// État en français, avec son unité.
-    pub fn readable(&self) -> String {
-        let state = match (self.domain(), self.state.as_str()) {
+    /// Ce que veut dire un capteur à deux états, selon sa nature.
+    fn contact(&self) -> &str {
+        let on = self.state == "on";
+        match self.class.as_str() {
+            _ if !matches!(self.state.as_str(), "on" | "off") => &self.state,
+            "door" | "garage_door" | "opening" | "window" if on => "ouvert",
+            "door" | "garage_door" | "opening" | "window" => "fermé",
+            "motion" | "occupancy" | "presence" if on => "quelqu'un",
+            "motion" | "occupancy" | "presence" => "personne",
+            "moisture" if on => "eau détectée",
+            "moisture" => "sec",
+            "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety" if on => "alerte",
+            "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety" => "rien à signaler",
+            "battery" if on => "faible",
+            "battery" => "chargée",
+            _ if on => "actif",
+            _ => "inactif",
+        }
+    }
+
+    /// État en français, sans unité ni précision.
+    pub fn state_text(&self) -> &str {
+        match (self.domain(), self.state.as_str()) {
             (_, "unavailable") => "indisponible",
             (_, "unknown") => "inconnu",
-            ("binary_sensor", "on") => "actif",
-            ("binary_sensor", "off") => "inactif",
+            ("binary_sensor", _) => self.contact(),
+            ("media_player", "idle") => "inactif",
             (_, "on") => "allumé",
             (_, "off") => "éteint",
             ("cover", "open") => "ouvert",
@@ -76,10 +149,19 @@ impl Entity {
             ("climate", "dry") => "déshumidification",
             ("climate", "fan_only") => "ventilation",
             ("weather", state) => weather(state),
+            ("media_player", "playing") => "en lecture",
+            ("media_player", "paused") => "en pause",
+            ("media_player", "standby") => "en veille",
+            ("media_player", "buffering") => "en chargement",
             (_, "home") => "à la maison",
             (_, "not_home") => "absent",
             (_, state) => state,
-        };
+        }
+    }
+
+    /// État en français, avec son unité et sa précision.
+    pub fn readable(&self) -> String {
+        let state = self.state_text();
         let mut text = if self.unit.is_empty() {
             state.to_owned()
         } else {
@@ -90,6 +172,17 @@ impl Entity {
         }
         text
     }
+}
+
+/// Vitesses d'un ventilateur d'après l'écart entre deux, en pour cent.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "de 1 à 100, une fois l'écart vérifié"
+)]
+fn speeds(step: Option<f64>) -> u32 {
+    step.filter(|step| (1.0..=100.0).contains(step))
+        .map_or(0, |step| (100.0 / step).round() as u32)
 }
 
 /// Conditions météo de Home Assistant.
@@ -188,7 +281,7 @@ pub struct Service {
 }
 
 /// Actions proposées au modèle.
-pub const ACTIONS: [&str; 11] = [
+pub const ACTIONS: [&str; 19] = [
     "turn_on",
     "turn_off",
     "toggle",
@@ -200,6 +293,14 @@ pub const ACTIONS: [&str; 11] = [
     "lock",
     "unlock",
     "activate",
+    "play",
+    "pause",
+    "next",
+    "previous",
+    "mute",
+    "unmute",
+    "set_volume",
+    "set_speed",
 ];
 
 /// Traduit une action en service ; seules les combinaisons connues passent.
@@ -228,6 +329,49 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
             body["temperature"] = json!(number(5.0, 95.0)?);
             ("set_temperature", "Régler")
         }
+        ("set_speed", "fan") => {
+            body["percentage"] = json!(number(0.0, 100.0)?.round());
+            ("set_percentage", "Régler la vitesse")
+        }
+        // Cran d'un ventilateur, tel que le montre la tuile.
+        ("set_notch", "fan") => {
+            let speeds = f64::from(entity.speeds.max(1));
+            body["percentage"] = json!((number(0.0, speeds)? / speeds * 100.0).round());
+            ("set_percentage", "Régler la vitesse")
+        }
+        // Seulement un mode que l'appareil annonce.
+        (
+            "mode_off" | "mode_heat" | "mode_cool" | "mode_heat_cool" | "mode_auto" | "mode_dry"
+            | "mode_fan_only",
+            "climate",
+        ) if entity
+            .modes
+            .iter()
+            .any(|mode| action.strip_prefix("mode_") == Some(mode)) =>
+        {
+            body["hvac_mode"] = json!(action.trim_start_matches("mode_"));
+            ("set_hvac_mode", "Changer le mode")
+        }
+        ("set_volume", "media_player") => {
+            body["volume_level"] = json!(number(0.0, 100.0)? / 100.0);
+            ("volume_set", "Régler le volume")
+        }
+        ("mute" | "unmute", "media_player") => {
+            body["is_volume_muted"] = json!(action == "mute");
+            (
+                "volume_mute",
+                if action == "mute" {
+                    "Couper le son"
+                } else {
+                    "Remettre le son"
+                },
+            )
+        }
+        ("play", "media_player") => ("media_play", "Lire"),
+        ("pause", "media_player") => ("media_pause", "Mettre en pause"),
+        ("stop", "media_player") => ("media_stop", "Arrêter"),
+        ("next", "media_player") => ("media_next_track", "Passer au suivant"),
+        ("previous", "media_player") => ("media_previous_track", "Revenir au précédent"),
         ("open", "cover") => ("open_cover", "Ouvrir"),
         ("close", "cover") => ("close_cover", "Fermer"),
         ("stop", "cover") => ("stop_cover", "Arrêter"),
@@ -257,6 +401,386 @@ pub fn tap(entity: &Entity) -> Option<&'static str> {
         ("scene" | "script" | "button", _) => "activate",
         _ => return None,
     })
+}
+
+/// Commandes d'un lecteur, selon ce qu'il sait faire et ce qu'il fait.
+pub fn player(entity: &Entity) -> Option<Value> {
+    if entity.domain() != "media_player" {
+        return None;
+    }
+    let can = |bit: u64| entity.features & bit != 0;
+    let button = |action: &str, icon: &str, label: &str, on: bool| json!({ "id": format!("do:{action}:{}", entity.id), "icon": icon, "label": label, "on": on });
+    let asleep = matches!(entity.state.as_str(), "off" | "standby");
+    let playing = matches!(entity.state.as_str(), "playing" | "buffering");
+    let mut buttons = Vec::new();
+    if asleep {
+        if can(128) {
+            buttons.push(button("turn_on", "power", "Allumer", false));
+        }
+    } else {
+        if can(16) {
+            buttons.push(button("previous", "skip-back", "Précédent", false));
+        }
+        if playing && can(1) {
+            buttons.push(button("pause", "pause", "Mettre en pause", true));
+        } else if !playing && can(16_384) {
+            buttons.push(button("play", "play", "Lire", false));
+        }
+        if can(4096) {
+            buttons.push(button("stop", "square", "Arrêter", false));
+        }
+        if can(32) {
+            buttons.push(button("next", "skip-forward", "Suivant", false));
+        }
+        if can(8) {
+            let (action, label) = if entity.muted {
+                ("unmute", "Remettre le son")
+            } else {
+                ("mute", "Couper le son")
+            };
+            buttons.push(button(action, "volume-x", label, entity.muted));
+        }
+    }
+    let volume = entity.level.filter(|_| can(4) && !asleep).map(|level| {
+        json!({ "id": format!("do:set_volume:{}", entity.id), "label": "Volume",
+                "value": level.clamp(0.0, 100.0), "unit": "%", "icon": "volume-2" })
+    });
+    if buttons.is_empty() && volume.is_none() {
+        return None;
+    }
+    Some(json!({ "title": entity.name, "detail": state_or(entity),
+        "icon": if entity.class == "tv" { "tv" } else { "speaker" }, "on": playing,
+        "buttons": buttons, "sliders": volume.into_iter().collect::<Vec<_>>() }))
+}
+
+/// Température et modes d'un thermostat, d'après ce qu'il annonce.
+pub fn thermostat(entity: &Entity) -> Option<Value> {
+    if entity.domain() != "climate" {
+        return None;
+    }
+    let button = |mode: &String| {
+        let (icon, label) = match mode.as_str() {
+            "off" => ("power", "Éteindre"),
+            "heat" => ("flame", "Chauffage"),
+            "cool" => ("snowflake", "Climatisation"),
+            "heat_cool" => ("sun-snow", "Chauffage ou climatisation"),
+            "auto" => ("clock", "Automatique"),
+            "dry" => ("droplets", "Déshumidification"),
+            "fan_only" => ("fan", "Ventilation"),
+            _ => return None,
+        };
+        Some(
+            json!({ "id": format!("do:mode_{mode}:{}", entity.id), "icon": icon, "label": label,
+            "on": *mode == entity.state, "tint": climate_tint(mode) }),
+        )
+    };
+    let mut buttons: Vec<Value> = entity.modes.iter().filter_map(button).collect();
+    // Un seul mode ne laisse rien à choisir.
+    if buttons.len() < 2 {
+        buttons.clear();
+    }
+    // Éteint, ou réglé entre deux températures, il n'en vise aucune.
+    let target = entity
+        .level
+        .zip(entity.range)
+        .map(|(level, (low, high, step))| {
+            json!({ "id": format!("do:set_temperature:{}", entity.id), "label": "Consigne",
+            "value": level.clamp(low, high), "min": low, "max": high, "step": step,
+            "unit": "°", "icon": "thermometer", "tint": climate_tint(&entity.state) })
+        });
+    if buttons.is_empty() && target.is_none() {
+        return None;
+    }
+    Some(json!({ "title": entity.name, "detail": entity.state_text(),
+        "icon": climate_icon(&entity.state), "on": entity.state != "off",
+        "tint": climate_tint(&entity.state),
+        "value": entity.measure.map_or_else(String::new, decimal), "unit": "°",
+        "buttons": buttons, "sliders": target.into_iter().collect::<Vec<_>>() }))
+}
+
+/// Curseur d'un ventilateur qui a plusieurs vitesses : par crans s'il y en a peu.
+pub fn fan(entity: &Entity) -> Option<Value> {
+    if entity.domain() != "fan" || entity.speeds < 2 {
+        return None;
+    }
+    let on = entity.state == "on";
+    let level = entity.level.filter(|_| on).unwrap_or(0.0).clamp(0.0, 100.0);
+    let (action, value, max, unit) = if entity.speeds <= 10 {
+        let speeds = f64::from(entity.speeds);
+        let notch = (level / 100.0 * speeds).round();
+        ("set_notch", notch, speeds, format!("/ {speeds}"))
+    } else {
+        ("set_speed", level.round(), 100.0, "%".to_owned())
+    };
+    Some(
+        json!({ "id": format!("do:{action}:{}", entity.id), "label": entity.name,
+        "value": value, "max": max, "unit": unit, "icon": "fan",
+        "toggle": format!("tap:{}", entity.id), "on": on }),
+    )
+}
+
+/// Ce que la tuile montre d'un appareil : son état, et ses commandes s'il le permet.
+pub fn group(entity: &Entity, controllable: bool) -> Value {
+    if controllable && entity.state != "unavailable" {
+        if let Some(slider) = dimmer(entity).or_else(|| fan(entity)) {
+            return json!({ "sliders": [slider] });
+        }
+        if let Some(group) = player(entity).or_else(|| thermostat(entity)) {
+            return group;
+        }
+        if entity.domain() == "cover" {
+            return cover(entity);
+        }
+        if let Some(action) = tap(entity) {
+            return toggle(entity, action);
+        }
+    }
+    reading(entity)
+}
+
+/// Appareil à un seul bouton : l'icône dit l'état, le nom du bouton ce qu'il fera.
+fn toggle(entity: &Entity, action: &str) -> Value {
+    let on = entity.state == "on";
+    let (icon, tint, lit) = match (entity.domain(), entity.state.as_str()) {
+        ("lock", "locked") => ("lock", "good", true),
+        ("lock", _) => ("lock-open", "danger", true),
+        ("light", "on") => ("lightbulb", "light", true),
+        ("light", _) => ("lightbulb-off", "light", false),
+        ("fan", _) => ("fan", "accent", on),
+        ("switch", _) if entity.class == "outlet" => ("plug", "accent", on),
+        _ if action == "activate" => ("sparkles", "accent", false),
+        _ => ("power", "accent", on),
+    };
+    let verb = match action {
+        "unlock" => "Déverrouiller",
+        "lock" => "Verrouiller",
+        "activate" => "Activer",
+        _ if on => "Éteindre",
+        _ => "Allumer",
+    };
+    // L'état d'une scène est la date de son dernier emploi : elle n'apprend rien.
+    let detail = if action == "activate" {
+        ""
+    } else {
+        entity.state_text()
+    };
+    json!({ "title": entity.name, "detail": detail, "buttons": [
+        { "id": format!("tap:{}", entity.id), "icon": icon, "tint": tint, "on": lit,
+          "label": format!("{verb} {}", entity.name) }] })
+}
+
+/// État d'un appareil sans commande : icône, couleur, et mesure en grand.
+fn reading(entity: &Entity) -> Value {
+    let on = entity.state == "on";
+    let number = entity.state.parse::<f64>().ok();
+    let class = entity.class.as_str();
+    let (icon, tint, lit) = match (entity.domain(), class) {
+        _ if matches!(entity.state.as_str(), "unavailable" | "unknown") => {
+            ("unplug", "accent", false)
+        }
+        ("weather", _) => weather_icon(&entity.state),
+        ("climate", _) => (
+            climate_icon(&entity.state),
+            climate_tint(&entity.state),
+            entity.state != "off",
+        ),
+        ("light", _) if on => ("lightbulb", "light", true),
+        ("light", _) => ("lightbulb-off", "light", false),
+        ("lock", _) if entity.state == "locked" => ("lock", "good", true),
+        ("lock", _) => ("lock-open", "danger", true),
+        ("cover", _) => (cover_icon(entity), "accent", entity.state != "closed"),
+        ("media_player", _) => ("speaker", "accent", entity.state == "playing"),
+        ("person" | "device_tracker", _) if entity.state == "home" => ("house", "good", true),
+        ("person" | "device_tracker", _) => ("map-pin", "accent", false),
+        ("fan", _) => ("fan", "accent", on),
+        ("binary_sensor", "door" | "garage_door" | "opening" | "window") if on => {
+            ("door-open", "warning", true)
+        }
+        ("binary_sensor", "door" | "garage_door" | "opening" | "window") => {
+            ("door-closed", "accent", false)
+        }
+        ("binary_sensor", "motion" | "occupancy" | "presence") => ("footprints", "accent", on),
+        ("binary_sensor", "moisture") => ("droplets", "danger", on),
+        ("binary_sensor", "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety") => {
+            ("triangle-alert", "danger", on)
+        }
+        (_, "battery") if number.is_some_and(|level| level < 20.0) || on => {
+            ("battery-low", "danger", true)
+        }
+        (_, "battery") => ("battery", "good", number.is_some()),
+        (_, "temperature") => ("thermometer", "accent", false),
+        (_, "humidity" | "moisture") => ("droplets", "cool", number.is_some()),
+        (_, "power" | "energy" | "current" | "voltage") => ("zap", "accent", false),
+        (_, "illuminance") => ("sun", "accent", false),
+        (_, "carbon_dioxide" | "aqi" | "pm25" | "pm10") => ("wind", "accent", false),
+        _ => ("gauge", "accent", on),
+    };
+    let mut group = json!({ "title": entity.name, "icon": icon, "tint": tint, "on": lit });
+    let measure = entity.measure.filter(|_| entity.domain() != "cover");
+    if let Some(measure) = measure {
+        group["value"] = json!(decimal(measure));
+        group["unit"] = json!("°");
+        group["detail"] = json!(entity.state_text());
+    } else if number.is_some() {
+        group["value"] = json!(entity.state.replace('.', ","));
+        group["unit"] = json!(entity.unit);
+    } else {
+        group["detail"] = json!(entity.readable());
+    }
+    let level = match (entity.domain(), class) {
+        ("cover", _) => entity.measure,
+        (_, "battery" | "humidity" | "moisture") => number,
+        _ => None,
+    };
+    if let Some(level) = level.filter(|level| (0.0..=100.0).contains(level)) {
+        group["level"] = json!(level);
+    }
+    group
+}
+
+fn weather_icon(state: &str) -> (&'static str, &'static str, bool) {
+    match state {
+        "sunny" => ("sun", "light", true),
+        "clear-night" => ("moon", "cool", true),
+        "partlycloudy" => ("cloud-sun", "light", true),
+        "fog" => ("cloud-fog", "accent", false),
+        "hail" => ("cloud-hail", "cool", true),
+        "lightning" | "lightning-rainy" => ("cloud-lightning", "warning", true),
+        "pouring" | "rainy" => ("cloud-rain", "cool", true),
+        "snowy" | "snowy-rainy" => ("cloud-snow", "cool", true),
+        "windy" | "windy-variant" => ("wind", "accent", false),
+        "exceptional" => ("triangle-alert", "danger", true),
+        _ => ("cloud", "accent", false),
+    }
+}
+
+fn climate_icon(mode: &str) -> &'static str {
+    match mode {
+        "heat" => "flame",
+        "cool" => "snowflake",
+        "heat_cool" => "sun-snow",
+        "dry" => "droplets",
+        "fan_only" => "fan",
+        _ => "thermometer",
+    }
+}
+
+fn climate_tint(mode: &str) -> &'static str {
+    match mode {
+        "heat" => "heat",
+        "cool" | "dry" => "cool",
+        _ => "accent",
+    }
+}
+
+fn cover_icon(entity: &Entity) -> &'static str {
+    if matches!(entity.class.as_str(), "garage" | "gate") {
+        "warehouse"
+    } else {
+        "blinds"
+    }
+}
+
+/// Morceau en cours, ou ce que fait le lecteur s'il n'en a pas.
+fn state_or(entity: &Entity) -> &str {
+    if entity.detail.is_empty() {
+        entity.state_text()
+    } else {
+        &entity.detail
+    }
+}
+
+fn cover(entity: &Entity) -> Value {
+    let button = |action: &str, icon: &str, label: &str| json!({ "id": format!("do:{action}:{}", entity.id), "icon": icon, "label": label });
+    let mut group = reading(entity);
+    group["buttons"] = json!([
+        button("open", "arrow-up", "Ouvrir"),
+        button("stop", "square", "Arrêter"),
+        button("close", "arrow-down", "Fermer"),
+    ]);
+    group
+}
+
+/// Pièces de la maison, telles que Home Assistant les range.
+#[derive(Debug, Default)]
+pub struct Rooms {
+    names: BTreeMap<String, String>,
+    /// Pièce de chaque appareil.
+    devices: BTreeMap<String, String>,
+    /// Pièce propre à une entité, puis son appareil.
+    entities: BTreeMap<String, (String, String)>,
+}
+
+impl Rooms {
+    /// Lit un des registres : `area`, `device` ou `entity`.
+    pub fn read(&mut self, registry: &str, list: &Value) {
+        let items = list.as_array().into_iter().flatten();
+        let text = |item: &Value, key: &str| item[key].as_str().unwrap_or_default().to_owned();
+        match registry {
+            "area" => {
+                self.names = items
+                    .map(|item| (text(item, "area_id"), text(item, "name")))
+                    .collect();
+            }
+            "device" => {
+                self.devices = items
+                    .map(|item| (text(item, "id"), text(item, "area_id")))
+                    .collect();
+            }
+            _ => {
+                self.entities = items
+                    .map(|item| {
+                        let place = (text(item, "area_id"), text(item, "device_id"));
+                        (text(item, "entity_id"), place)
+                    })
+                    .collect();
+            }
+        }
+    }
+
+    /// Nom de la pièce d'une entité, à défaut celle de son appareil.
+    pub fn of(&self, id: &str) -> Option<&str> {
+        let (area, device) = self.entities.get(id)?;
+        let area = if area.is_empty() {
+            self.devices.get(device)?
+        } else {
+            area
+        };
+        self.names.get(area).map(String::as_str)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.names.is_empty()
+    }
+}
+
+/// « Salon Plafonnier », dans la carte du salon, s'y lit « Plafonnier ».
+pub fn short(name: &str, room: &str) -> String {
+    let rest = name
+        .get(..room.len())
+        .filter(|start| fold(start) == fold(room))
+        .and_then(|_| name[room.len()..].strip_prefix(' '))
+        .map(str::trim)
+        .filter(|rest| !rest.is_empty());
+    let Some(rest) = rest else {
+        return name.to_owned();
+    };
+    let mut letters = rest.chars();
+    letters.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(letters).collect()
+    })
+}
+
+/// Curseur d'une lampe dont l'intensité se règle.
+pub fn dimmer(entity: &Entity) -> Option<Value> {
+    let level = entity.level.filter(|_| entity.domain() == "light")?;
+    let on = entity.state == "on";
+    Some(
+        json!({ "id": format!("do:set_brightness:{}", entity.id), "label": entity.name,
+        "value": if on { level.clamp(0.0, 100.0) } else { 0.0 }, "unit": "%",
+        "icon": if on { "lightbulb" } else { "lightbulb-off" }, "tint": "light",
+        "toggle": format!("tap:{}", entity.id), "on": on }),
+    )
 }
 
 /// Cherche par nom ou identifiant, sans tenir compte des accents ni de la casse.
@@ -357,6 +881,149 @@ mod tests {
         service(&light, "set_brightness", Some(400.0)).unwrap_err();
         service(&light, "unlock", None).unwrap_err();
         service(&light, "../config", None).unwrap_err();
+    }
+
+    #[test]
+    fn lampes_et_lecteurs_se_reglent() {
+        let lamp = |state: &str, attributes: Value| {
+            Entity::parse(
+                &json!({ "entity_id": "light.a", "state": state, "attributes": attributes }),
+            )
+            .unwrap()
+        };
+        let dim = json!({ "supported_color_modes": ["brightness"], "brightness": 102 });
+        assert_eq!(dimmer(&lamp("on", dim)).unwrap()["value"], 40.0);
+        let off = json!({ "supported_color_modes": ["color_temp"], "brightness": null });
+        assert_eq!(dimmer(&lamp("off", off)).unwrap()["value"], 0.0);
+        let simple = json!({ "supported_color_modes": ["onoff"] });
+        assert_eq!(dimmer(&lamp("on", simple)), None);
+
+        // Pause, volume, muet, précédent, suivant, arrêt et lecture.
+        let features = 1 | 4 | 8 | 16 | 32 | 4096 | 16_384;
+        let speaker = |state: &str| {
+            Entity::parse(
+                &json!({ "entity_id": "media_player.salon", "state": state, "attributes": {
+                "friendly_name": "Salon", "media_title": "Gymnopédie", "volume_level": 0.35,
+                "is_volume_muted": false, "supported_features": features } }),
+            )
+            .unwrap()
+        };
+        let card = player(&speaker("playing")).unwrap();
+        let icons: Vec<&str> = card["buttons"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|button| button["icon"].as_str())
+            .collect();
+        assert_eq!(
+            icons,
+            ["skip-back", "pause", "square", "skip-forward", "volume-x"]
+        );
+        assert_eq!(card["sliders"][0]["value"], 35.0);
+        assert_eq!(card["detail"], "Gymnopédie");
+        // Éteint, il ne sait que s'allumer ; celui-ci ne le sait pas.
+        assert_eq!(player(&speaker("off")), None);
+        let volume = service(&speaker("playing"), "set_volume", Some(20.0)).unwrap();
+        assert_eq!(volume.path, "media_player/volume_set");
+        assert_eq!(volume.body["volume_level"], 0.2);
+        service(&speaker("playing"), "set_brightness", Some(20.0)).unwrap_err();
+    }
+
+    #[test]
+    fn thermostats_et_ventilateurs_se_reglent() {
+        let climate = |state: &str, target: Value| {
+            Entity::parse(
+                &json!({ "entity_id": "climate.salon", "state": state, "attributes": {
+                "hvac_modes": ["off", "heat", "cool"], "min_temp": 7, "max_temp": 30,
+                "target_temp_step": 0.5, "current_temperature": 20.5, "temperature": target } }),
+            )
+            .unwrap()
+        };
+        let heating = climate("heat", json!(21));
+        let card = thermostat(&heating).unwrap();
+        assert_eq!(card["buttons"].as_array().unwrap().len(), 3);
+        assert_eq!(card["buttons"][1]["on"], true);
+        assert_eq!(card["sliders"][0]["max"], 30.0);
+        // Éteint, il n'a pas de consigne, mais se rallume.
+        let off = thermostat(&climate("off", Value::Null)).unwrap();
+        assert_eq!(off["sliders"], json!([]));
+        let cool = service(&heating, "mode_cool", None).unwrap();
+        assert_eq!(cool.path, "climate/set_hvac_mode");
+        assert_eq!(cool.body["hvac_mode"], "cool");
+        // Un mode que l'appareil n'a pas.
+        service(&heating, "mode_dry", None).unwrap_err();
+
+        let ceiling = |step: f64| {
+            Entity::parse(
+                &json!({ "entity_id": "fan.a", "state": "on", "attributes": {
+                "percentage": 66, "percentage_step": step } }),
+            )
+            .unwrap()
+        };
+        let three = ceiling(100.0 / 3.0);
+        assert_eq!(fan(&three).unwrap()["value"], 2.0);
+        assert_eq!(fan(&three).unwrap()["max"], 3.0);
+        let slow = service(&three, "set_notch", Some(1.0)).unwrap();
+        assert_eq!(slow.body["percentage"], 33.0);
+        assert_eq!(fan(&ceiling(1.0)).unwrap()["max"], 100.0);
+        // Une seule vitesse : un bouton suffit.
+        assert_eq!(fan(&ceiling(100.0)), None);
+    }
+
+    #[test]
+    fn chaque_etat_a_son_icone() {
+        let look = |id: &str, state: &str, class: &str, unit: &str| {
+            let entity = Entity::parse(&json!({ "entity_id": id, "state": state,
+                "attributes": { "device_class": class, "unit_of_measurement": unit } }));
+            group(&entity.unwrap(), false)
+        };
+        let low = look("sensor.b", "12", "battery", "%");
+        assert_eq!(
+            (&low["icon"], &low["level"]),
+            (&json!("battery-low"), &json!(12.0))
+        );
+        let warm = look("sensor.t", "21.5", "temperature", "°C");
+        assert_eq!(
+            (&warm["value"], &warm["unit"]),
+            (&json!("21,5"), &json!("°C"))
+        );
+        let door = look("binary_sensor.d", "on", "door", "");
+        assert_eq!(
+            (&door["icon"], &door["detail"]),
+            (&json!("door-open"), &json!("ouvert"))
+        );
+        assert_eq!(look("lock.a", "unlocked", "", "")["tint"], "danger");
+        assert_eq!(look("light.a", "unavailable", "", "")["icon"], "unplug");
+        let lock = Entity::parse(&json!({ "entity_id": "lock.a", "state": "locked" })).unwrap();
+        let button = &group(&lock, true)["buttons"][0];
+        assert_eq!(
+            (&button["icon"], &button["label"]),
+            (&json!("lock"), &json!("Déverrouiller lock.a"))
+        );
+    }
+
+    #[test]
+    fn range_par_piece() {
+        let mut rooms = Rooms::default();
+        rooms.read("area", &json!([{ "area_id": "salon", "name": "Salon" }, { "area_id": "c", "name": "Cuisine" }]));
+        rooms.read(
+            "device",
+            &json!([{ "id": "d1", "area_id": "c" }, { "id": "d2", "area_id": null }]),
+        );
+        rooms.read(
+            "entity",
+            &json!([{ "entity_id": "light.a", "area_id": "salon", "device_id": "d1" },
+                { "entity_id": "light.b", "area_id": null, "device_id": "d1" },
+                { "entity_id": "light.c", "area_id": null, "device_id": "d2" }]),
+        );
+        // La pièce choisie pour l'entité passe avant celle de son appareil.
+        assert_eq!(rooms.of("light.a"), Some("Salon"));
+        assert_eq!(rooms.of("light.b"), Some("Cuisine"));
+        assert_eq!(rooms.of("light.c"), None);
+        assert_eq!(rooms.of("light.inconnue"), None);
+        assert_eq!(short("Salon plafonnier", "Salon"), "Plafonnier");
+        assert_eq!(short("Salon", "Salon"), "Salon");
+        assert_eq!(short("Salonnette", "Salon"), "Salonnette");
     }
 
     #[test]
