@@ -2,7 +2,7 @@
 
 Un module donne des outils à l'assistant et des widgets à l'écran. C'est un fichier `.wasm`, isolé : ni fichiers, ni variables d'environnement, et un réseau limité aux adresses que la personne approuve.
 
-Tu l'écris dans le langage de ton choix, dans ton propre dossier ou dépôt : il suffit du programme `albertos`. Rust, JavaScript, TypeScript et Python sont essayés.
+Tu l'écris dans le langage de ton choix, dans ton propre dossier ou dépôt : il suffit du programme `albertos`. Rust, JavaScript, TypeScript et Python ont chacun leur exemple.
 
 Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 
@@ -129,7 +129,7 @@ albertos module jours-feries.wasm next_holidays
 
 ### Un autre langage
 
-Tout outil qui produit un **composant** WebAssembly (et non un simple module) à partir de `wit/module.wit` convient : C, C++, C#, Go avec TinyGo, MoonBit. Ils ne sont pas essayés ici. Trois règles :
+Tout outil qui produit un **composant** WebAssembly (et non un simple module) à partir de `wit/module.wit` convient : C, C++, C#, Go avec TinyGo, MoonBit. Trois règles :
 
 - Le composant cible le monde `module` du contrat et écrit toutes ses fonctions `export`.
 - En dehors du contrat, il ne demande que WASI 0.2. L'heure et le hasard répondent ; fichiers, variables et réseau de WASI sont vides ou refusés, et `wasi:http` manque.
