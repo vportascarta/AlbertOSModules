@@ -25,6 +25,9 @@ const CONFIRM_DELAY: Duration = Duration::from_mins(2);
 const GET_STATES: u64 = 1;
 const SUBSCRIBE: u64 = 2;
 
+/// Entités de la tuile tant que la personne n'en a pas choisi.
+const DEFAULT_TILES: usize = 12;
+
 struct Pending {
     id: u64,
     service: Service,
@@ -63,7 +66,8 @@ impl Guest for HomeAssistant {
                 { "key": "url", "label": "Adresse de Home Assistant", "kind": "url",
                   "default": "http://homeassistant.local:8123" },
                 { "key": "token", "label": "Jeton d'accès longue durée", "kind": "secret" },
-                { "key": "visible", "label": "Entités visibles (« sensor.* », « light.salon »)",
+                { "key": "visible", "label": "Entités visibles",
+                  "hint": "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon ».",
                   "default": "climate.*, weather.*" },
                 { "key": "controllable", "label": "Entités commandables", "default": "light.*, scene.*", "tool": "control" },
                 { "key": "scenes", "label": "Scènes, scripts et boutons", "kind": "choice", "default": "ask", "tool": "control",
@@ -72,7 +76,8 @@ impl Guest for HomeAssistant {
                       { "value": "free", "label": "Lancer sans demander" }
                   ] },
                 { "key": "confirm", "label": "Autres entités à confirmer à l'écran", "tool": "control" },
-                { "key": "tiles", "label": "Entités affichées en permanence" }
+                { "key": "tiles", "label": "Entités affichées en permanence",
+                  "hint": "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 12 premières." }
             ],
             "tools": [
                 {
@@ -239,15 +244,36 @@ impl Home {
                 }
                 match Entity::parse(&data["new_state"]) {
                     Some(entity) => {
-                        let shown = self.tiles.matches(id);
+                        let before = self.is_shown(id);
                         let old = self.entities.insert(id.to_owned(), entity);
-                        shown && old.as_ref() != self.entities.get(id)
+                        old.as_ref() != self.entities.get(id) && (before || self.is_shown(id))
                     }
                     None => self.entities.remove(id).is_some(),
                 }
             }
             _ => false,
         }
+    }
+
+    /// Entités de la tuile : celles que la personne a choisies, sinon les premières
+    /// visibles, mesures avant boutons.
+    fn shown(&self) -> Vec<&Entity> {
+        let entities = self.entities.values();
+        if !self.tiles.is_empty() {
+            return entities
+                .filter(|entity| self.tiles.matches(&entity.id))
+                .collect();
+        }
+        let mut shown: Vec<&Entity> = entities
+            .filter(|entity| !matches!(entity.state.as_str(), "unavailable" | "unknown"))
+            .collect();
+        shown.sort_by_key(|entity| tap(entity).is_some());
+        shown.truncate(DEFAULT_TILES);
+        shown
+    }
+
+    fn is_shown(&self, id: &str) -> bool {
+        self.shown().iter().any(|entity| entity.id == id)
     }
 
     fn replace(&mut self, states: &Value) {
@@ -428,10 +454,11 @@ fn tile(home: &Home) -> Value {
     if let Some(pending) = pending.filter(|pending| pending.since.elapsed() < CONFIRM_DELAY) {
         widgets.push(confirmation(pending.id, &pending.service.label));
     }
-    let shown = home
-        .entities
-        .values()
-        .filter(|entity| !home.tiles.is_empty() && home.tiles.matches(&entity.id));
+    let shown = home.shown();
+    if shown.is_empty() && home.live {
+        widgets.push(json!({ "type": "text", "title": "Home Assistant",
+            "body": "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module." }));
+    }
     let mut buttons = Vec::new();
     let mut rows = Vec::new();
     for entity in shown {
@@ -462,4 +489,48 @@ fn tile(home: &Home) -> Value {
     // L'hôte refuse une tuile de plus de 24 blocs.
     widgets.truncate(24);
     Value::Array(widgets)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn home(tiles: &str) -> Home {
+        let mut home = Home {
+            rules: Rules {
+                visible: Patterns::parse("climate.*, light.*"),
+                ..Rules::default()
+            },
+            tiles: Patterns::parse(tiles),
+            live: true,
+            ..Home::default()
+        };
+        let lights =
+            (0..20).map(|n| json!({ "entity_id": format!("light.l{n:02}"), "state": "on" }));
+        let others = [
+            json!({ "entity_id": "climate.salon", "state": "heat" }),
+            json!({ "entity_id": "climate.panne", "state": "unavailable" }),
+            json!({ "entity_id": "sensor.secret", "state": "42" }),
+        ];
+        home.replace(&others.into_iter().chain(lights).collect());
+        home
+    }
+
+    #[test]
+    fn montre_quelque_chose_sans_choix() {
+        let ids = |home: &Home| -> Vec<String> {
+            home.shown()
+                .iter()
+                .map(|entity| entity.id.clone())
+                .collect()
+        };
+        let all = ids(&home(""));
+        assert_eq!(all.len(), DEFAULT_TILES);
+        assert_eq!(all[0], "climate.salon");
+        assert!(!all.contains(&"climate.panne".to_owned()));
+        assert_eq!(ids(&home("light.l19")), ["light.l19"]);
+        // Une entité choisie mais pas permise ne laisse pas un écran vide sans raison.
+        let nothing = tile(&home("sensor.secret")).to_string();
+        assert!(nothing.contains("Aucun appareil"), "{nothing}");
+    }
 }

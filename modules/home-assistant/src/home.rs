@@ -34,7 +34,12 @@ impl Entity {
             details.push(format!("mesure {}°", decimal(current)));
         }
         if let Some(target) = attributes["temperature"].as_f64() {
-            details.push(format!("consigne {}°", decimal(target)));
+            // Pour la météo, c'est la température de l'air.
+            details.push(if id.starts_with("weather.") {
+                format!("{}°", decimal(target))
+            } else {
+                format!("consigne {}°", decimal(target))
+            });
         }
         Some(Self {
             name: name.unwrap_or_else(|| id.clone()),
@@ -67,6 +72,10 @@ impl Entity {
             ("lock", "unlocked") => "déverrouillé",
             ("climate", "heat") => "chauffage",
             ("climate", "cool") => "climatisation",
+            ("climate", "heat_cool" | "auto") => "automatique",
+            ("climate", "dry") => "déshumidification",
+            ("climate", "fan_only") => "ventilation",
+            ("weather", state) => weather(state),
             (_, "home") => "à la maison",
             (_, "not_home") => "absent",
             (_, state) => state,
@@ -80,6 +89,27 @@ impl Entity {
             text = format!("{text} ({})", self.detail);
         }
         text
+    }
+}
+
+/// Conditions météo de Home Assistant.
+fn weather(state: &str) -> &str {
+    match state {
+        "clear-night" => "nuit claire",
+        "cloudy" => "nuageux",
+        "exceptional" => "conditions exceptionnelles",
+        "fog" => "brouillard",
+        "hail" => "grêle",
+        "lightning" => "orage",
+        "lightning-rainy" => "orage et pluie",
+        "partlycloudy" => "partiellement nuageux",
+        "pouring" => "forte pluie",
+        "rainy" => "pluie",
+        "snowy" => "neige",
+        "snowy-rainy" => "neige et pluie",
+        "sunny" => "ensoleillé",
+        "windy" | "windy-variant" => "venteux",
+        other => other,
     }
 }
 
@@ -359,6 +389,12 @@ mod tests {
         let sensor = json!({ "entity_id": "sensor.a", "state": "21.5",
             "attributes": { "unit_of_measurement": "°C" } });
         assert_eq!(Entity::parse(&sensor).unwrap().readable(), "21,5 °C");
+        let weather = json!({ "entity_id": "weather.maison", "state": "partlycloudy",
+            "attributes": { "temperature": -3.0 } });
+        assert_eq!(
+            Entity::parse(&weather).unwrap().readable(),
+            "partiellement nuageux (-3°)"
+        );
         assert_eq!(Entity::parse(&json!({ "state": "on" })), None);
     }
 }

@@ -235,7 +235,7 @@ Règles à connaître :
 | `choice` | Liste, d'après `options` | Le `value` choisi |
 | `toggle` | Interrupteur | `yes` ou `no` |
 
-Ajoute `"tool": "next_buses"` pour ranger un réglage sous un outil.
+Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se passe s'il reste vide, et `"tool": "next_buses"` pour le ranger sous un outil.
 
 **`tools`** : `name` a des lettres sans accent, chiffres, `_` et `-`, 30 au plus. `parameters` est un schéma JSON. `mode` est proposé, la personne peut le changer :
 
