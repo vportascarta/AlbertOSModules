@@ -1,6 +1,6 @@
 //! Règles du module, sans réseau : entités, permissions, services et textes.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
 
@@ -8,6 +8,9 @@ use crate::traductions::tr;
 
 /// Entités décrites au modèle en une fois : au-delà, un petit modèle s'y perd.
 const MAX_FOUND: usize = 40;
+
+/// Décimales au plus : Home Assistant en propose six.
+const MAX_DECIMALS: u8 = 10;
 
 /// Entité de Home Assistant.
 #[derive(Debug, Clone, PartialEq)]
@@ -772,6 +775,60 @@ impl Rooms {
     }
 }
 
+/// Choix d'affichage faits dans Home Assistant, lus dans le registre des entités.
+#[derive(Debug, Default)]
+pub struct Display {
+    hidden: BTreeSet<String>,
+    /// Décimales de chaque capteur qui en a un nombre fixé.
+    decimals: BTreeMap<String, u8>,
+}
+
+impl Display {
+    /// Lit le registre `entity`.
+    pub fn read(&mut self, list: &Value) {
+        *self = Self::default();
+        for item in list.as_array().into_iter().flatten() {
+            let Some(id) = item["entity_id"].as_str() else {
+                continue;
+            };
+            if item["hidden_by"].is_string() {
+                self.hidden.insert(id.to_owned());
+            }
+            // Le choix de la personne passe avant celui de l'intégration.
+            let options = &item["options"]["sensor"];
+            let decimals = options["display_precision"]
+                .as_u64()
+                .or_else(|| options["suggested_display_precision"].as_u64())
+                .and_then(|decimals| u8::try_from(decimals).ok());
+            if let Some(decimals) = decimals {
+                self.decimals
+                    .insert(id.to_owned(), decimals.min(MAX_DECIMALS));
+            }
+        }
+    }
+
+    pub fn is_hidden(&self, id: &str) -> bool {
+        self.hidden.contains(id)
+    }
+
+    /// L'entité avec sa mesure arrondie comme dans Home Assistant.
+    pub fn rounded(&self, entity: &Entity) -> Entity {
+        let mut entity = entity.clone();
+        let number = entity
+            .state
+            .parse()
+            .ok()
+            .filter(|state: &f64| state.is_finite());
+        if let Some((number, &decimals)) = number.zip(self.decimals.get(&entity.id)) {
+            let scale = 10_f64.powi(decimals.into());
+            // `+ 0.0` évite d'écrire « -0 ».
+            let number = (number * scale).round() / scale + 0.0;
+            entity.state = format!("{number:.*}", usize::from(decimals));
+        }
+        entity
+    }
+}
+
 /// « Salon Plafonnier », dans la carte du salon, s'y lit « Plafonnier ».
 pub fn short(name: &str, room: &str) -> String {
     let rest = name
@@ -809,7 +866,7 @@ const LINKS: [&str; 33] = [
 ];
 
 /// Cherche par nom ou identifiant, sans tenir compte des accents ni de la casse.
-pub fn search<'a>(entities: &'a BTreeMap<String, Entity>, query: &str) -> Vec<&'a Entity> {
+pub fn search<'a>(entities: impl Iterator<Item = &'a Entity>, query: &str) -> Vec<&'a Entity> {
     let query = fold(query);
     // Les mots de liaison empêcheraient « lampe du salon » de trouver « Lampe salon ».
     let words: Vec<&str> = query
@@ -823,10 +880,8 @@ pub fn search<'a>(entities: &'a BTreeMap<String, Entity>, query: &str) -> Vec<&'
             .filter(|word| text.contains(word.trim_end_matches('s')))
             .count()
     };
-    let mut scored: Vec<(usize, &Entity)> = entities
-        .values()
-        .map(|entity| (score(entity), entity))
-        .collect();
+    let mut scored: Vec<(usize, &Entity)> =
+        entities.map(|entity| (score(entity), entity)).collect();
     // Garde les meilleures correspondances, même si aucune n'a tous les mots.
     let best = scored.iter().map(|(score, _)| *score).max().unwrap_or(0);
     scored.retain(|(score, _)| *score == best && (best > 0 || words.is_empty()));
@@ -1053,6 +1108,34 @@ mod tests {
     }
 
     #[test]
+    fn arrondit_comme_home_assistant() {
+        let mut display = Display::default();
+        display.read(&json!([
+            { "entity_id": "sensor.choisi", "hidden_by": null, "options":
+                { "sensor": { "display_precision": 1, "suggested_display_precision": 3 } } },
+            { "entity_id": "sensor.propose", "options":
+                { "sensor": { "display_precision": null, "suggested_display_precision": 2 } } },
+            { "entity_id": "sensor.entier", "options": { "sensor": { "display_precision": 0 } } },
+            { "entity_id": "sensor.libre", "hidden_by": "user", "options": {} },
+        ]));
+        let shown = |id: &str, state: &str| {
+            let entity = Entity::parse(&json!({ "entity_id": id, "state": state,
+                "attributes": { "unit_of_measurement": "°C" } }));
+            display.rounded(&entity.unwrap()).readable()
+        };
+        assert_eq!(shown("sensor.choisi", "21.25"), "21,3 °C");
+        assert_eq!(shown("sensor.propose", "21.5"), "21,50 °C");
+        assert_eq!(shown("sensor.entier", "-0.4"), "0 °C");
+        assert_eq!(shown("sensor.libre", "21.4567"), "21,4567 °C");
+        // Ce qui n'est pas un nombre reste tel quel.
+        assert_eq!(shown("sensor.choisi", "nan"), "nan °C");
+        assert!(display.is_hidden("sensor.libre") && !display.is_hidden("sensor.choisi"));
+        // Un nouveau registre remplace l'ancien.
+        display.read(&json!([]));
+        assert!(!display.is_hidden("sensor.libre"));
+    }
+
+    #[test]
     fn recherche_tolerante() {
         let entities: BTreeMap<_, _> = [
             entity("light.salon", "Lampe salon", "on", ""),
@@ -1063,7 +1146,7 @@ mod tests {
         .map(|entity| (entity.id.clone(), entity))
         .collect();
         let found = |query| -> Vec<&str> {
-            search(&entities, query)
+            search(entities.values(), query)
                 .iter()
                 .map(|entity| entity.id.as_str())
                 .collect()
@@ -1103,8 +1186,8 @@ mod tests {
             service(&lock, "unlock", None).unwrap().label,
             "Unlock: Front door"
         );
-        let entities = [(lock.id.clone(), lock)].into();
-        assert_eq!(search(&entities, "the front door").len(), 1);
+        let entities: BTreeMap<_, _> = [(lock.id.clone(), lock)].into();
+        assert_eq!(search(entities.values(), "the front door").len(), 1);
         crate::traductions::speak("es");
         assert_eq!(Entity::parse(&sensor).unwrap().readable(), "21,5 °C");
         // Une langue sans dossier s'affiche en français.

@@ -19,7 +19,9 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use bindings::{Guest, Reply};
-use home::{ACTIONS, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, tap};
+use home::{
+    ACTIONS, Display, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, tap,
+};
 use serde_json::{Value, json};
 use traductions::{all, speak, tr};
 
@@ -49,6 +51,7 @@ struct Home {
     tiles: Patterns,
     entities: BTreeMap<String, Entity>,
     rooms: Rooms,
+    display: Display,
     /// Registre demandé par chaque message sans réponse.
     asked: BTreeMap<u64, &'static str>,
     /// Dernier numéro de message : Home Assistant exige qu'il augmente.
@@ -271,6 +274,9 @@ impl Home {
                 // Un refus laisse les appareils dans une seule carte.
                 if message["success"] == true {
                     self.rooms.read(registry, &message["result"]);
+                    if registry == "entity" {
+                        self.display.read(&message["result"]);
+                    }
                 }
                 true
             }
@@ -309,10 +315,17 @@ impl Home {
         transmit(socket, &json!({ "id": self.sent, "type": kind }));
     }
 
+    /// Entités permises, sans celles que la personne a masquées dans Home Assistant.
+    fn listed(&self) -> impl Iterator<Item = &Entity> {
+        self.entities
+            .values()
+            .filter(|entity| !self.display.is_hidden(&entity.id))
+    }
+
     /// Entités de la tuile : celles que la personne a choisies, sinon les premières
     /// visibles, mesures avant boutons.
     fn shown(&self) -> Vec<&Entity> {
-        let entities = self.entities.values();
+        let entities = self.listed();
         if !self.tiles.is_empty() {
             return entities
                 .filter(|entity| self.tiles.matches(&entity.id))
@@ -458,7 +471,10 @@ fn allowed(id: &str) -> Result<Entity, String> {
 
 fn find(query: &str) -> Reply {
     HOME.with_borrow(|home| {
-        let found = search(&home.entities, query);
+        let found: Vec<Entity> = search(home.listed(), query)
+            .into_iter()
+            .map(|entity| home.display.rounded(entity))
+            .collect();
         if found.is_empty() {
             return Reply {
                 summary: tr("Aucun appareil permis ne correspond.").to_owned(),
@@ -504,15 +520,12 @@ fn control(args: &Value) -> Result<Reply, String> {
         });
     }
     send(&service)?;
-    let state = HOME.with_borrow(|home| home.entities.get(&entity.id).map(Entity::readable));
+    let state = HOME.with_borrow(|home| {
+        let entity = home.entities.get(&entity.id).unwrap_or(&entity);
+        home.display.rounded(entity).readable()
+    });
     Ok(Reply {
-        summary: format!(
-            "{} {}{}{}",
-            tr("Fait."),
-            service.label,
-            tr(" : "),
-            state.unwrap_or_else(|| entity.readable())
-        ),
+        summary: format!("{} {}{}{}", tr("Fait."), service.label, tr(" : "), state),
         widgets: String::new(),
     })
 }
@@ -544,14 +557,14 @@ fn tile(home: &Home) -> Value {
     let mut others = Vec::new();
     for entity in shown {
         let controllable = home.rules.controllable.matches(&entity.id);
+        let mut entity = home.display.rounded(entity);
         match home.rooms.of(&entity.id) {
             Some(room) => {
-                let mut entity = entity.clone();
                 entity.name = short(&entity.name, room.0);
                 let groups = rooms.entry(room).or_default();
                 groups.push(group(&entity, controllable));
             }
-            None => others.push(group(entity, controllable)),
+            None => others.push(group(&entity, controllable)),
         }
     }
     // Ce qui n'est dans aucune pièce vient à la fin.
@@ -622,6 +635,13 @@ mod tests {
         );
         let titles = |tile: Value| [tile[0]["title"].clone(), tile[1]["title"].clone()];
         assert_eq!(titles(tile(&home)), ["Salon", "Autres"]);
+        // Masquée dans Home Assistant, elle disparaît, même choisie pour la tuile.
+        let registry = json!([{ "entity_id": "light.l00", "hidden_by": "user" }]);
+        home.asked.insert(9, "entity");
+        let answer = json!({ "id": 9, "type": "result", "success": true, "result": registry });
+        assert!(home.receive(1, &answer));
+        assert_eq!(ids(&home), ["climate.panne", "climate.salon"]);
+        assert!(search(home.listed(), "l00").is_empty());
         // Une entité choisie mais pas permise ne laisse pas un écran vide sans raison.
         let nothing = tile(&self::home("sensor.secret")).to_string();
         assert!(nothing.contains("Aucun appareil"), "{nothing}");
