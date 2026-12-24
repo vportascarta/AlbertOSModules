@@ -1,0 +1,368 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid " : "
+msgstr " : "
+
+msgid ","
+msgstr ","
+
+msgid "Activer"
+msgstr "Activer"
+
+msgid "Adresse de Home Assistant"
+msgstr "Adresse de Home Assistant"
+
+msgid "Allumer"
+msgstr "Allumer"
+
+msgid "Annuler"
+msgstr "Annuler"
+
+msgid "Appareils"
+msgstr "Appareils"
+
+msgid "Arrêter"
+msgstr "Arrêter"
+
+msgid "Aucun appareil permis ne correspond."
+msgstr "Aucun appareil permis ne correspond."
+
+msgid "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module."
+msgstr "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module."
+
+msgid "Automatique"
+msgstr "Automatique"
+
+msgid "Autres"
+msgstr "Autres"
+
+msgid "Autres entités à confirmer à l'écran"
+msgstr "Autres entités à confirmer à l'écran"
+
+msgid "Basculer"
+msgstr "Basculer"
+
+msgid "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
+msgstr "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
+
+msgid "Changer le mode"
+msgstr "Changer le mode"
+
+msgid "Chauffage"
+msgstr "Chauffage"
+
+msgid "Chauffage ou climatisation"
+msgstr "Chauffage ou climatisation"
+
+msgid "Cherche des appareils et capteurs de la maison et donne leur état. À appeler avant « control » pour connaître l'identifiant exact."
+msgstr "Cherche des appareils et capteurs de la maison et donne leur état. À appeler avant « control » pour connaître l'identifiant exact."
+
+msgid "Chercher un appareil"
+msgstr "Chercher un appareil"
+
+msgid "Climatisation"
+msgstr "Climatisation"
+
+msgid "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
+msgstr "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
+
+msgid "Commander un appareil"
+msgstr "Commander un appareil"
+
+msgid "Consigne"
+msgstr "Consigne"
+
+msgid "Couper le son"
+msgstr "Couper le son"
+
+msgid "Demander à l'écran : ils peuvent déverrouiller une porte"
+msgstr "Demander à l'écran : ils peuvent déverrouiller une porte"
+
+msgid "Déshumidification"
+msgstr "Déshumidification"
+
+msgid "Déverrouiller"
+msgstr "Déverrouiller"
+
+msgid "Entités affichées en permanence"
+msgstr "Entités affichées en permanence"
+
+msgid "Entités commandables"
+msgstr "Entités commandables"
+
+msgid "Entités visibles"
+msgstr "Entités visibles"
+
+msgid "Fait."
+msgstr "Fait."
+
+msgid "Fermer"
+msgstr "Fermer"
+
+msgid "Home Assistant refuse le jeton d'accès"
+msgstr "Home Assistant refuse le jeton d'accès"
+
+msgid "Identifiant donné par « find »"
+msgstr "Identifiant donné par « find »"
+
+msgid "Jeton d'accès longue durée"
+msgstr "Jeton d'accès longue durée"
+
+msgid "Lancer sans demander"
+msgstr "Lancer sans demander"
+
+msgid "Le jeton d'accès est refusé. Corrige-le dans l'administration."
+msgstr "Le jeton d'accès est refusé. Corrige-le dans l'administration."
+
+msgid "Lire"
+msgstr "Lire"
+
+msgid "Lumières, capteurs, chauffage et serrures de Home Assistant."
+msgstr "Lumières, capteurs, chauffage et serrures de Home Assistant."
+
+msgid "Maison"
+msgstr "Maison"
+
+msgid "Mettre en pause"
+msgstr "Mettre en pause"
+
+msgid "Mots du nom, par exemple « lampe salon ». Vide pour tout lister."
+msgstr "Mots du nom, par exemple « lampe salon ». Vide pour tout lister."
+
+msgid "Nom"
+msgstr "Nom"
+
+msgid "Ouvrir"
+msgstr "Ouvrir"
+
+msgid "Passer au suivant"
+msgstr "Passer au suivant"
+
+msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature"
+msgstr "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature"
+
+msgid "Précédent"
+msgstr "Précédent"
+
+msgid "Remettre le son"
+msgstr "Remettre le son"
+
+msgid "Revenir au précédent"
+msgstr "Revenir au précédent"
+
+msgid "Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran."
+msgstr "Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran."
+
+msgid "Régler"
+msgstr "Régler"
+
+msgid "Régler la vitesse"
+msgstr "Régler la vitesse"
+
+msgid "Régler le volume"
+msgstr "Régler le volume"
+
+msgid "Scènes, scripts et boutons"
+msgstr "Scènes, scripts et boutons"
+
+msgid "Suivant"
+msgstr "Suivant"
+
+msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
+msgstr "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
+
+msgid "Ventilation"
+msgstr "Ventilation"
+
+msgid "Verrouiller"
+msgstr "Verrouiller"
+
+msgid "absent"
+msgstr "absent"
+
+msgid "actif"
+msgstr "actif"
+
+msgid "alerte"
+msgstr "alerte"
+
+msgid "allumé"
+msgstr "allumé"
+
+msgid "appareil inconnu ou non commandable : "
+msgstr "appareil inconnu ou non commandable : "
+
+msgid "automatique"
+msgstr "automatique"
+
+msgid "bouton inconnu"
+msgstr "bouton inconnu"
+
+msgid "brouillard"
+msgstr "brouillard"
+
+msgid "cet appareil ne se commande pas ainsi"
+msgstr "cet appareil ne se commande pas ainsi"
+
+msgid "cette confirmation a expiré"
+msgstr "cette confirmation a expiré"
+
+msgid "chargée"
+msgstr "chargée"
+
+msgid "chauffage"
+msgstr "chauffage"
+
+msgid "climatisation"
+msgstr "climatisation"
+
+msgid "conditions exceptionnelles"
+msgstr "conditions exceptionnelles"
+
+msgid "consigne"
+msgstr "consigne"
+
+msgid "déshumidification"
+msgstr "déshumidification"
+
+msgid "déverrouillé"
+msgstr "déverrouillé"
+
+msgid "eau détectée"
+msgstr "eau détectée"
+
+msgid "en chargement"
+msgstr "en chargement"
+
+msgid "en fermeture"
+msgstr "en fermeture"
+
+msgid "en lecture"
+msgstr "en lecture"
+
+msgid "en ouverture"
+msgstr "en ouverture"
+
+msgid "en pause"
+msgstr "en pause"
+
+msgid "en veille"
+msgstr "en veille"
+
+msgid "ensoleillé"
+msgstr "ensoleillé"
+
+msgid "envoi impossible à Home Assistant : "
+msgstr "envoi impossible à Home Assistant : "
+
+msgid "et"
+msgstr "et"
+
+msgid "faible"
+msgstr "faible"
+
+msgid "fermé"
+msgstr "fermé"
+
+msgid "forte pluie"
+msgstr "forte pluie"
+
+msgid "grêle"
+msgstr "grêle"
+
+msgid "impossible pour"
+msgstr "impossible pour"
+
+msgid "inactif"
+msgstr "inactif"
+
+msgid "inconnu"
+msgstr "inconnu"
+
+msgid "indique un jeton d'accès"
+msgstr "indique un jeton d'accès"
+
+msgid "indique une valeur entre"
+msgstr "indique une valeur entre"
+
+msgid "indisponible"
+msgstr "indisponible"
+
+msgid "l'adresse doit commencer par http:// ou https://"
+msgstr "l'adresse doit commencer par http:// ou https://"
+
+msgid "mesure"
+msgstr "mesure"
+
+msgid "neige"
+msgstr "neige"
+
+msgid "neige et pluie"
+msgstr "neige et pluie"
+
+msgid "nuageux"
+msgstr "nuageux"
+
+msgid "nuit claire"
+msgstr "nuit claire"
+
+msgid "orage"
+msgstr "orage"
+
+msgid "orage et pluie"
+msgstr "orage et pluie"
+
+msgid "outil inconnu : "
+msgstr "outil inconnu : "
+
+msgid "ouvert"
+msgstr "ouvert"
+
+msgid "partiellement nuageux"
+msgstr "partiellement nuageux"
+
+msgid "personne"
+msgstr "personne"
+
+msgid "pluie"
+msgstr "pluie"
+
+msgid "quelqu'un"
+msgstr "quelqu'un"
+
+msgid "rien à signaler"
+msgstr "rien à signaler"
+
+msgid "réponse illisible : "
+msgstr "réponse illisible : "
+
+msgid "sec"
+msgstr "sec"
+
+msgid "valeur illisible"
+msgstr "valeur illisible"
+
+msgid "venteux"
+msgstr "venteux"
+
+msgid "ventilation"
+msgstr "ventilation"
+
+msgid "verrouillé"
+msgstr "verrouillé"
+
+msgid "État"
+msgstr "État"
+
+msgid "Éteindre"
+msgstr "Éteindre"
+
+msgid "à la maison"
+msgstr "à la maison"
+
+msgid "éteint"
+msgstr "éteint"

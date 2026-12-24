@@ -252,7 +252,7 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 
 ## Traduire
 
-La personne choisit la langue de l'appareil : français ou anglais pour l'écran. Un module en une seule langue marche aussi ; le traduire est facultatif.
+La personne choisit la langue de l'appareil : français, anglais, espagnol, italien ou portugais. Un module en une seule langue marche aussi ; le traduire est facultatif.
 
 **Dans `describe`**, tout texte montré à la personne peut être un objet, un texte par langue :
 
@@ -279,7 +279,9 @@ fn tr(french: &'static str, english: &'static str) -> &'static str {
 - **Une phrase entière par texte.** L'ordre des mots change d'une langue à l'autre.
 - **Nombres et dates :** « 21,5 » et « 14 h » en français, « 21.5 » et « 14:00 » en anglais.
 
-`albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple sont traduits ainsi.
+`albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple sont traduits ainsi, en français et en anglais.
+
+**Dans ce dépôt**, les textes d'un module livré sont plutôt dans `lang/<langue>/LC_MESSAGES/<module>.po`, et un dossier de plus y est une langue de plus. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
 
 ## Les widgets
 

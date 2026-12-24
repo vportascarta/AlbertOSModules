@@ -12,6 +12,8 @@ publish = false
 
 [workspace.dependencies]
 base64 = { version = "0.23", default-features = false, features = ["std"] }
+# Lit les traductions à la compilation ; rien n'en reste dans le module.
+rspolib = { version = "0.1.2", default-features = false }
 serde_json = { version = "1", default-features = false, features = ["std"] }
 wit-bindgen = { version = "0.64", default-features = false, features = ["macros", "realloc"] }
 

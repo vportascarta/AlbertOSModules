@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " % de risque de précipitations."
+msgstr "% di probabilità di precipitazioni."
+
+msgid " : "
+msgstr ": "
+
+msgid "Aujourd'hui"
+msgstr "Oggi"
+
+msgid "Averses"
+msgstr "Rovesci"
+
+msgid "Averses de neige"
+msgstr "Rovesci di neve"
+
+msgid "Brouillard"
+msgstr "Nebbia"
+
+msgid "Bruine"
+msgstr "Pioviggine"
+
+msgid "Bruine verglaçante"
+msgstr "Pioviggine gelata"
+
+msgid "Ciel"
+msgstr "Cielo"
+
+msgid "Ciel dégagé"
+msgstr "Cielo sereno"
+
+msgid "Conditions actuelles et prévisions d'Open-Meteo."
+msgstr "Condizioni attuali e previsioni di Open-Meteo."
+
+msgid "Conditions inconnues"
+msgstr "Condizioni sconosciute"
+
+msgid "Couvert"
+msgstr "Coperto"
+
+msgid "Demain"
+msgstr "Domani"
+
+msgid "Dimanche"
+msgstr "Domenica"
+
+msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
+msgstr "Dà il meteo attuale e le previsioni dei prossimi giorni. Senza città, usa quella di casa."
+
+msgid "Jeudi"
+msgstr "Giovedì"
+
+msgid "Jour"
+msgstr "Giorno"
+
+msgid "Lundi"
+msgstr "Lunedì"
+
+msgid "Mardi"
+msgstr "Martedì"
+
+msgid "Mercredi"
+msgstr "Mercoledì"
+
+msgid "Météo"
+msgstr "Meteo"
+
+msgid "Neige"
+msgstr "Neve"
+
+msgid "Orage"
+msgstr "Temporale"
+
+msgid "Partiellement nuageux"
+msgstr "Parzialmente nuvoloso"
+
+msgid "Peu nuageux"
+msgstr "Poco nuvoloso"
+
+msgid "Pluie"
+msgstr "Pioggia"
+
+msgid "Pluie verglaçante"
+msgstr "Pioggia gelata"
+
+msgid "Prochaines 24 heures"
+msgstr "Prossime 24 ore"
+
+msgid "Prévisions"
+msgstr "Previsioni"
+
+msgid "Samedi"
+msgstr "Sabato"
+
+msgid "Trouver une ville par son nom"
+msgstr "Trovare una città per nome"
+
+msgid "Vendredi"
+msgstr "Venerdì"
+
+msgid "Ville"
+msgstr "Città"
+
+msgid "Ville, seulement si la personne en nomme une"
+msgstr "Città, solo se la persona ne nomina una"
+
+msgid "indique une ville"
+msgstr "indica una città"
+
+msgid "maintenant : "
+msgstr "adesso: "
+
+msgid "ressenti"
+msgstr "percepiti"
+
+msgid "réponse illisible"
+msgstr "risposta illeggibile"
+
+msgid "vent"
+msgstr "vento"
+
+msgid "ville introuvable : "
+msgstr "città non trovata: "
+
+msgid "{hour} h"
+msgstr "{hour}:00"
+
+msgid "à"
+msgstr "a"

@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " % de risque de précipitations."
+msgstr "% chance of precipitation."
+
+msgid " : "
+msgstr ": "
+
+msgid "Aujourd'hui"
+msgstr "Today"
+
+msgid "Averses"
+msgstr "Showers"
+
+msgid "Averses de neige"
+msgstr "Snow showers"
+
+msgid "Brouillard"
+msgstr "Fog"
+
+msgid "Bruine"
+msgstr "Drizzle"
+
+msgid "Bruine verglaçante"
+msgstr "Freezing drizzle"
+
+msgid "Ciel"
+msgstr "Sky"
+
+msgid "Ciel dégagé"
+msgstr "Clear sky"
+
+msgid "Conditions actuelles et prévisions d'Open-Meteo."
+msgstr "Current conditions and forecasts from Open-Meteo."
+
+msgid "Conditions inconnues"
+msgstr "Unknown conditions"
+
+msgid "Couvert"
+msgstr "Overcast"
+
+msgid "Demain"
+msgstr "Tomorrow"
+
+msgid "Dimanche"
+msgstr "Sunday"
+
+msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
+msgstr "Gives the current weather and the forecast for the coming days. Without a city, uses the one of the home."
+
+msgid "Jeudi"
+msgstr "Thursday"
+
+msgid "Jour"
+msgstr "Day"
+
+msgid "Lundi"
+msgstr "Monday"
+
+msgid "Mardi"
+msgstr "Tuesday"
+
+msgid "Mercredi"
+msgstr "Wednesday"
+
+msgid "Météo"
+msgstr "Weather"
+
+msgid "Neige"
+msgstr "Snow"
+
+msgid "Orage"
+msgstr "Thunderstorm"
+
+msgid "Partiellement nuageux"
+msgstr "Partly cloudy"
+
+msgid "Peu nuageux"
+msgstr "Mostly clear"
+
+msgid "Pluie"
+msgstr "Rain"
+
+msgid "Pluie verglaçante"
+msgstr "Freezing rain"
+
+msgid "Prochaines 24 heures"
+msgstr "Next 24 hours"
+
+msgid "Prévisions"
+msgstr "Forecast"
+
+msgid "Samedi"
+msgstr "Saturday"
+
+msgid "Trouver une ville par son nom"
+msgstr "Find a city by name"
+
+msgid "Vendredi"
+msgstr "Friday"
+
+msgid "Ville"
+msgstr "City"
+
+msgid "Ville, seulement si la personne en nomme une"
+msgstr "City, only if the person names one"
+
+msgid "indique une ville"
+msgstr "enter a city"
+
+msgid "maintenant : "
+msgstr "now: "
+
+msgid "ressenti"
+msgstr "feels like"
+
+msgid "réponse illisible"
+msgstr "unreadable reply"
+
+msgid "vent"
+msgstr "wind"
+
+msgid "ville introuvable : "
+msgstr "city not found: "
+
+msgid "{hour} h"
+msgstr "{hour}:00"
+
+msgid "à"
+msgstr "to"

@@ -1,0 +1,134 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid " % de risque de précipitations."
+msgstr " % de risque de précipitations."
+
+msgid " : "
+msgstr " : "
+
+msgid "Aujourd'hui"
+msgstr "Aujourd'hui"
+
+msgid "Averses"
+msgstr "Averses"
+
+msgid "Averses de neige"
+msgstr "Averses de neige"
+
+msgid "Brouillard"
+msgstr "Brouillard"
+
+msgid "Bruine"
+msgstr "Bruine"
+
+msgid "Bruine verglaçante"
+msgstr "Bruine verglaçante"
+
+msgid "Ciel"
+msgstr "Ciel"
+
+msgid "Ciel dégagé"
+msgstr "Ciel dégagé"
+
+msgid "Conditions actuelles et prévisions d'Open-Meteo."
+msgstr "Conditions actuelles et prévisions d'Open-Meteo."
+
+msgid "Conditions inconnues"
+msgstr "Conditions inconnues"
+
+msgid "Couvert"
+msgstr "Couvert"
+
+msgid "Demain"
+msgstr "Demain"
+
+msgid "Dimanche"
+msgstr "Dimanche"
+
+msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
+msgstr "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
+
+msgid "Jeudi"
+msgstr "Jeudi"
+
+msgid "Jour"
+msgstr "Jour"
+
+msgid "Lundi"
+msgstr "Lundi"
+
+msgid "Mardi"
+msgstr "Mardi"
+
+msgid "Mercredi"
+msgstr "Mercredi"
+
+msgid "Météo"
+msgstr "Météo"
+
+msgid "Neige"
+msgstr "Neige"
+
+msgid "Orage"
+msgstr "Orage"
+
+msgid "Partiellement nuageux"
+msgstr "Partiellement nuageux"
+
+msgid "Peu nuageux"
+msgstr "Peu nuageux"
+
+msgid "Pluie"
+msgstr "Pluie"
+
+msgid "Pluie verglaçante"
+msgstr "Pluie verglaçante"
+
+msgid "Prochaines 24 heures"
+msgstr "Prochaines 24 heures"
+
+msgid "Prévisions"
+msgstr "Prévisions"
+
+msgid "Samedi"
+msgstr "Samedi"
+
+msgid "Trouver une ville par son nom"
+msgstr "Trouver une ville par son nom"
+
+msgid "Vendredi"
+msgstr "Vendredi"
+
+msgid "Ville"
+msgstr "Ville"
+
+msgid "Ville, seulement si la personne en nomme une"
+msgstr "Ville, seulement si la personne en nomme une"
+
+msgid "indique une ville"
+msgstr "indique une ville"
+
+msgid "maintenant : "
+msgstr "maintenant : "
+
+msgid "ressenti"
+msgstr "ressenti"
+
+msgid "réponse illisible"
+msgstr "réponse illisible"
+
+msgid "vent"
+msgstr "vent"
+
+msgid "ville introuvable : "
+msgstr "ville introuvable : "
+
+msgid "{hour} h"
+msgstr "{hour} h"
+
+msgid "à"
+msgstr "à"

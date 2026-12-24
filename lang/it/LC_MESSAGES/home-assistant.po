@@ -1,0 +1,368 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid ","
+msgstr ","
+
+msgid "Activer"
+msgstr "Attiva"
+
+msgid "Adresse de Home Assistant"
+msgstr "Indirizzo di Home Assistant"
+
+msgid "Allumer"
+msgstr "Accendi"
+
+msgid "Annuler"
+msgstr "Annulla"
+
+msgid "Appareils"
+msgstr "Dispositivi"
+
+msgid "Arrêter"
+msgstr "Ferma"
+
+msgid "Aucun appareil permis ne correspond."
+msgstr "Nessun dispositivo consentito corrisponde."
+
+msgid "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module."
+msgstr "Nessun dispositivo da mostrare. Controlla le entità visibili e mostrate nelle impostazioni del modulo."
+
+msgid "Automatique"
+msgstr "Automatico"
+
+msgid "Autres"
+msgstr "Altri"
+
+msgid "Autres entités à confirmer à l'écran"
+msgstr "Altre entità da confermare sullo schermo"
+
+msgid "Basculer"
+msgstr "Commuta"
+
+msgid "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
+msgstr "Ciò che l'assistente può leggere, per esempio «sensor.*, light.soggiorno»."
+
+msgid "Changer le mode"
+msgstr "Cambia modalità"
+
+msgid "Chauffage"
+msgstr "Riscaldamento"
+
+msgid "Chauffage ou climatisation"
+msgstr "Riscaldamento o raffrescamento"
+
+msgid "Cherche des appareils et capteurs de la maison et donne leur état. À appeler avant « control » pour connaître l'identifiant exact."
+msgstr "Cerca dispositivi e sensori della casa e ne dà lo stato. Da chiamare prima di «control» per conoscere l'identificatore esatto."
+
+msgid "Chercher un appareil"
+msgstr "Cerca un dispositivo"
+
+msgid "Climatisation"
+msgstr "Raffrescamento"
+
+msgid "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
+msgstr "Comanda un dispositivo della casa. Una serratura, un allarme o un garage attende poi una conferma sullo schermo."
+
+msgid "Commander un appareil"
+msgstr "Comanda un dispositivo"
+
+msgid "Consigne"
+msgstr "Temperatura desiderata"
+
+msgid "Couper le son"
+msgstr "Disattiva l'audio"
+
+msgid "Demander à l'écran : ils peuvent déverrouiller une porte"
+msgstr "Chiedi sullo schermo: potrebbero sbloccare una porta"
+
+msgid "Déshumidification"
+msgstr "Deumidificazione"
+
+msgid "Déverrouiller"
+msgstr "Sblocca"
+
+msgid "Entités affichées en permanence"
+msgstr "Entità sempre mostrate"
+
+msgid "Entités commandables"
+msgstr "Entità comandabili"
+
+msgid "Entités visibles"
+msgstr "Entità visibili"
+
+msgid "Fait."
+msgstr "Fatto."
+
+msgid "Fermer"
+msgstr "Chiudi"
+
+msgid "Home Assistant refuse le jeton d'accès"
+msgstr "Home Assistant rifiuta il token di accesso"
+
+msgid "Identifiant donné par « find »"
+msgstr "Identificatore dato da «find»"
+
+msgid "Jeton d'accès longue durée"
+msgstr "Token di accesso a lunga durata"
+
+msgid "Lancer sans demander"
+msgstr "Avvia senza chiedere"
+
+msgid "Le jeton d'accès est refusé. Corrige-le dans l'administration."
+msgstr "Il token di accesso è rifiutato. Correggilo nell'amministrazione."
+
+msgid "Lire"
+msgstr "Riproduci"
+
+msgid "Lumières, capteurs, chauffage et serrures de Home Assistant."
+msgstr "Luci, sensori, riscaldamento e serrature di Home Assistant."
+
+msgid "Maison"
+msgstr "Casa"
+
+msgid "Mettre en pause"
+msgstr "Metti in pausa"
+
+msgid "Mots du nom, par exemple « lampe salon ». Vide pour tout lister."
+msgstr "Parole del nome, per esempio «lampada soggiorno». Vuoto per elencare tutto."
+
+msgid "Nom"
+msgstr "Nome"
+
+msgid "Ouvrir"
+msgstr "Apri"
+
+msgid "Passer au suivant"
+msgstr "Passa al successivo"
+
+msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature"
+msgstr "Percentuale per set_brightness, set_volume e set_speed, gradi per set_temperature"
+
+msgid "Précédent"
+msgstr "Precedente"
+
+msgid "Remettre le son"
+msgstr "Riattiva l'audio"
+
+msgid "Revenir au précédent"
+msgstr "Torna al precedente"
+
+msgid "Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran."
+msgstr "Non è ancora stato fatto nulla. «{label}» attende che la persona tocchi il pulsante sullo schermo."
+
+msgid "Régler"
+msgstr "Regola"
+
+msgid "Régler la vitesse"
+msgstr "Regola la velocità"
+
+msgid "Régler le volume"
+msgstr "Regola il volume"
+
+msgid "Scènes, scripts et boutons"
+msgstr "Scene, script e pulsanti"
+
+msgid "Suivant"
+msgstr "Successivo"
+
+msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
+msgstr "Nella pagina iniziale, tra le entità visibili o comandabili. Vuoto: le prime 40."
+
+msgid "Ventilation"
+msgstr "Ventilazione"
+
+msgid "Verrouiller"
+msgstr "Blocca"
+
+msgid "absent"
+msgstr "assente"
+
+msgid "actif"
+msgstr "attivo"
+
+msgid "alerte"
+msgstr "allarme"
+
+msgid "allumé"
+msgstr "acceso"
+
+msgid "appareil inconnu ou non commandable : "
+msgstr "dispositivo sconosciuto o non comandabile: "
+
+msgid "automatique"
+msgstr "automatico"
+
+msgid "bouton inconnu"
+msgstr "pulsante sconosciuto"
+
+msgid "brouillard"
+msgstr "nebbia"
+
+msgid "cet appareil ne se commande pas ainsi"
+msgstr "questo dispositivo non si comanda così"
+
+msgid "cette confirmation a expiré"
+msgstr "questa conferma è scaduta"
+
+msgid "chargée"
+msgstr "carica"
+
+msgid "chauffage"
+msgstr "riscaldamento"
+
+msgid "climatisation"
+msgstr "raffrescamento"
+
+msgid "conditions exceptionnelles"
+msgstr "condizioni eccezionali"
+
+msgid "consigne"
+msgstr "obiettivo"
+
+msgid "déshumidification"
+msgstr "deumidificazione"
+
+msgid "déverrouillé"
+msgstr "sbloccato"
+
+msgid "eau détectée"
+msgstr "acqua rilevata"
+
+msgid "en chargement"
+msgstr "in caricamento"
+
+msgid "en fermeture"
+msgstr "in chiusura"
+
+msgid "en lecture"
+msgstr "in riproduzione"
+
+msgid "en ouverture"
+msgstr "in apertura"
+
+msgid "en pause"
+msgstr "in pausa"
+
+msgid "en veille"
+msgstr "in standby"
+
+msgid "ensoleillé"
+msgstr "soleggiato"
+
+msgid "envoi impossible à Home Assistant : "
+msgstr "impossibile inviare a Home Assistant: "
+
+msgid "et"
+msgstr "e"
+
+msgid "faible"
+msgstr "scarica"
+
+msgid "fermé"
+msgstr "chiuso"
+
+msgid "forte pluie"
+msgstr "pioggia forte"
+
+msgid "grêle"
+msgstr "grandine"
+
+msgid "impossible pour"
+msgstr "impossibile per"
+
+msgid "inactif"
+msgstr "inattivo"
+
+msgid "inconnu"
+msgstr "sconosciuto"
+
+msgid "indique un jeton d'accès"
+msgstr "indica un token di accesso"
+
+msgid "indique une valeur entre"
+msgstr "indica un valore tra"
+
+msgid "indisponible"
+msgstr "non disponibile"
+
+msgid "l'adresse doit commencer par http:// ou https://"
+msgstr "l'indirizzo deve iniziare con http:// o https://"
+
+msgid "mesure"
+msgstr "misura"
+
+msgid "neige"
+msgstr "neve"
+
+msgid "neige et pluie"
+msgstr "neve e pioggia"
+
+msgid "nuageux"
+msgstr "nuvoloso"
+
+msgid "nuit claire"
+msgstr "notte serena"
+
+msgid "orage"
+msgstr "temporale"
+
+msgid "orage et pluie"
+msgstr "temporale e pioggia"
+
+msgid "outil inconnu : "
+msgstr "strumento sconosciuto: "
+
+msgid "ouvert"
+msgstr "aperto"
+
+msgid "partiellement nuageux"
+msgstr "parzialmente nuvoloso"
+
+msgid "personne"
+msgstr "nessuno"
+
+msgid "pluie"
+msgstr "pioggia"
+
+msgid "quelqu'un"
+msgstr "qualcuno"
+
+msgid "rien à signaler"
+msgstr "nulla da segnalare"
+
+msgid "réponse illisible : "
+msgstr "risposta illeggibile: "
+
+msgid "sec"
+msgstr "asciutto"
+
+msgid "valeur illisible"
+msgstr "valore illeggibile"
+
+msgid "venteux"
+msgstr "ventoso"
+
+msgid "ventilation"
+msgstr "ventilazione"
+
+msgid "verrouillé"
+msgstr "bloccato"
+
+msgid "État"
+msgstr "Stato"
+
+msgid "Éteindre"
+msgstr "Spegni"
+
+msgid "à la maison"
+msgstr "a casa"
+
+msgid "éteint"
+msgstr "spento"
