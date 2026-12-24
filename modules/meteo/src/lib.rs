@@ -59,7 +59,7 @@ impl Guest for Meteo {
         .to_string()
     }
 
-    fn init(config: String) -> Result<(), String> {
+    fn configure(config: String) -> Result<(), String> {
         let config = parse(&config)?;
         let name = config["city"].as_str().unwrap_or_default().trim();
         if name.is_empty() {

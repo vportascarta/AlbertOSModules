@@ -2,10 +2,14 @@
 
 Un module donne des outils à l'assistant et des widgets à l'écran. C'est un fichier `.wasm`, isolé : ni fichiers, ni variables d'environnement, et un réseau limité aux adresses que la personne approuve.
 
+Tu l'écris dans le langage de ton choix, dans ton propre dossier ou dépôt : il suffit du programme `albertos`. Rust, JavaScript, TypeScript et Python sont essayés.
+
 Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 
 - [Faire écrire un module par Claude](#faire-écrire-un-module-par-claude)
 - [Démarrer](#démarrer)
+- [Choisir un langage](#choisir-un-langage)
+- [Dans ce dépôt](#dans-ce-dépôt)
 - [Le contrat](#le-contrat)
 - [La description](#la-description)
 - [Les widgets](#les-widgets)
@@ -20,10 +24,11 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 
 ## Faire écrire un module par Claude
 
-Ouvre Claude Code dans ce dépôt : le skill `module-albertos` lui donne ce guide. Remplis puis colle ceci :
+Crée ton projet comme dans [Démarrer](#démarrer), copie ce guide dedans sous le nom `modules.md` et ouvre Claude Code dans ce dossier. Remplis puis colle ceci :
 
 ```text
-Crée un module AlbertOS qui [ce qu'il doit faire].
+Transforme ce module d'exemple en module AlbertOS qui [ce qu'il doit faire].
+Langage : [rust, javascript ou python]
 
 Service : [nom et adresse, lien vers la documentation de son API]
 Accès : [public, clé d'API, jeton ; ne me donne pas de vraie clé à écrire dans le code]
@@ -32,45 +37,132 @@ Toujours affiché sur la page de repos : [quoi, ou rien]
 Actions qui demandent un toucher à l'écran : [lesquelles, ou aucune]
 Notifications : [ce qui mérite de prévenir, ou aucune]
 
-Suis docs/modules.md. Termine quand scripts/essayer-module.sh réussit pour chaque
-outil, que tu as regardé l'image des widgets en grand et en petit, et que les tests,
-clippy et le formatage passent.
+Suis modules.md. Termine quand « albertos module FICHIER.wasm » réussit pour chaque
+outil et que tu as regardé l'image des widgets en grand et en petit.
 ```
 
-Ne colle jamais un vrai jeton dans la conversation. Pour un essai réel, lance toi-même `scripts/essayer-module.sh` avec `--reglage`.
+Dans le dépôt d'AlbertOS, le skill `module-albertos` donne déjà ce guide à Claude.
+
+Ne colle jamais un vrai jeton dans la conversation. Pour un essai réel, lance toi-même `albertos module` avec `--reglage`.
 
 ## Démarrer
 
-Il faut Rust et la cible WebAssembly :
+Il faut le programme `albertos`, le même que celui qui ouvre l'interface. Pour l'obtenir, compile-le une fois depuis une copie du dépôt, puis range-le où tu veux :
+
+```sh
+cargo build --release -p albertos
+install -D target/release/albertos ~/.local/bin/albertos
+```
+
+Il contient le contrat, les exemples et le banc d'essai : tu n'as plus besoin du dépôt ensuite.
+
+Crée un projet, dans un dossier qui n'existe pas encore :
+
+```sh
+albertos module nouveau python mon-module
+```
+
+Remplace `python` par `rust` ou `javascript` au besoin. Tu obtiens un module complet, qui donne les prochains jours fériés d'une province, et les commandes pour le compiler et l'essayer. Change ensuite l'outil, les réglages et la tuile. Le dossier peut devenir un dépôt Git tel quel.
+
+**Quand AlbertOS évolue**, reprends le contrat puis recompile. Un module fait pour un ancien contrat peut être refusé :
+
+```sh
+albertos module contrat > wit/module.wit
+```
+
+## Choisir un langage
+
+| Langage | Outil | Taille du `.wasm` | À savoir |
+| --- | --- | --- | --- |
+| Rust | `cargo`, cible `wasm32-wasip2` | 0,15 Mo | Le plus léger |
+| JavaScript, TypeScript | `jco` et Node | 11 Mo | Le moteur JavaScript est dans le fichier |
+| Python | `componentize-py` et Python 3 | 18 Mo | L'interpréteur est dans le fichier |
+
+Tailles du même module d'exemple. Un fichier plus gros est plus long à compiler sur l'appareil, à chaque démarrage et à l'installation.
+
+Le reste de ce guide montre du Rust. Voici ce qui change ailleurs :
+
+| | Rust | JavaScript | Python |
+| --- | --- | --- | --- |
+| Fonctions fournies | `bindings::http_request(…)` | `import httpRequest from "http-request"` | `wit.http_request(…)` |
+| Fonctions à écrire | `impl Guest` | `export function onAction(id)` | Classe marquée `@guest` |
+| Rendre une erreur | `Err("…".to_owned())` | `throw "…"`, un texte et non un `Error` | `raise Err("…")` |
+| Lire l'erreur de l'hôte | `Err(message)` | `catch (error)`, dans `error.payload` | `except Err as error`, dans `error.value` |
+| Champ absent (`option`) | `None` | `undefined` | `None` |
+| Réponse d'un outil | `Reply { summary, widgets }` | `{ summary, widgets }` | `Reply(summary, widgets)` |
+
+### Rust
 
 ```sh
 rustup target add wasm32-wasip2
+cargo build --release --target wasm32-wasip2
+albertos module target/wasm32-wasip2/release/jours_feries.wasm next_holidays
 ```
 
-Crée le squelette. Le nom a des minuscules, des chiffres et des tirets, 30 au plus :
+### JavaScript
+
+```sh
+npm install
+npm run build
+albertos module jours-feries.wasm next_holidays
+```
+
+- **Ni `fetch` ni modules de Node** : le réseau passe par `httpRequest`, qui rend directement la réponse, sans `await`.
+- **`--disable all`** dans `package.json` retire l'heure et le hasard. Pour `new Date()` ou `Math.random()`, remplace-le par `--disable http fetch-event`.
+- **Une bibliothèque npm**, ou plusieurs fichiers : ajoute `--bundle` à la commande.
+- **TypeScript** : nomme le fichier `module.ts` dans la même commande, rien d'autre ne change.
+
+### Python
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/componentize-py -d wit/module.wit -w module componentize --stub-wasi module -o jours-feries.wasm
+albertos module jours-feries.wasm next_holidays
+```
+
+- **Ni `requests` ni `urllib`** : le réseau passe par `wit.http_request`.
+- **`--stub-wasi`** retire l'heure et le hasard. Pour `datetime.now()` ou `random`, enlève-le.
+- **Une bibliothèque** écrite tout en Python marche si tu donnes son dossier : `-p . -p .venv/lib/python3.X/site-packages`, avant le nom du module.
+- **Pour l'aide de l'éditeur**, `componentize-py -d wit/module.wit -w module bindings liaisons` écrit les types.
+
+### Un autre langage
+
+Tout outil qui produit un **composant** WebAssembly (et non un simple module) à partir de `wit/module.wit` convient : C, C++, C#, Go avec TinyGo, MoonBit. Ils ne sont pas essayés ici. Trois règles :
+
+- Le composant cible le monde `module` du contrat et écrit toutes ses fonctions `export`.
+- En dehors du contrat, il ne demande que WASI 0.2. L'heure et le hasard répondent ; fichiers, variables et réseau de WASI sont vides ou refusés, et `wasi:http` manque.
+- `describe` tient dans 64 Mo de mémoire, moteur du langage compris.
+
+`albertos module fichier.wasm` dit tout de suite si le résultat convient.
+
+## Dans ce dépôt
+
+Les modules en Rust livrés avec AlbertOS sont dans `modules/`. Pour en ajouter un, avec un nom en minuscules, chiffres et tirets, 30 au plus :
 
 ```sh
 scripts/nouveau-module.sh horaires "Horaires de bus"
-```
-
-Compile et essaie, sans appareil :
-
-```sh
 scripts/essayer-module.sh horaires greet '{"name":"Léa"}'
 ```
 
-Tout est dans `modules/horaires/src/lib.rs`. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). [`modules/demo`](../modules/demo/src/lib.rs) montre tous les widgets.
+Le premier crée `modules/horaires/src/lib.rs` ; le second compile puis lance `albertos module`, avec les mêmes options. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). [`modules/demo`](../modules/demo/src/lib.rs) montre tous les widgets.
 
-**Hors de ce dépôt :** copie `wit/module.wit`, adapte `path` dans `wit_bindgen::generate!`, et compile pour `wasm32-wasip2`. Tout langage qui produit un composant WebAssembly conforme à ce contrat convient ; seul Rust a été essayé.
+Avant de livrer :
+
+```sh
+cd modules && cargo fmt --check && cargo test -p horaires && cargo clippy -p horaires --target wasm32-wasip2 -- -D warnings
+```
+
+`scripts/build-modules.sh` les compile tous dans `modules/dist/`. Ils sont inclus dans la prochaine image, à autoriser comme les autres.
 
 ## Le contrat
 
-Il est dans [`wit/module.wit`](../wit/module.wit). Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
+Il est dans `wit/module.wit`, écrit par `albertos module contrat`. Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
 
 | Fonction à écrire | Quand | Rend |
 | --- | --- | --- |
 | `describe()` | Avant toute approbation, sans réseau | La description, en JSON |
-| `init(config)` | Au démarrage, et à chaque changement de réglage | Une erreur si un réglage est inutilisable |
+| `configure(config)` | Au démarrage, et à chaque changement de réglage | Une erreur si un réglage est inutilisable |
 | `call(tool, args)` | L'assistant utilise un outil | `summary` pour le modèle, `widgets` pour l'écran |
 | `refresh()` | Au démarrage, puis toutes les `refresh_seconds` | La tuile de la page de repos, ou un texte vide |
 | `on_action(id)` | Quelqu'un touche un bouton du module | Une erreur, montrée à l'écran |
@@ -88,7 +180,7 @@ Il est dans [`wit/module.wit`](../wit/module.wit). Le module reste chargé et ga
 
 Règles à connaître :
 
-- **`init` ne va pas sur le réseau.** Il peut être absent au démarrage : garde les réglages et connecte-toi au premier besoin, dans `call` ou `refresh`.
+- **`configure` ne va pas sur le réseau.** Il peut être absent au démarrage : garde les réglages et connecte-toi au premier besoin, dans `call` ou `refresh`.
 - **`refresh` répare.** C'est le moment de rouvrir une connexion perdue.
 - **Une erreur est une phrase**, en français, sans majuscule ni point : le modèle la lit et l'explique. `Err("ville introuvable : Montréa".to_owned())`.
 - **Un module qui panique, boucle ou dépasse sa mémoire est relancé à neuf.** Ne compte pas sur la mémoire pour garder une information précieuse.
@@ -133,7 +225,7 @@ Règles à connaître :
 
 **`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse.
 
-**`settings`** : `init` les reçoit dans un objet JSON, tous en texte, avec `language` en plus.
+**`settings`** : `configure` les reçoit dans un objet JSON, tous en texte, avec `language` en plus.
 
 | `kind` | Champ affiché | Valeur reçue |
 | --- | --- | --- |
@@ -266,10 +358,10 @@ Un `id` qui commence par `cancel` annule, et le visage le montre. Pour le second
 ## Essayer
 
 ```sh
-scripts/essayer-module.sh meteo --reglage city=Québec --image /tmp/meteo.png forecast '{}'
+albertos module meteo.wasm --reglage city=Québec --image meteo.png forecast '{}'
 ```
 
-Le script compile le module, le lance dans le vrai hôte, l'approuve, puis montre la description, la tuile, le résumé, les widgets, les notifications et le journal. Il se termine en erreur dès qu'une étape échoue.
+La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la description, la tuile, le résumé, les widgets, les notifications et le journal. Elle se termine en erreur dès qu'une étape échoue.
 
 | Option | Effet |
 | --- | --- |
@@ -280,25 +372,17 @@ Le script compile le module, le lance dans le vrai hôte, l'approuve, puis montr
 | `--image FICHIER.png` | Dessine les widgets en 1280 × 720 |
 | `--petit` | Dessine en 800 × 480 |
 
-Il joint les vrais services et approuve tout ce que le module demande. Un outil qui agit agira pour vrai : utilise un faux serveur pour une serrure.
+Elle joint les vrais services et approuve tout ce que le module demande. Un outil qui agit agira pour vrai : utilise un faux serveur pour une serrure.
 
 Un jeton écrit dans la commande reste dans l'historique de ton terminal. Lis-le plutôt d'un fichier : `--reglage token="$(cat ~/jeton)"`.
 
-Ajoute des tests pour ce qui ne demande pas de réseau (lecture des réponses, mise en forme, réponses vides), puis vérifie tout :
-
-```sh
-cd modules && cargo fmt --check && cargo test -p horaires && cargo clippy -p horaires --target wasm32-wasip2 -- -D warnings
-```
+Ajoute des tests pour ce qui ne demande pas de réseau : lecture des réponses, mise en forme, réponses vides.
 
 ## Installer
 
-```sh
-scripts/build-modules.sh
-```
+Le nom du fichier `.wasm` désigne le module : lettres sans accent, chiffres, `-` et `_`, 30 au plus. Garde le même d'une version à l'autre.
 
-Le fichier est dans `modules/dist/`. Dans l'administration, **Modules > Installer un module**, puis **Autoriser ce module**. Remplacer un fichier redemande l'accord ; ses réglages sont gardés.
-
-Un module du dossier `modules/` est aussi inclus dans la prochaine image, à autoriser comme les autres.
+Dans l'administration, **Modules > Installer un module**, choisis ton fichier, puis **Autoriser ce module**. Remplacer un fichier redemande l'accord ; ses réglages sont gardés.
 
 ## Limites
 
@@ -318,11 +402,11 @@ Un module du dossier `modules/` est aussi inclus dans la prochaine image, à aut
 ## Liste de contrôle
 
 - [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
-- [ ] `init` refuse un réglage inutilisable, avec une phrase claire.
+- [ ] `configure` refuse un réglage inutilisable, avec une phrase claire.
 - [ ] Une panne du service donne une erreur lisible, pas une panique ni un widget vide.
 - [ ] Aucun jeton dans le code, les tests, `log` ou les messages d'erreur.
 - [ ] Une action sensible demande un toucher.
 - [ ] Chaque sorte de notification a son canal, et le même objet garde le même `id`.
 - [ ] `summary` suffit au modèle pour répondre sans voir l'écran.
 - [ ] Les widgets se lisent en 800 × 480.
-- [ ] `scripts/essayer-module.sh` réussit pour chaque outil ; tests, clippy et formatage passent.
+- [ ] `albertos module` réussit pour chaque outil, et les tests passent.

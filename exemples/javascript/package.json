@@ -1,0 +1,13 @@
+{
+  "name": "jours-feries",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "jco componentize module.js --wit wit/module.wit --world-name module --disable all --out jours-feries.wasm"
+  },
+  "devDependencies": {
+    "@bytecodealliance/componentize-js": "0.25.1",
+    "@bytecodealliance/jco": "1.44.0"
+  }
+}

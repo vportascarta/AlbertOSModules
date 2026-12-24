@@ -107,7 +107,7 @@ impl Guest for HomeAssistant {
         .to_string()
     }
 
-    fn init(config: String) -> Result<(), String> {
+    fn configure(config: String) -> Result<(), String> {
         let config = parse(&config)?;
         let text = |key: &str| config[key].as_str().unwrap_or_default().trim().to_owned();
         let (url, token) = (text("url"), text("token"));

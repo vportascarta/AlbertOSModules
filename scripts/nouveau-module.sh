@@ -48,7 +48,7 @@ use bindings::{Guest, Reply};
 use serde_json::{Value, json};
 
 thread_local! {
-    /// Réglages reçus par `init` ; le module garde sa mémoire entre les appels.
+    /// Réglages reçus par `configure` ; le module garde sa mémoire entre les appels.
     static GREETING: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
@@ -83,7 +83,7 @@ impl Guest for @TYPE@ {
         .to_string()
     }
 
-    fn init(config: String) -> Result<(), String> {
+    fn configure(config: String) -> Result<(), String> {
         let config = parse(&config)?;
         let greeting = config["greeting"].as_str().unwrap_or_default().trim();
         if greeting.is_empty() {

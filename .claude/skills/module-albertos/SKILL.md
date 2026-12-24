@@ -6,12 +6,13 @@ description: Créer ou modifier un module d'AlbertOS (outil de l'assistant et wi
 # Créer un module d'AlbertOS
 
 1. Lis `docs/modules.md` en entier : contrat, description, widgets, réseau, sécurité, limites.
-2. Lis `modules/meteo/src/lib.rs`. Pour un WebSocket, un jeton ou des confirmations, lis aussi `modules/home-assistant/src/lib.rs`.
-3. Lis la documentation de l'API visée avant d'écrire. Ne devine ni adresse ni champ. Si elle manque, demande-la.
-4. Crée le squelette avec `scripts/nouveau-module.sh NOM "Nom affiché"`, puis remplace l'outil d'exemple.
-5. Écris des tests sur de vraies réponses de l'API, raccourcies et sans donnée personnelle.
-6. Essaie chaque outil avec `scripts/essayer-module.sh`, puis regarde les widgets : `--image`, avec et sans `--petit`.
-7. Parcours la liste de contrôle du guide.
+2. Un module livré avec AlbertOS va dans `modules/`, en Rust. Pour un module à part ou dans un autre langage, pars de `albertos module nouveau` et saute les étapes 3 et 5.
+3. Lis `modules/meteo/src/lib.rs`. Pour un WebSocket, un jeton ou des confirmations, lis aussi `modules/home-assistant/src/lib.rs`.
+4. Lis la documentation de l'API visée avant d'écrire. Ne devine ni adresse ni champ. Si elle manque, demande-la.
+5. Crée le squelette avec `scripts/nouveau-module.sh NOM "Nom affiché"`, puis remplace l'outil d'exemple.
+6. Écris des tests sur de vraies réponses de l'API, raccourcies et sans donnée personnelle.
+7. Essaie chaque outil avec `scripts/essayer-module.sh`, puis regarde les widgets : `--image`, avec et sans `--petit`.
+8. Parcours la liste de contrôle du guide.
 
 Règles :
 

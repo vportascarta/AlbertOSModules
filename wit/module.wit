@@ -1,4 +1,4 @@
-package albertos:module@0.1.0;
+package albertos:module@0.2.0;
 
 /// Contrat entre AlbertOS et un module.
 ///
@@ -35,7 +35,7 @@ world module {
   export describe: func() -> string;
 
   /// Reçoit les réglages : un objet JSON de textes, plus `language`.
-  export init: func(config: string) -> result<_, string>;
+  export configure: func(config: string) -> result<_, string>;
 
   /// Exécute un outil demandé par le modèle ; `args` est un objet JSON.
   export call: func(tool: string, args: string) -> result<reply, string>;
