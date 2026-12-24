@@ -34,5 +34,7 @@ for langage; do
     esac
     echo "== $langage : $(du -h "$fichier" | cut -f1)"
     "$albertos" module "$fichier" --reglage province=QC next_holidays | grep -A1 'Résumé\|"type"\|fonctionne'
-    "$albertos" module "$fichier" --langue en --reglage province=QC next_holidays | grep 'holidays'
+    for langue in en es it pt; do
+        "$albertos" module "$fichier" --langue $langue --reglage province=QC next_holidays | grep 'Résumé'
+    done
 done

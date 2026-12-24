@@ -262,24 +262,21 @@ La personne choisit la langue de l'appareil : français, anglais, espagnol, ital
 
 L'hôte garde la langue de l'appareil, sinon le français, sinon l'anglais. `describe` est appelé une seule fois, avant de connaître la langue : donne-les toutes. Traduis aussi les descriptions d'outils et de paramètres : le modèle les lit, et la page d'administration montre celles des outils.
 
-**Dans le reste du module**, `configure` reçoit un code dans `language` : `fr`, `en`, ou une autre langue choisie pour la voix. Le module est relancé quand elle change. Garde-la, puis choisis chaque texte :
+**Dans le reste du module**, `configure` reçoit un code dans `language` : `fr`, `en`, `es`, `it`, `pt`, ou une autre langue choisie pour la voix, à traiter comme le français. Le module est relancé quand elle change. Garde-la, et range les textes dans une table dont le français est la clé :
 
 ```rust
-thread_local! {
-    static ENGLISH: Cell<bool> = const { Cell::new(false) };
-}
-
-fn tr(french: &'static str, english: &'static str) -> &'static str {
-    if ENGLISH.get() { english } else { french }
-}
+const LANGUAGES: [&str; 4] = ["en", "es", "it", "pt"];
+const TEXTS: [(&str, [&str; 4]); 1] = [("Ville", ["City", "Ciudad", "Città", "Cidade"])];
 ```
+
+Deux petites fonctions suffisent, comme dans les trois modules d'exemple : `tr("Ville")` donne le texte dans la langue de l'appareil, ou le français, et `all("Ville")` donne l'objet de toutes les langues pour `describe` (`all_languages` en Python).
 
 - **À traduire :** `summary`, widgets, boutons, erreurs, notifications et `log`.
 - **À ne jamais traduire :** `id`, `key`, `value`, noms d'outils et de canaux. Donne un `id` à chaque widget de `refresh`, sinon la personne perd ses choix en changeant de langue.
 - **Une phrase entière par texte.** L'ordre des mots change d'une langue à l'autre.
-- **Nombres et dates :** « 21,5 » et « 14 h » en français, « 21.5 » et « 14:00 » en anglais.
+- **Nombres et dates :** « 21,5 » et « 14 h » en français, « 21.5 » et « 14:00 » en anglais. L'ordre d'une date change aussi : « jeudi 24 juin », « Thursday, June 24 », « jueves, 24 de junio ».
 
-`albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple sont traduits ainsi, en français et en anglais.
+`albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple parlent les cinq langues. Un service, lui, n'en connaît parfois que deux : le leur donne les noms des jours fériés en français et en anglais, et les autres langues montrent l'anglais.
 
 **Dans ce dépôt**, les textes d'un module livré sont plutôt dans `lang/<langue>/LC_MESSAGES/<module>.po`, et un dossier de plus y est une langue de plus. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
 

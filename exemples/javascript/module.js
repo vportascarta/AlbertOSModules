@@ -5,26 +5,69 @@
 import httpRequest from "http-request";
 import log from "log";
 
-const DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-const DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// Chaque texte français, et ses traductions.
+const TEXTS = {
+  "Jours fériés": { en: "Public holidays", es: "Festivos", it: "Giorni festivi", pt: "Feriados" },
+  "Prochains jours fériés de ta province.": { en: "Upcoming public holidays in your province.", es: "Próximos festivos de tu provincia.", it: "Prossimi giorni festivi della tua provincia.", pt: "Próximos feriados da sua província." },
+  "Lire les jours fériés": { en: "Read the public holidays", es: "Leer los festivos", it: "Leggere i giorni festivi", pt: "Ler os feriados" },
+  "Prochains jours fériés": { en: "Upcoming public holidays", es: "Próximos festivos", it: "Prossimi giorni festivi", pt: "Próximos feriados" },
+  "Donne les prochains jours fériés de la province de la maison, d'ici la fin de l'année.": { en: "Gives the upcoming public holidays in the province of the home, until the end of the year.", es: "Da los próximos festivos de la provincia de la casa, hasta fin de año.", it: "Dà i prossimi giorni festivi della provincia di casa, fino alla fine dell'anno.", pt: "Informa os próximos feriados da província da casa, até o fim do ano." },
+  "province inconnue : ": { en: "unknown province: ", es: "provincia desconocida: ", it: "provincia sconosciuta: ", pt: "província desconhecida: " },
+  "outil inconnu : ": { en: "unknown tool: ", es: "herramienta desconocida: ", it: "strumento sconosciuto: ", pt: "ferramenta desconhecida: " },
+  "bouton inconnu : ": { en: "unknown button: ", es: "botón desconocido: ", it: "pulsante sconosciuto: ", pt: "botão desconhecido: " },
+  "Prochains jours fériés : ": { en: "Upcoming public holidays: ", es: "Próximos festivos: ", it: "Prossimi giorni festivi: ", pt: "Próximos feriados: " },
+  "Jour": { en: "Holiday", es: "Festivo", it: "Festività", pt: "Feriado" },
+  "Date": { en: "Date", es: "Fecha", it: "Data", pt: "Data" },
+  "Prochain congé": { en: "Next holiday", es: "Próximo festivo", it: "Prossima festività", pt: "Próximo feriado" },
+  "jours fériés : ": { en: "public holidays: ", es: "festivos: ", it: "giorni festivi: ", pt: "feriados: " },
+  "le service des jours fériés ne répond pas": { en: "the public holiday service isn't responding", es: "el servicio de festivos no responde", it: "il servizio dei giorni festivi non risponde", pt: "o serviço de feriados não responde" },
+};
+// Écriture d'une date : jours, mois, ordre et premier du mois.
+const DATES = {
+  fr: {
+    days: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+    months: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    order: "{weekday} {day} {month}", first: "1er",
+  },
+  en: {
+    days: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    order: "{weekday}, {month} {day}", first: "1",
+  },
+  es: {
+    days: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+    months: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+    order: "{weekday}, {day} de {month}", first: "1",
+  },
+  it: {
+    days: ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
+    months: ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"],
+    order: "{weekday} {day} {month}", first: "1º",
+  },
+  pt: {
+    days: ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"],
+    months: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+    order: "{weekday}, {day} de {month}", first: "1º",
+  },
+};
 const PROVINCES = [["QC", "Québec"], ["ON", "Ontario"], ["NB", "Nouveau-Brunswick"], ["MB", "Manitoba"]];
 
 // Le module reste chargé : sa mémoire dure entre les appels.
 let province = "QC";
-let english = false;
+let language = "fr";
 
-/** Choisit le texte dans la langue de l'appareil. */
-const tr = (fr, en) => (english ? en : fr);
+/** Texte dans la langue de l'appareil ; le français sert de repli. */
+const tr = (french) => TEXTS[french][language] ?? french;
+/** Texte dans toutes les langues, pour la description. */
+const all = (french) => ({ fr: french, ...TEXTS[french] });
 
 export function describe() {
   // Un texte montré à la personne peut être donné dans plusieurs langues.
   return JSON.stringify({
-    name: { fr: "Jours fériés", en: "Public holidays" },
+    name: all("Jours fériés"),
     version: "1.0.0",
-    description: { fr: "Prochains jours fériés de ta province.", en: "Upcoming public holidays in your province." },
-    hosts: [{ host: "canada-holidays.ca", why: { fr: "Lire les jours fériés", en: "Read the public holidays" } }],
+    description: all("Prochains jours fériés de ta province."),
+    hosts: [{ host: "canada-holidays.ca", why: all("Lire les jours fériés") }],
     settings: [{
       key: "province", label: "Province", kind: "choice", default: "QC",
       options: PROVINCES.map(([value, label]) => ({ value, label })),
@@ -32,42 +75,41 @@ export function describe() {
     refresh_seconds: 21600,
     tools: [{
       name: "next_holidays",
-      title: { fr: "Prochains jours fériés", en: "Upcoming public holidays" },
-      description: {
-        fr: "Donne les prochains jours fériés de la province de la maison, d'ici la fin de l'année.",
-        en: "Gives the upcoming public holidays in the province of the home, until the end of the year.",
-      },
+      title: all("Prochains jours fériés"),
+      description: all("Donne les prochains jours fériés de la province de la maison, d'ici la fin de l'année."),
       parameters: { type: "object", properties: {} },
     }],
   });
 }
 
 export function configure(config) {
-  const { language, province: chosen } = JSON.parse(config);
-  english = language.startsWith("en");
+  const { language: code, province: chosen } = JSON.parse(config);
+  // « pt-BR » vaut « pt » ; une langue inconnue s'affiche en français.
+  const [base] = code.split("-");
+  language = base in DATES ? base : "fr";
   // Lancer un texte rend une erreur, que la personne lit.
-  if (!PROVINCES.some(([id]) => id === chosen)) throw tr("province inconnue : ", "unknown province: ") + chosen;
+  if (!PROVINCES.some(([id]) => id === chosen)) throw tr("province inconnue : ") + chosen;
   province = chosen;
 }
 
 export function call(tool) {
-  if (tool !== "next_holidays") throw tr("outil inconnu : ", "unknown tool: ") + tool;
+  if (tool !== "next_holidays") throw tr("outil inconnu : ") + tool;
   const days = upcoming();
   return {
-    summary: `${tr("Prochains jours fériés : ", "Upcoming public holidays: ")}${days.map((day) => `${day.name}, ${day.when}`).join(" ; ")}.`,
+    summary: `${tr("Prochains jours fériés : ")}${days.map((day) => `${day.name}, ${day.when}`).join(" ; ")}.`,
     widgets: JSON.stringify([{
-      type: "table", title: tr("Jours fériés", "Public holidays"), columns: [tr("Jour", "Holiday"), "Date"], rows: days.map((day) => [day.name, day.when]),
+      type: "table", title: tr("Jours fériés"), columns: [tr("Jour"), tr("Date")], rows: days.map((day) => [day.name, day.when]),
     }]),
   };
 }
 
 export function refresh() {
   const [next] = upcoming();
-  return JSON.stringify([{ type: "kpi", id: "next", title: tr("Prochain congé", "Next holiday"), value: next.name, detail: next.when }]);
+  return JSON.stringify([{ type: "kpi", id: "next", title: tr("Prochain congé"), value: next.name, detail: next.when }]);
 }
 
 export function onAction(id) {
-  throw tr("bouton inconnu : ", "unknown button: ") + id;
+  throw tr("bouton inconnu : ") + id;
 }
 
 export function onMessage() {
@@ -83,18 +125,20 @@ function upcoming() {
     body = httpRequest("GET", `https://canada-holidays.ca/api/v1/provinces/${province}`, [], undefined);
   } catch (error) {
     // Le texte de l'erreur rendue par l'hôte est dans `payload`.
-    log(tr("jours fériés : ", "public holidays: ") + error.payload);
-    throw tr("le service des jours fériés ne répond pas", "the public holiday service isn't responding");
+    log(tr("jours fériés : ") + error.payload);
+    throw tr("le service des jours fériés ne répond pas");
   }
   const { holidays, nextHoliday } = JSON.parse(body).province;
+  // Le service nomme les jours en français et en anglais seulement.
+  const name = language === "fr" ? "nameFr" : "nameEn";
   return [nextHoliday, ...holidays.filter((day) => day.date > nextHoliday.date)]
-    .map((day) => ({ name: tr(day.nameFr, day.nameEn), when: spell(day.date) }));
+    .map((day) => ({ name: day[name], when: spell(day.date) }));
 }
 
 /** « 2026-12-25 » devient « vendredi 25 décembre », ou « Friday, December 25 ». */
 function spell(date) {
   const [year, month, day] = date.split("-").map(Number);
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-  if (english) return `${DAYS_EN[weekday]}, ${MONTHS_EN[month - 1]} ${day}`;
-  return `${DAYS[weekday]} ${day === 1 ? "1er" : day} ${MONTHS[month - 1]}`;
+  const { days, months, order, first } = DATES[language];
+  return order.replace("{weekday}", days[weekday]).replace("{day}", day === 1 ? first : day).replace("{month}", months[month - 1]);
 }
