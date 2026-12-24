@@ -101,6 +101,7 @@ impl Guest for HomeAssistant {
                 },
                 {
                     "name": "control",
+                    "acts": true,
                     "title": "Commander un appareil",
                     "description": "Commande un appareil de la maison. Une serrure, une alarme ou un garage \
                                     attend ensuite une confirmation à l'écran.",

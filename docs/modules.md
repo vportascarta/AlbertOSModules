@@ -245,6 +245,8 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 | `ask` | Après un toucher à l'écran |
 | `off` | Jamais |
 
+**`acts`** : mets `true` pour un outil qui fait quelque chose, au lieu de renseigner : un son bref dit alors que c'est réussi. Rien ne sonne si la réponse a un bouton `cancel`, puisque l'action attend encore un accord.
+
 **`refresh_seconds`** : 300 par défaut, 10 au moins. Choisis la plus longue période acceptable.
 
 ## Les widgets
