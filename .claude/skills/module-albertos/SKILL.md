@@ -11,8 +11,9 @@ description: Créer ou modifier un module d'AlbertOS (outil de l'assistant et wi
 4. Lis la documentation de l'API visée avant d'écrire. Ne devine ni adresse ni champ. Si elle manque, demande-la.
 5. Crée le squelette avec `scripts/nouveau-module.sh NOM "Nom affiché"`, puis remplace l'outil d'exemple.
 6. Écris des tests sur de vraies réponses de l'API, raccourcies et sans donnée personnelle.
-7. Essaie chaque outil avec `scripts/essayer-module.sh`, puis regarde les widgets : `--image`, avec et sans `--petit`.
-8. Parcours la liste de contrôle du guide.
+7. Traduis en anglais ce que la personne lit, comme dans « Traduire » du guide, et essaie avec `--langue en`.
+8. Essaie chaque outil avec `scripts/essayer-module.sh`, puis regarde les widgets : `--image`, avec et sans `--petit`.
+9. Parcours la liste de contrôle du guide.
 
 Règles :
 

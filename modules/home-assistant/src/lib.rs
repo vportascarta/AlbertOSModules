@@ -15,7 +15,9 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use bindings::{Guest, Reply};
-use home::{ACTIONS, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, tap};
+use home::{
+    ACTIONS, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, speak, tap, tr,
+};
 use serde_json::{Value, json};
 
 /// Validité d'une confirmation : un bouton oublié à l'écran ne doit plus rien ouvrir.
@@ -65,31 +67,31 @@ struct HomeAssistant;
 impl Guest for HomeAssistant {
     fn describe() -> String {
         json!({
-            "name": "Maison",
+            "name": { "fr": "Maison", "en": "Home" },
             "version": env!("CARGO_PKG_VERSION"),
-            "description": "Lumières, capteurs, chauffage et serrures de Home Assistant.",
+            "description": { "fr": "Lumières, capteurs, chauffage et serrures de Home Assistant.", "en": "Lights, sensors, heating and locks from Home Assistant." },
             "refresh_seconds": 60,
             "settings": [
-                { "key": "url", "label": "Adresse de Home Assistant", "kind": "url",
+                { "key": "url", "label": { "fr": "Adresse de Home Assistant", "en": "Home Assistant address" }, "kind": "url",
                   "default": "http://homeassistant.local:8123" },
-                { "key": "token", "label": "Jeton d'accès longue durée", "kind": "secret" },
-                { "key": "visible", "label": "Entités visibles",
-                  "hint": "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon ».",
+                { "key": "token", "label": { "fr": "Jeton d'accès longue durée", "en": "Long-lived access token" }, "kind": "secret" },
+                { "key": "visible", "label": { "fr": "Entités visibles", "en": "Visible entities" },
+                  "hint": { "fr": "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon ».", "en": "What the assistant can read, for example “sensor.*, light.living_room”." },
                   "default": "climate.*, weather.*" },
-                { "key": "controllable", "label": "Entités commandables", "default": "light.*, scene.*", "tool": "control" },
-                { "key": "scenes", "label": "Scènes, scripts et boutons", "kind": "choice", "default": "ask", "tool": "control",
+                { "key": "controllable", "label": { "fr": "Entités commandables", "en": "Controllable entities" }, "default": "light.*, scene.*", "tool": "control" },
+                { "key": "scenes", "label": { "fr": "Scènes, scripts et boutons", "en": "Scenes, scripts and buttons" }, "kind": "choice", "default": "ask", "tool": "control",
                   "options": [
-                      { "value": "ask", "label": "Demander à l'écran : ils peuvent déverrouiller une porte" },
-                      { "value": "free", "label": "Lancer sans demander" }
+                      { "value": "ask", "label": { "fr": "Demander à l'écran : ils peuvent déverrouiller une porte", "en": "Ask on the screen: they could unlock a door" } },
+                      { "value": "free", "label": { "fr": "Lancer sans demander", "en": "Run without asking" } }
                   ] },
-                { "key": "confirm", "label": "Autres entités à confirmer à l'écran", "tool": "control" },
-                { "key": "tiles", "label": "Entités affichées en permanence",
-                  "hint": "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières." }
+                { "key": "confirm", "label": { "fr": "Autres entités à confirmer à l'écran", "en": "Other entities to confirm on the screen" }, "tool": "control" },
+                { "key": "tiles", "label": { "fr": "Entités affichées en permanence", "en": "Entities always shown" },
+                  "hint": { "fr": "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières.", "en": "On the home page, among the visible or controllable entities. Empty: the first 40." } }
             ],
             "tools": [
                 {
                     "name": "find",
-                    "title": "Chercher un appareil",
+                    "title": { "fr": "Chercher un appareil", "en": "Find a device" },
                     "description": "Cherche des appareils et capteurs de la maison et donne leur état. \
                                     À appeler avant « control » pour connaître l'identifiant exact.",
                     "parameters": {
@@ -102,7 +104,7 @@ impl Guest for HomeAssistant {
                 {
                     "name": "control",
                     "acts": true,
-                    "title": "Commander un appareil",
+                    "title": { "fr": "Commander un appareil", "en": "Control a device" },
                     "description": "Commande un appareil de la maison. Une serrure, une alarme ou un garage \
                                     attend ensuite une confirmation à l'écran.",
                     "parameters": {
@@ -122,13 +124,18 @@ impl Guest for HomeAssistant {
 
     fn configure(config: String) -> Result<(), String> {
         let config = parse(&config)?;
+        speak(config["language"].as_str().unwrap_or_default());
         let text = |key: &str| config[key].as_str().unwrap_or_default().trim().to_owned();
         let (url, token) = (text("url"), text("token"));
         if !url.starts_with("http://") && !url.starts_with("https://") {
-            return Err("l'adresse doit commencer par http:// ou https://".to_owned());
+            return Err(tr(
+                "l'adresse doit commencer par http:// ou https://",
+                "the address must start with http:// or https://",
+            )
+            .to_owned());
         }
         if token.is_empty() {
-            return Err("indique un jeton d'accès".to_owned());
+            return Err(tr("indique un jeton d'accès", "enter an access token").to_owned());
         }
         HOME.set(Home {
             url: url.trim_end_matches('/').to_owned(),
@@ -152,7 +159,10 @@ impl Guest for HomeAssistant {
         match tool.as_str() {
             "find" => Ok(find(args["query"].as_str().unwrap_or_default())),
             "control" => control(&args),
-            _ => Err(format!("outil inconnu : {tool}")),
+            _ => Err(format!(
+                "{}{tool}",
+                tr("outil inconnu : ", "unknown tool: ")
+            )),
         }
     }
 
@@ -162,7 +172,9 @@ impl Guest for HomeAssistant {
     }
 
     fn on_action(id: String) -> Result<(), String> {
-        let (kind, target) = id.split_once(':').ok_or("bouton inconnu")?;
+        let (kind, target) = id
+            .split_once(':')
+            .ok_or(tr("bouton inconnu", "unknown button"))?;
         match kind {
             "confirm" => {
                 let pending = HOME.with_borrow_mut(|home| {
@@ -172,7 +184,10 @@ impl Guest for HomeAssistant {
                 });
                 let pending = pending
                     .filter(|pending| pending.since.elapsed() < CONFIRM_DELAY)
-                    .ok_or("cette confirmation a expiré")?;
+                    .ok_or(tr(
+                        "cette confirmation a expiré",
+                        "this confirmation has expired",
+                    ))?;
                 send(&pending.service)
             }
             "cancel" => {
@@ -184,19 +199,31 @@ impl Guest for HomeAssistant {
             }
             "tap" => {
                 let entity = allowed(target)?;
-                let action = tap(&entity).ok_or("cet appareil ne se commande pas ainsi")?;
+                let action = tap(&entity).ok_or(tr(
+                    "cet appareil ne se commande pas ainsi",
+                    "this device can't be controlled that way",
+                ))?;
                 run(&entity, action, None)
             }
             // « do:action:appareil », et « =valeur » quand un curseur a été réglé.
             "do" => {
-                let (action, target) = target.split_once(':').ok_or("bouton inconnu")?;
+                let (action, target) = target
+                    .split_once(':')
+                    .ok_or(tr("bouton inconnu", "unknown button"))?;
                 let (id, value) = match target.split_once('=') {
-                    Some((id, value)) => (id, Some(value.parse().map_err(|_| "valeur illisible")?)),
+                    Some((id, value)) => (
+                        id,
+                        Some(
+                            value
+                                .parse()
+                                .map_err(|_| tr("valeur illisible", "unreadable value"))?,
+                        ),
+                    ),
                     None => (target, None),
                 };
                 run(&allowed(id)?, action, value)
             }
-            _ => Err("bouton inconnu".to_owned()),
+            _ => Err(tr("bouton inconnu", "unknown button").to_owned()),
         }
     }
 
@@ -248,7 +275,7 @@ impl Home {
                 false
             }
             "auth_invalid" => {
-                bindings::log("Home Assistant refuse le jeton d'accès");
+                bindings::log(token_refused());
                 self.rejected = true;
                 true
             }
@@ -337,13 +364,31 @@ impl Home {
 }
 
 fn parse(json: &str) -> Result<Value, String> {
-    serde_json::from_str(json).map_err(|error| format!("réponse illisible : {error}"))
+    serde_json::from_str(json).map_err(|error| {
+        format!(
+            "{}{error}",
+            tr("réponse illisible : ", "unreadable reply: ")
+        )
+    })
 }
 
 fn transmit(socket: u32, message: &Value) {
     if let Err(error) = bindings::ws_send(socket, &message.to_string()) {
-        bindings::log(&format!("envoi impossible à Home Assistant : {error}"));
+        bindings::log(&format!(
+            "{}{error}",
+            tr(
+                "envoi impossible à Home Assistant : ",
+                "can't send to Home Assistant: "
+            )
+        ));
     }
+}
+
+fn token_refused() -> &'static str {
+    tr(
+        "Home Assistant refuse le jeton d'accès",
+        "Home Assistant rejects the access token",
+    )
 }
 
 /// Ouvre le WebSocket s'il est fermé.
@@ -385,9 +430,9 @@ fn request(method: &str, path: &str, body: Option<&Value>) -> Result<String, Str
     )
     .map_err(|error| {
         if error.starts_with("HTTP 401") {
-            "Home Assistant refuse le jeton d'accès".to_owned()
+            token_refused().to_owned()
         } else {
-            format!("Home Assistant : {error}")
+            format!("Home Assistant{}{error}", tr(" : ", ": "))
         }
     })
 }
@@ -439,7 +484,15 @@ fn allowed(id: &str) -> Result<Entity, String> {
             .get(id)
             .filter(|_| home.rules.controllable.matches(id))
             .cloned()
-            .ok_or_else(|| format!("appareil inconnu ou non commandable : {id}"))
+            .ok_or_else(|| {
+                format!(
+                    "{}{id}",
+                    tr(
+                        "appareil inconnu ou non commandable : ",
+                        "unknown or non-controllable device: "
+                    )
+                )
+            })
     })
 }
 
@@ -448,13 +501,25 @@ fn find(query: &str) -> Reply {
         let found = search(&home.entities, query);
         if found.is_empty() {
             return Reply {
-                summary: "Aucun appareil permis ne correspond.".to_owned(),
+                summary: tr(
+                    "Aucun appareil permis ne correspond.",
+                    "No allowed device matches.",
+                )
+                .to_owned(),
                 widgets: String::new(),
             };
         }
         let lines: Vec<String> = found
             .iter()
-            .map(|entity| format!("{} ({}) : {}", entity.name, entity.id, entity.readable()))
+            .map(|entity| {
+                let colon = tr(" : ", ": ");
+                format!(
+                    "{} ({}){colon}{}",
+                    entity.name,
+                    entity.id,
+                    entity.readable()
+                )
+            })
             .collect();
         let rows: Vec<Value> = found
             .iter()
@@ -462,8 +527,8 @@ fn find(query: &str) -> Reply {
             .collect();
         Reply {
             summary: lines.join("\n"),
-            widgets: json!([{ "type": "table", "title": "Appareils",
-                "columns": ["Nom", "État"], "rows": rows }])
+            widgets: json!([{ "type": "table", "title": tr("Appareils", "Devices"),
+                "columns": [tr("Nom", "Name"), tr("État", "State")], "rows": rows }])
             .to_string(),
         }
     })
@@ -477,9 +542,11 @@ fn control(args: &Value) -> Result<Reply, String> {
         let label = service.label.clone();
         let id = hold(service);
         return Ok(Reply {
-            summary: format!(
-                "Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran."
-            ),
+            summary: tr(
+                "Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran.",
+                "Nothing has been done yet. “{label}” is waiting for the person to touch the button on the screen.",
+            )
+            .replace("{label}", &label),
             widgets: Value::Array(vec![confirmation(id, &label)]).to_string(),
         });
     }
@@ -487,8 +554,10 @@ fn control(args: &Value) -> Result<Reply, String> {
     let state = HOME.with_borrow(|home| home.entities.get(&entity.id).map(Entity::readable));
     Ok(Reply {
         summary: format!(
-            "Fait. {} : {}",
+            "{} {}{}{}",
+            tr("Fait.", "Done."),
             service.label,
+            tr(" : ", ": "),
             state.unwrap_or_else(|| entity.readable())
         ),
         widgets: String::new(),
@@ -496,16 +565,19 @@ fn control(args: &Value) -> Result<Reply, String> {
 }
 
 fn confirmation(id: u64, label: &str) -> Value {
-    json!({ "type": "actions", "title": "Confirmation", "actions": [
+    json!({ "type": "actions", "id": "confirm", "title": "Confirmation", "actions": [
         { "id": format!("confirm:{id}"), "label": label, "tone": "danger" },
-        { "id": format!("cancel:{id}"), "label": "Annuler" },
+        { "id": format!("cancel:{id}"), "label": tr("Annuler", "Cancel") },
     ]})
 }
 
 fn tile(home: &Home) -> Value {
     if home.rejected {
         return json!([{ "type": "text", "title": "Home Assistant",
-            "body": "Le jeton d'accès est refusé. Corrige-le dans l'administration." }]);
+            "body": tr(
+                "Le jeton d'accès est refusé. Corrige-le dans l'administration.",
+                "The access token was rejected. Fix it on the administration page.",
+            ) }]);
     }
     let mut widgets = Vec::new();
     let pending = home.pending.as_ref();
@@ -515,16 +587,20 @@ fn tile(home: &Home) -> Value {
     let shown = home.shown();
     if shown.is_empty() && home.live {
         widgets.push(json!({ "type": "text", "title": "Home Assistant",
-            "body": "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module." }));
+            "body": tr(
+                "Aucun appareil à afficher. Vérifie les entités visibles et affichées dans les réglages du module.",
+                "No device to show. Check the visible and shown entities in the module settings.",
+            ) }));
     }
-    let mut rooms: BTreeMap<&str, Vec<Value>> = BTreeMap::new();
+    // Par nom puis identifiant : deux pièces peuvent porter le même nom.
+    let mut rooms: BTreeMap<(&str, &str), Vec<Value>> = BTreeMap::new();
     let mut others = Vec::new();
     for entity in shown {
         let controllable = home.rules.controllable.matches(&entity.id);
         match home.rooms.of(&entity.id) {
             Some(room) => {
                 let mut entity = entity.clone();
-                entity.name = short(&entity.name, room);
+                entity.name = short(&entity.name, room.0);
                 let groups = rooms.entry(room).or_default();
                 groups.push(group(&entity, controllable));
             }
@@ -533,13 +609,16 @@ fn tile(home: &Home) -> Value {
     }
     // Ce qui n'est dans aucune pièce vient à la fin.
     let rest = if home.rooms.is_empty() {
-        "Appareils"
+        tr("Appareils", "Devices")
     } else {
-        "Autres"
+        tr("Autres", "Others")
     };
-    for (title, groups) in rooms.into_iter().chain([(rest, others)]) {
+    let rooms = rooms
+        .into_iter()
+        .map(|((title, id), groups)| (format!("room:{id}"), title, groups));
+    for (id, title, groups) in rooms.chain([("others".to_owned(), rest, others)]) {
         if !groups.is_empty() {
-            widgets.push(json!({ "type": "controls", "title": title, "groups": groups }));
+            widgets.push(json!({ "type": "controls", "id": id, "title": title, "groups": groups }));
         }
     }
     // L'hôte refuse une tuile de plus de 24 blocs.

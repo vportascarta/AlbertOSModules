@@ -18,6 +18,7 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Boutons et actions sensibles](#boutons-et-actions-sensibles)
 - [Écrire pour un modèle de langage](#écrire-pour-un-modèle-de-langage)
 - [Essayer](#essayer)
+- [Traduire](#traduire)
 - [Installer](#installer)
 - [Limites](#limites)
 - [Liste de contrôle](#liste-de-contrôle)
@@ -182,7 +183,7 @@ Règles à connaître :
 
 - **`configure` ne va pas sur le réseau.** Il peut être absent au démarrage : garde les réglages et connecte-toi au premier besoin, dans `call` ou `refresh`.
 - **`refresh` répare.** C'est le moment de rouvrir une connexion perdue.
-- **Une erreur est une phrase**, en français, sans majuscule ni point : le modèle la lit et l'explique. `Err("ville introuvable : Montréa".to_owned())`.
+- **Une erreur est une phrase**, dans la langue de l'appareil, sans majuscule ni point : le modèle la lit et l'explique. `Err("ville introuvable : Montréa".to_owned())`.
 - **Un module qui panique, boucle ou dépasse sa mémoire est relancé à neuf.** Ne compte pas sur la mémoire pour garder une information précieuse.
 - **Mémoire partagée :** le module n'a qu'un fil. `thread_local!` avec `RefCell` suffit.
 
@@ -248,6 +249,37 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 **`acts`** : mets `true` pour un outil qui fait quelque chose, au lieu de renseigner : un son bref dit alors que c'est réussi. Rien ne sonne si la réponse a un bouton `cancel`, puisque l'action attend encore un accord.
 
 **`refresh_seconds`** : 300 par défaut, 10 au moins. Choisis la plus longue période acceptable.
+
+## Traduire
+
+La personne choisit la langue de l'appareil : français ou anglais pour l'écran. Un module en une seule langue marche aussi ; le traduire est facultatif.
+
+**Dans `describe`**, tout texte montré à la personne peut être un objet, un texte par langue :
+
+```json
+{ "key": "city", "label": { "fr": "Ville", "en": "City" }, "default": "Montréal" }
+```
+
+L'hôte garde la langue de l'appareil, sinon le français, sinon l'anglais. `describe` est appelé une seule fois, avant de connaître la langue : donne-les toutes. Les descriptions d'outils et de paramètres, lues par le modèle seulement, n'ont pas besoin d'être traduites.
+
+**Dans le reste du module**, `configure` reçoit un code dans `language` : `fr`, `en`, ou une autre langue choisie pour la voix. Le module est relancé quand elle change. Garde-la, puis choisis chaque texte :
+
+```rust
+thread_local! {
+    static ENGLISH: Cell<bool> = const { Cell::new(false) };
+}
+
+fn tr(french: &'static str, english: &'static str) -> &'static str {
+    if ENGLISH.get() { english } else { french }
+}
+```
+
+- **À traduire :** `summary`, widgets, boutons, erreurs, notifications et `log`.
+- **À ne jamais traduire :** `id`, `key`, `value`, noms d'outils et de canaux. Donne un `id` à chaque widget de `refresh`, sinon la personne perd ses choix en changeant de langue.
+- **Une phrase entière par texte.** L'ordre des mots change d'une langue à l'autre.
+- **Nombres et dates :** « 21,5 » et « 14 h » en français, « 21.5 » et « 14:00 » en anglais.
+
+`albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple sont traduits ainsi.
 
 ## Les widgets
 
@@ -406,6 +438,7 @@ La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la desc
 | `--hote HÔTE` | Permet un hôte de plus, par exemple un faux serveur local |
 | `--geste ID` | Touche un bouton après l'outil |
 | `--attendre SECONDES` | Laisse vivre le module, pour un WebSocket ou une tuile |
+| `--langue CODE` | Langue du module, comme `en` ; sinon celle du système |
 | `--image FICHIER.png` | Dessine les widgets en 1280 × 720 |
 | `--petit` | Dessine en 800 × 480 |
 
@@ -447,4 +480,5 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 - [ ] Chaque sorte de notification a son canal, et le même objet garde le même `id`.
 - [ ] `summary` suffit au modèle pour répondre sans voir l'écran.
 - [ ] Les widgets se lisent en 800 × 480.
+- [ ] Chaque langue du module est essayée avec `--langue`.
 - [ ] `albertos module` réussit pour chaque outil, et les tests passent.

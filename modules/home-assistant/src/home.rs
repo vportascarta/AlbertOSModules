@@ -1,8 +1,24 @@
 //! Règles du module, sans réseau : entités, permissions, services et textes.
 
+use std::cell::Cell;
 use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
+
+thread_local! {
+    /// Vrai si l'appareil est en anglais ; toute autre langue s'affiche en français.
+    static ENGLISH: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Choisit le texte dans la langue de l'appareil.
+pub fn tr(french: &'static str, english: &'static str) -> &'static str {
+    if ENGLISH.get() { english } else { french }
+}
+
+/// Règle la langue d'après le code donné par l'hôte.
+pub fn speak(language: &str) {
+    ENGLISH.set(language.starts_with("en"));
+}
 
 /// Entités décrites au modèle en une fois : au-delà, un petit modèle s'y perd.
 const MAX_FOUND: usize = 40;
@@ -73,14 +89,18 @@ impl Entity {
             details.push(format!("{:.0} %", brightness / 255.0 * 100.0));
         }
         if let Some(current) = attributes["current_temperature"].as_f64() {
-            details.push(format!("mesure {}°", decimal(current)));
+            details.push(format!(
+                "{} {}°",
+                tr("mesure", "currently"),
+                decimal(current)
+            ));
         }
         if let Some(target) = attributes["temperature"].as_f64() {
             // Pour la météo, c'est la température de l'air.
             details.push(if id.starts_with("weather.") {
                 format!("{}°", decimal(target))
             } else {
-                format!("consigne {}°", decimal(target))
+                format!("{} {}°", tr("consigne", "target"), decimal(target))
             });
         }
         Some(Self {
@@ -113,59 +133,63 @@ impl Entity {
         let on = self.state == "on";
         match self.class.as_str() {
             _ if !matches!(self.state.as_str(), "on" | "off") => &self.state,
-            "door" | "garage_door" | "opening" | "window" if on => "ouvert",
-            "door" | "garage_door" | "opening" | "window" => "fermé",
-            "motion" | "occupancy" | "presence" if on => "quelqu'un",
-            "motion" | "occupancy" | "presence" => "personne",
-            "moisture" if on => "eau détectée",
-            "moisture" => "sec",
-            "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety" if on => "alerte",
-            "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety" => "rien à signaler",
-            "battery" if on => "faible",
-            "battery" => "chargée",
-            _ if on => "actif",
-            _ => "inactif",
+            "door" | "garage_door" | "opening" | "window" if on => tr("ouvert", "open"),
+            "door" | "garage_door" | "opening" | "window" => tr("fermé", "closed"),
+            "motion" | "occupancy" | "presence" if on => tr("quelqu'un", "someone there"),
+            "motion" | "occupancy" | "presence" => tr("personne", "no one"),
+            "moisture" if on => tr("eau détectée", "water detected"),
+            "moisture" => tr("sec", "dry"),
+            "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety" if on => {
+                tr("alerte", "alert")
+            }
+            "smoke" | "gas" | "carbon_monoxide" | "problem" | "safety" => {
+                tr("rien à signaler", "all clear")
+            }
+            "battery" if on => tr("faible", "low"),
+            "battery" => tr("chargée", "charged"),
+            _ if on => tr("actif", "active"),
+            _ => tr("inactif", "inactive"),
         }
     }
 
-    /// État en français, sans unité ni précision.
+    /// État en toutes lettres, sans unité ni précision.
     pub fn state_text(&self) -> &str {
         match (self.domain(), self.state.as_str()) {
-            (_, "unavailable") => "indisponible",
-            (_, "unknown") => "inconnu",
+            (_, "unavailable") => tr("indisponible", "unavailable"),
+            (_, "unknown") => tr("inconnu", "unknown"),
             ("binary_sensor", _) => self.contact(),
-            ("media_player", "idle") => "inactif",
-            (_, "on") => "allumé",
-            (_, "off") => "éteint",
-            ("cover", "open") => "ouvert",
-            ("cover", "opening") => "en ouverture",
-            ("cover", "closed") => "fermé",
-            ("cover", "closing") => "en fermeture",
-            ("lock", "locked") => "verrouillé",
-            ("lock", "unlocked") => "déverrouillé",
-            ("climate", "heat") => "chauffage",
-            ("climate", "cool") => "climatisation",
-            ("climate", "heat_cool" | "auto") => "automatique",
-            ("climate", "dry") => "déshumidification",
-            ("climate", "fan_only") => "ventilation",
+            ("media_player", "idle") => tr("inactif", "inactive"),
+            (_, "on") => tr("allumé", "on"),
+            (_, "off") => tr("éteint", "off"),
+            ("cover", "open") => tr("ouvert", "open"),
+            ("cover", "opening") => tr("en ouverture", "opening"),
+            ("cover", "closed") => tr("fermé", "closed"),
+            ("cover", "closing") => tr("en fermeture", "closing"),
+            ("lock", "locked") => tr("verrouillé", "locked"),
+            ("lock", "unlocked") => tr("déverrouillé", "unlocked"),
+            ("climate", "heat") => tr("chauffage", "heating"),
+            ("climate", "cool") => tr("climatisation", "cooling"),
+            ("climate", "heat_cool" | "auto") => tr("automatique", "automatic"),
+            ("climate", "dry") => tr("déshumidification", "dehumidifying"),
+            ("climate", "fan_only") => tr("ventilation", "fan only"),
             ("weather", state) => weather(state),
-            ("media_player", "playing") => "en lecture",
-            ("media_player", "paused") => "en pause",
-            ("media_player", "standby") => "en veille",
-            ("media_player", "buffering") => "en chargement",
-            (_, "home") => "à la maison",
-            (_, "not_home") => "absent",
+            ("media_player", "playing") => tr("en lecture", "playing"),
+            ("media_player", "paused") => tr("en pause", "paused"),
+            ("media_player", "standby") => tr("en veille", "on standby"),
+            ("media_player", "buffering") => tr("en chargement", "loading"),
+            (_, "home") => tr("à la maison", "at home"),
+            (_, "not_home") => tr("absent", "away"),
             (_, state) => state,
         }
     }
 
-    /// État en français, avec son unité et sa précision.
+    /// État en toutes lettres, avec son unité et sa précision.
     pub fn readable(&self) -> String {
         let state = self.state_text();
         let mut text = if self.unit.is_empty() {
             state.to_owned()
         } else {
-            format!("{} {}", state.replace('.', ","), self.unit)
+            format!("{} {}", point(state), self.unit)
         };
         if !self.detail.is_empty() {
             text = format!("{text} ({})", self.detail);
@@ -188,27 +212,32 @@ fn speeds(step: Option<f64>) -> u32 {
 /// Conditions météo de Home Assistant.
 fn weather(state: &str) -> &str {
     match state {
-        "clear-night" => "nuit claire",
-        "cloudy" => "nuageux",
-        "exceptional" => "conditions exceptionnelles",
-        "fog" => "brouillard",
-        "hail" => "grêle",
-        "lightning" => "orage",
-        "lightning-rainy" => "orage et pluie",
-        "partlycloudy" => "partiellement nuageux",
-        "pouring" => "forte pluie",
-        "rainy" => "pluie",
-        "snowy" => "neige",
-        "snowy-rainy" => "neige et pluie",
-        "sunny" => "ensoleillé",
-        "windy" | "windy-variant" => "venteux",
+        "clear-night" => tr("nuit claire", "clear night"),
+        "cloudy" => tr("nuageux", "cloudy"),
+        "exceptional" => tr("conditions exceptionnelles", "exceptional conditions"),
+        "fog" => tr("brouillard", "fog"),
+        "hail" => tr("grêle", "hail"),
+        "lightning" => tr("orage", "thunderstorm"),
+        "lightning-rainy" => tr("orage et pluie", "thunderstorm and rain"),
+        "partlycloudy" => tr("partiellement nuageux", "partly cloudy"),
+        "pouring" => tr("forte pluie", "heavy rain"),
+        "rainy" => tr("pluie", "rain"),
+        "snowy" => tr("neige", "snow"),
+        "snowy-rainy" => tr("neige et pluie", "snow and rain"),
+        "sunny" => tr("ensoleillé", "sunny"),
+        "windy" | "windy-variant" => tr("venteux", "windy"),
         other => other,
     }
 }
 
-/// Une décimale au plus, avec la virgule française.
+/// Une décimale au plus, dans l'écriture de la langue.
 fn decimal(value: f64) -> String {
-    format!("{}", (value * 10.0).round() / 10.0).replace('.', ",")
+    point(&format!("{}", (value * 10.0).round() / 10.0))
+}
+
+/// Écrit un nombre avec la virgule française ou le point anglais.
+fn point(number: &str) -> String {
+    number.replace('.', tr(",", "."))
 }
 
 /// Liste d'entités permises : `light.salon`, `light.*` ou `*`.
@@ -276,7 +305,7 @@ impl Rules {
 pub struct Service {
     pub path: String,
     pub body: Value,
-    /// Action en français, à l'infinitif.
+    /// Action à l'infinitif, dans la langue de l'appareil.
     pub label: String,
 }
 
@@ -313,31 +342,37 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
     let number = |low: f64, high: f64| {
         value
             .filter(|value| (low..=high).contains(value))
-            .ok_or_else(|| format!("indique une valeur entre {low} et {high}"))
+            .ok_or_else(|| {
+                format!(
+                    "{} {low} {} {high}",
+                    tr("indique une valeur entre", "give a value between"),
+                    tr("et", "and")
+                )
+            })
     };
     let mut body = json!({ "entity_id": entity.id });
     let (name, verb) = match (action, domain) {
-        ("turn_on", _) if on_off => ("turn_on", "Allumer"),
-        ("turn_off", _) if on_off => ("turn_off", "Éteindre"),
-        ("toggle", _) if on_off => ("toggle", "Basculer"),
+        ("turn_on", _) if on_off => ("turn_on", tr("Allumer", "Turn on")),
+        ("turn_off", _) if on_off => ("turn_off", tr("Éteindre", "Turn off")),
+        ("toggle", _) if on_off => ("toggle", tr("Basculer", "Toggle")),
         ("set_brightness", "light") => {
             body["brightness_pct"] = json!(number(0.0, 100.0)?);
-            ("turn_on", "Régler")
+            ("turn_on", tr("Régler", "Set"))
         }
         ("set_temperature", "climate") => {
             // Bornes larges pour couvrir °C et °F ; Home Assistant applique les siennes.
             body["temperature"] = json!(number(5.0, 95.0)?);
-            ("set_temperature", "Régler")
+            ("set_temperature", tr("Régler", "Set"))
         }
         ("set_speed", "fan") => {
             body["percentage"] = json!(number(0.0, 100.0)?.round());
-            ("set_percentage", "Régler la vitesse")
+            ("set_percentage", tr("Régler la vitesse", "Set speed"))
         }
         // Cran d'un ventilateur, tel que le montre la tuile.
         ("set_notch", "fan") => {
             let speeds = f64::from(entity.speeds.max(1));
             body["percentage"] = json!((number(0.0, speeds)? / speeds * 100.0).round());
-            ("set_percentage", "Régler la vitesse")
+            ("set_percentage", tr("Régler la vitesse", "Set speed"))
         }
         // Seulement un mode que l'appareil annonce.
         (
@@ -350,43 +385,50 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
             .any(|mode| action.strip_prefix("mode_") == Some(mode)) =>
         {
             body["hvac_mode"] = json!(action.trim_start_matches("mode_"));
-            ("set_hvac_mode", "Changer le mode")
+            ("set_hvac_mode", tr("Changer le mode", "Change mode"))
         }
         ("set_volume", "media_player") => {
             body["volume_level"] = json!(number(0.0, 100.0)? / 100.0);
-            ("volume_set", "Régler le volume")
+            ("volume_set", tr("Régler le volume", "Set volume"))
         }
         ("mute" | "unmute", "media_player") => {
             body["is_volume_muted"] = json!(action == "mute");
             (
                 "volume_mute",
                 if action == "mute" {
-                    "Couper le son"
+                    tr("Couper le son", "Mute")
                 } else {
-                    "Remettre le son"
+                    tr("Remettre le son", "Unmute")
                 },
             )
         }
-        ("play", "media_player") => ("media_play", "Lire"),
-        ("pause", "media_player") => ("media_pause", "Mettre en pause"),
-        ("stop", "media_player") => ("media_stop", "Arrêter"),
-        ("next", "media_player") => ("media_next_track", "Passer au suivant"),
-        ("previous", "media_player") => ("media_previous_track", "Revenir au précédent"),
-        ("open", "cover") => ("open_cover", "Ouvrir"),
-        ("close", "cover") => ("close_cover", "Fermer"),
-        ("stop", "cover") => ("stop_cover", "Arrêter"),
-        ("lock", "lock") => ("lock", "Verrouiller"),
-        ("unlock", "lock") => ("unlock", "Déverrouiller"),
-        ("activate", "scene" | "script") => ("turn_on", "Activer"),
-        ("activate", "button") => ("press", "Activer"),
+        ("play", "media_player") => ("media_play", tr("Lire", "Play")),
+        ("pause", "media_player") => ("media_pause", tr("Mettre en pause", "Pause")),
+        ("stop", "media_player") => ("media_stop", tr("Arrêter", "Stop")),
+        ("next", "media_player") => ("media_next_track", tr("Passer au suivant", "Skip to next")),
+        ("previous", "media_player") => (
+            "media_previous_track",
+            tr("Revenir au précédent", "Go back to previous"),
+        ),
+        ("open", "cover") => ("open_cover", tr("Ouvrir", "Open")),
+        ("close", "cover") => ("close_cover", tr("Fermer", "Close")),
+        ("stop", "cover") => ("stop_cover", tr("Arrêter", "Stop")),
+        ("lock", "lock") => ("lock", tr("Verrouiller", "Lock")),
+        ("unlock", "lock") => ("unlock", tr("Déverrouiller", "Unlock")),
+        ("activate", "scene" | "script") => ("turn_on", tr("Activer", "Activate")),
+        ("activate", "button") => ("press", tr("Activer", "Activate")),
         _ => {
-            return Err(format!("action {action} impossible pour {}", entity.id));
+            return Err(format!(
+                "action {action} {} {}",
+                tr("impossible pour", "not possible for"),
+                entity.id
+            ));
         }
     };
     Ok(Service {
         path: format!("{domain}/{name}"),
         body,
-        label: format!("{verb} : {}", entity.name),
+        label: format!("{verb}{}{}", tr(" : ", ": "), entity.name),
     })
 }
 
@@ -415,28 +457,38 @@ pub fn player(entity: &Entity) -> Option<Value> {
     let mut buttons = Vec::new();
     if asleep {
         if can(128) {
-            buttons.push(button("turn_on", "power", "Allumer", false));
+            buttons.push(button("turn_on", "power", tr("Allumer", "Turn on"), false));
         }
     } else {
         if can(16) {
-            buttons.push(button("previous", "skip-back", "Précédent", false));
+            buttons.push(button(
+                "previous",
+                "skip-back",
+                tr("Précédent", "Previous"),
+                false,
+            ));
         }
         if playing && can(1) {
-            buttons.push(button("pause", "pause", "Mettre en pause", true));
+            buttons.push(button(
+                "pause",
+                "pause",
+                tr("Mettre en pause", "Pause"),
+                true,
+            ));
         } else if !playing && can(16_384) {
-            buttons.push(button("play", "play", "Lire", false));
+            buttons.push(button("play", "play", tr("Lire", "Play"), false));
         }
         if can(4096) {
-            buttons.push(button("stop", "square", "Arrêter", false));
+            buttons.push(button("stop", "square", tr("Arrêter", "Stop"), false));
         }
         if can(32) {
-            buttons.push(button("next", "skip-forward", "Suivant", false));
+            buttons.push(button("next", "skip-forward", tr("Suivant", "Next"), false));
         }
         if can(8) {
             let (action, label) = if entity.muted {
-                ("unmute", "Remettre le son")
+                ("unmute", tr("Remettre le son", "Unmute"))
             } else {
-                ("mute", "Couper le son")
+                ("mute", tr("Couper le son", "Mute"))
             };
             buttons.push(button(action, "volume-x", label, entity.muted));
         }
@@ -460,13 +512,16 @@ pub fn thermostat(entity: &Entity) -> Option<Value> {
     }
     let button = |mode: &String| {
         let (icon, label) = match mode.as_str() {
-            "off" => ("power", "Éteindre"),
-            "heat" => ("flame", "Chauffage"),
-            "cool" => ("snowflake", "Climatisation"),
-            "heat_cool" => ("sun-snow", "Chauffage ou climatisation"),
-            "auto" => ("clock", "Automatique"),
-            "dry" => ("droplets", "Déshumidification"),
-            "fan_only" => ("fan", "Ventilation"),
+            "off" => ("power", tr("Éteindre", "Turn off")),
+            "heat" => ("flame", tr("Chauffage", "Heating")),
+            "cool" => ("snowflake", tr("Climatisation", "Cooling")),
+            "heat_cool" => (
+                "sun-snow",
+                tr("Chauffage ou climatisation", "Heating or cooling"),
+            ),
+            "auto" => ("clock", tr("Automatique", "Automatic")),
+            "dry" => ("droplets", tr("Déshumidification", "Dehumidifying")),
+            "fan_only" => ("fan", tr("Ventilation", "Fan only")),
             _ => return None,
         };
         Some(
@@ -484,7 +539,7 @@ pub fn thermostat(entity: &Entity) -> Option<Value> {
         .level
         .zip(entity.range)
         .map(|(level, (low, high, step))| {
-            json!({ "id": format!("do:set_temperature:{}", entity.id), "label": "Consigne",
+            json!({ "id": format!("do:set_temperature:{}", entity.id), "label": tr("Consigne", "Target"),
             "value": level.clamp(low, high), "min": low, "max": high, "step": step,
             "unit": "°", "icon": "thermometer", "tint": climate_tint(&entity.state) })
         });
@@ -552,11 +607,11 @@ fn toggle(entity: &Entity, action: &str) -> Value {
         _ => ("power", "accent", on),
     };
     let verb = match action {
-        "unlock" => "Déverrouiller",
-        "lock" => "Verrouiller",
-        "activate" => "Activer",
-        _ if on => "Éteindre",
-        _ => "Allumer",
+        "unlock" => tr("Déverrouiller", "Unlock"),
+        "lock" => tr("Verrouiller", "Lock"),
+        "activate" => tr("Activer", "Activate"),
+        _ if on => tr("Éteindre", "Turn off"),
+        _ => tr("Allumer", "Turn on"),
     };
     // L'état d'une scène est la date de son dernier emploi : elle n'apprend rien.
     let detail = if action == "activate" {
@@ -622,7 +677,7 @@ fn reading(entity: &Entity) -> Value {
         group["unit"] = json!("°");
         group["detail"] = json!(entity.state_text());
     } else if number.is_some() {
-        group["value"] = json!(entity.state.replace('.', ","));
+        group["value"] = json!(point(&entity.state));
         group["unit"] = json!(entity.unit);
     } else {
         group["detail"] = json!(entity.readable());
@@ -694,9 +749,9 @@ fn cover(entity: &Entity) -> Value {
     let button = |action: &str, icon: &str, label: &str| json!({ "id": format!("do:{action}:{}", entity.id), "icon": icon, "label": label });
     let mut group = reading(entity);
     group["buttons"] = json!([
-        button("open", "arrow-up", "Ouvrir"),
-        button("stop", "square", "Arrêter"),
-        button("close", "arrow-down", "Fermer"),
+        button("open", "arrow-up", tr("Ouvrir", "Open")),
+        button("stop", "square", tr("Arrêter", "Stop")),
+        button("close", "arrow-down", tr("Fermer", "Close")),
     ]);
     group
 }
@@ -738,15 +793,16 @@ impl Rooms {
         }
     }
 
-    /// Nom de la pièce d'une entité, à défaut celle de son appareil.
-    pub fn of(&self, id: &str) -> Option<&str> {
+    /// Nom et identifiant de la pièce d'une entité, à défaut celle de son appareil.
+    pub fn of(&self, id: &str) -> Option<(&str, &str)> {
         let (area, device) = self.entities.get(id)?;
         let area = if area.is_empty() {
             self.devices.get(device)?
         } else {
             area
         };
-        self.names.get(area).map(String::as_str)
+        let (id, name) = self.names.get_key_value(area)?;
+        Some((name, id))
     }
 
     pub fn is_empty(&self) -> bool {
@@ -789,7 +845,13 @@ pub fn search<'a>(entities: &'a BTreeMap<String, Entity>, query: &str) -> Vec<&'
     // Les mots de liaison empêcheraient « lampe du salon » de trouver « Lampe salon ».
     let words: Vec<&str> = query
         .split(|letter: char| !letter.is_alphanumeric())
-        .filter(|word| word.len() > 2 && !matches!(*word, "les" | "des" | "aux" | "dans" | "sur"))
+        .filter(|word| {
+            word.len() > 2
+                && !matches!(
+                    *word,
+                    "les" | "des" | "aux" | "dans" | "sur" | "the" | "and" | "for" | "with"
+                )
+        })
         .collect();
     let score = |entity: &Entity| {
         let text = fold(&format!("{} {}", entity.name, entity.id));
@@ -1017,8 +1079,8 @@ mod tests {
                 { "entity_id": "light.c", "area_id": null, "device_id": "d2" }]),
         );
         // La pièce choisie pour l'entité passe avant celle de son appareil.
-        assert_eq!(rooms.of("light.a"), Some("Salon"));
-        assert_eq!(rooms.of("light.b"), Some("Cuisine"));
+        assert_eq!(rooms.of("light.a"), Some(("Salon", "salon")));
+        assert_eq!(rooms.of("light.b"), Some(("Cuisine", "c")));
         assert_eq!(rooms.of("light.c"), None);
         assert_eq!(rooms.of("light.inconnue"), None);
         assert_eq!(short("Salon plafonnier", "Salon"), "Plafonnier");
@@ -1063,5 +1125,21 @@ mod tests {
             "partiellement nuageux (-3°)"
         );
         assert_eq!(Entity::parse(&json!({ "state": "on" })), None);
+    }
+
+    #[test]
+    fn parle_anglais() {
+        speak("en-CA");
+        let sensor = json!({ "entity_id": "sensor.a", "state": "21.5",
+            "attributes": { "unit_of_measurement": "°C" } });
+        assert_eq!(Entity::parse(&sensor).unwrap().readable(), "21.5 °C");
+        let lock = entity("lock.a", "Front door", "locked", "");
+        assert_eq!(lock.state_text(), "locked");
+        assert_eq!(
+            service(&lock, "unlock", None).unwrap().label,
+            "Unlock: Front door"
+        );
+        let entities = [(lock.id.clone(), lock)].into();
+        assert_eq!(search(&entities, "the front door").len(), 1);
     }
 }

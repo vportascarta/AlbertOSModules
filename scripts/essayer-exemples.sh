@@ -6,6 +6,8 @@
 set -eu
 racine=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -gt 0 ] || set -- rust javascript python
+# Les messages du banc d'essai, cherchés plus bas, suivent la langue du système.
+export LC_ALL=fr_CA.UTF-8
 cargo build --quiet --release --manifest-path "$racine/Cargo.toml" -p albertos
 albertos=$racine/target/release/albertos
 essai=$(mktemp -d)
@@ -32,4 +34,5 @@ for langage; do
     esac
     echo "== $langage : $(du -h "$fichier" | cut -f1)"
     "$albertos" module "$fichier" --reglage province=QC next_holidays | grep -A1 'Résumé\|"type"\|fonctionne'
+    "$albertos" module "$fichier" --langue en --reglage province=QC next_holidays | grep 'holidays'
 done

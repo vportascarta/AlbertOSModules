@@ -57,6 +57,8 @@ struct @TYPE@;
 impl Guest for @TYPE@ {
     fn describe() -> String {
         json!({
+            // Un texte montré à la personne peut être donné dans plusieurs langues :
+            // { "fr": "Ville", "en": "City" }
             "name": "@NOM@",
             "version": env!("CARGO_PKG_VERSION"),
             "description": "À compléter : une phrase pour la page d'administration.",

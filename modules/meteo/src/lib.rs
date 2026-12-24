@@ -5,7 +5,7 @@ mod bindings {
     wit_bindgen::generate!({ path: "../../wit", world: "module" });
 }
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fmt::Write;
 
 use bindings::{Guest, Reply};
@@ -32,20 +32,20 @@ struct Meteo;
 impl Guest for Meteo {
     fn describe() -> String {
         json!({
-            "name": "Météo",
+            "name": { "fr": "Météo", "en": "Weather" },
             "version": env!("CARGO_PKG_VERSION"),
-            "description": "Conditions actuelles et prévisions d'Open-Meteo.",
+            "description": { "fr": "Conditions actuelles et prévisions d'Open-Meteo.", "en": "Current conditions and forecasts from Open-Meteo." },
             "hosts": [
-                { "host": "api.open-meteo.com", "why": "Prévisions" },
-                { "host": "geocoding-api.open-meteo.com", "why": "Trouver une ville par son nom" },
+                { "host": "api.open-meteo.com", "why": { "fr": "Prévisions", "en": "Forecasts" } },
+                { "host": "geocoding-api.open-meteo.com", "why": { "fr": "Trouver une ville par son nom", "en": "Find a city by name" } },
             ],
             "settings": [
-                { "key": "city", "label": "Ville", "default": "Montréal" },
+                { "key": "city", "label": { "fr": "Ville", "en": "City" }, "default": "Montréal" },
             ],
             "refresh_seconds": 900,
             "tools": [{
                 "name": "forecast",
-                "title": "Prévisions",
+                "title": { "fr": "Prévisions", "en": "Forecast" },
                 "description": "Donne la météo actuelle et les prévisions des prochains jours. \
                                 Sans ville, utilise celle de la maison.",
                 "parameters": {
@@ -61,9 +61,12 @@ impl Guest for Meteo {
 
     fn configure(config: String) -> Result<(), String> {
         let config = parse(&config)?;
+        let language = config["language"].as_str().unwrap_or("fr").to_owned();
+        ENGLISH.set(language.starts_with("en"));
+        LANGUAGE.set(language);
         let name = config["city"].as_str().unwrap_or_default().trim();
         if name.is_empty() {
-            return Err("indique une ville".to_owned());
+            return Err(tr("indique une ville", "enter a city").to_owned());
         }
         // Les coordonnées viendront au premier besoin : le réseau peut être encore absent.
         HOME.set(None);
@@ -109,11 +112,29 @@ impl Guest for Meteo {
 bindings::export!(Meteo with_types_in bindings);
 
 thread_local! {
+    /// Langue des noms de lieux ; le service en connaît plus que ce module.
+    static LANGUAGE: RefCell<String> = RefCell::new("fr".to_owned());
     static CITY: RefCell<String> = const { RefCell::new(String::new()) };
 }
 
+thread_local! {
+    /// Vrai si l'appareil est en anglais ; toute autre langue s'affiche en français.
+    static ENGLISH: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Choisit le texte dans la langue de l'appareil.
+fn tr(french: &'static str, english: &'static str) -> &'static str {
+    if ENGLISH.get() { english } else { french }
+}
+
 fn parse(json: &str) -> Result<Value, String> {
-    serde_json::from_str(json).map_err(|error| format!("réponse illisible : {error}"))
+    serde_json::from_str(json).map_err(|error| {
+        format!(
+            "{}{}{error}",
+            tr("réponse illisible", "unreadable reply"),
+            tr(" : ", ": ")
+        )
+    })
 }
 
 fn get(url: &str) -> Result<Value, String> {
@@ -131,7 +152,8 @@ fn home() -> Result<Place, String> {
 
 fn locate(city: &str) -> Result<Place, String> {
     let found = get(&format!(
-        "https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name={}",
+        "https://geocoding-api.open-meteo.com/v1/search?count=1&language={}&name={}",
+        encode(&LANGUAGE.with_borrow(Clone::clone)),
         encode(city)
     ))?;
     let place = &found["results"][0];
@@ -141,7 +163,10 @@ fn locate(city: &str) -> Result<Place, String> {
             latitude,
             longitude,
         }),
-        _ => Err(format!("ville introuvable : {city}")),
+        _ => Err(format!(
+            "{}{city}",
+            tr("ville introuvable : ", "city not found: ")
+        )),
     }
 }
 
@@ -169,7 +194,7 @@ fn encode(text: &str) -> String {
     encoded
 }
 
-/// Arrondit et met en forme à la française ; une valeur absente devient « – ».
+/// Arrondit et met en forme ; une valeur absente devient « – ».
 fn number(value: &Value) -> String {
     value.as_f64().map_or_else(
         || "–".to_owned(),
@@ -184,20 +209,20 @@ fn number(value: &Value) -> String {
 /// Traduit un code météo de l'OMM.
 fn sky(code: &Value) -> &'static str {
     match code.as_u64() {
-        Some(0) => "Ciel dégagé",
-        Some(1) => "Peu nuageux",
-        Some(2) => "Partiellement nuageux",
-        Some(3) => "Couvert",
-        Some(45 | 48) => "Brouillard",
-        Some(51..=55) => "Bruine",
-        Some(56 | 57) => "Bruine verglaçante",
-        Some(61..=65) => "Pluie",
-        Some(66 | 67) => "Pluie verglaçante",
-        Some(71..=77) => "Neige",
-        Some(80..=82) => "Averses",
-        Some(85 | 86) => "Averses de neige",
-        Some(95..=99) => "Orage",
-        _ => "Conditions inconnues",
+        Some(0) => tr("Ciel dégagé", "Clear sky"),
+        Some(1) => tr("Peu nuageux", "Mostly clear"),
+        Some(2) => tr("Partiellement nuageux", "Partly cloudy"),
+        Some(3) => tr("Couvert", "Overcast"),
+        Some(45 | 48) => tr("Brouillard", "Fog"),
+        Some(51..=55) => tr("Bruine", "Drizzle"),
+        Some(56 | 57) => tr("Bruine verglaçante", "Freezing drizzle"),
+        Some(61..=65) => tr("Pluie", "Rain"),
+        Some(66 | 67) => tr("Pluie verglaçante", "Freezing rain"),
+        Some(71..=77) => tr("Neige", "Snow"),
+        Some(80..=82) => tr("Averses", "Showers"),
+        Some(85 | 86) => tr("Averses de neige", "Snow showers"),
+        Some(95..=99) => tr("Orage", "Thunderstorm"),
+        _ => tr("Conditions inconnues", "Unknown conditions"),
     }
 }
 
@@ -205,13 +230,16 @@ fn now(place: &str, weather: &Value) -> Value {
     let current = &weather["current"];
     json!({
         "type": "kpi",
+        "id": "now",
         "title": place,
         "value": number(&current["temperature_2m"]),
         "unit": "°C",
         "detail": format!(
-            "{}, ressenti {} °C, vent {} km/h",
+            "{}, {} {} °C, {} {} km/h",
             sky(&current["weather_code"]),
+            tr("ressenti", "feels like"),
             number(&current["apparent_temperature"]),
+            tr("vent", "wind"),
             number(&current["wind_speed_10m"]),
         ),
     })
@@ -228,13 +256,20 @@ fn hours(weather: &Value) -> Value {
             // « 2026-12-23T14:00 » donne « 14 h ».
             let hour = time.as_str().and_then(|time| time.get(11..13));
             let hour = hour.and_then(|hour| hour.parse::<u8>().ok());
-            let label = hour.map_or_else(String::new, |hour| format!("{hour} h"));
+            let label = hour.map_or_else(String::new, |hour| {
+                if ENGLISH.get() {
+                    format!("{hour}:00")
+                } else {
+                    format!("{hour} h")
+                }
+            });
             (label, value.clone())
         })
         .unzip();
     json!({
         "type": "chart",
-        "title": "Prochaines 24 heures",
+        "id": "hours",
+        "title": tr("Prochaines 24 heures", "Next 24 hours"),
         "unit": "°C",
         "labels": labels,
         "values": values,
@@ -260,8 +295,9 @@ fn days(weather: &Value) -> Value {
         .collect();
     json!({
         "type": "table",
-        "title": "Prévisions",
-        "columns": ["Jour", "Ciel", "Min. / max."],
+        "id": "days",
+        "title": tr("Prévisions", "Forecast"),
+        "columns": [tr("Jour", "Day"), tr("Ciel", "Sky"), "Min. / max."],
         "rows": rows,
     })
 }
@@ -273,8 +309,8 @@ fn list(value: &Value) -> &[Value] {
 /// Nomme un jour à partir de « AAAA-MM-JJ », par la congruence de Zeller.
 fn day(index: usize, date: &str) -> String {
     match index {
-        0 => return "Aujourd'hui".to_owned(),
-        1 => return "Demain".to_owned(),
+        0 => return tr("Aujourd'hui", "Today").to_owned(),
+        1 => return tr("Demain", "Tomorrow").to_owned(),
         _ => {}
     }
     let mut parts = date.split('-').map(|part| part.parse::<u32>().ok());
@@ -291,7 +327,13 @@ fn day(index: usize, date: &str) -> String {
     let weekday =
         (day + 13 * (month + 1) / 5 + year + year / 4 + year / 400 + 6 * (year / 100)) % 7;
     let names = [
-        "Samedi", "Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi",
+        tr("Samedi", "Saturday"),
+        tr("Dimanche", "Sunday"),
+        tr("Lundi", "Monday"),
+        tr("Mardi", "Tuesday"),
+        tr("Mercredi", "Wednesday"),
+        tr("Jeudi", "Thursday"),
+        tr("Vendredi", "Friday"),
     ];
     names[weekday as usize].to_owned()
 }
@@ -300,22 +342,31 @@ fn day(index: usize, date: &str) -> String {
 fn summary(place: &str, weather: &Value) -> String {
     let current = &weather["current"];
     let mut text = format!(
-        "{place} maintenant : {}, {} °C, ressenti {} °C, vent {} km/h.",
+        "{place} {}{}, {} °C, {} {} °C, {} {} km/h.",
+        tr("maintenant : ", "now: "),
         sky(&current["weather_code"]),
         number(&current["temperature_2m"]),
+        tr("ressenti", "feels like"),
         number(&current["apparent_temperature"]),
+        tr("vent", "wind"),
         number(&current["wind_speed_10m"]),
     );
     let daily = &weather["daily"];
     for (index, date) in list(&daily["time"]).iter().enumerate() {
         write!(
             text,
-            " {} : {}, {} à {} °C, {} % de risque de précipitations.",
+            " {}{}{}, {} {} {} °C, {}{}",
             day(index, date.as_str().unwrap_or_default()),
+            tr(" : ", ": "),
             sky(&daily["weather_code"][index]),
             number(&daily["temperature_2m_min"][index]),
+            tr("à", "to"),
             number(&daily["temperature_2m_max"][index]),
             number(&daily["precipitation_probability_max"][index]),
+            tr(
+                " % de risque de précipitations.",
+                "% chance of precipitation."
+            ),
         )
         .expect("écrire dans une chaîne n'échoue pas");
     }
@@ -336,6 +387,24 @@ mod tests {
             encode("Trois-Rivières & co"),
             "Trois-Rivi%C3%A8res%20%26%20co"
         );
+    }
+
+    #[test]
+    fn parle_anglais() {
+        ENGLISH.set(true);
+        let weather = json!({
+            "current": { "temperature_2m": -3.2, "apparent_temperature": -8, "weather_code": 71, "wind_speed_10m": 12 },
+            "hourly": { "time": ["2026-12-23T14:00"], "temperature_2m": [-3] },
+            "daily": { "time": ["2026-12-23"], "weather_code": [0], "temperature_2m_min": [-9],
+                "temperature_2m_max": [1], "precipitation_probability_max": [40] },
+        });
+        assert_eq!(
+            summary("Quebec", &weather),
+            "Quebec now: Snow, −3 °C, feels like −8 °C, wind 12 km/h. \
+             Today: Clear sky, −9 to 1 °C, 40% chance of precipitation."
+        );
+        assert_eq!(hours(&weather)["labels"], json!(["14:00"]));
+        assert_eq!(day(2, "2026-12-25"), "Friday");
     }
 
     #[test]
