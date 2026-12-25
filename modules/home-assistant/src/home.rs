@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Value, json};
 
+use crate::commands::{self, SETTINGS};
 use crate::traductions::tr;
 
 /// Entités décrites au modèle en une fois : au-delà, un petit modèle s'y perd.
@@ -41,6 +42,8 @@ pub struct Entity {
     /// Teinte de 0 à 360 ; absente si la lampe n'a pas de couleurs.
     pub hue: Option<f64>,
     pub white: Option<White>,
+    /// Attributs des commandes particulières, tels que Home Assistant les envoie.
+    pub settings: Value,
 }
 
 /// Blancs d'une lampe, du plus chaud au plus froid, en kelvins.
@@ -137,6 +140,10 @@ impl Entity {
             muted: attributes["is_volume_muted"] == true,
             color: light.then(|| hex(&attributes["rgb_color"])).flatten(),
             hue: colored.then(|| attributes["hs_color"][0].as_f64().unwrap_or(0.0)),
+            settings: SETTINGS
+                .iter()
+                .filter_map(|name| Some(((*name).to_owned(), attributes.get(name)?.clone())))
+                .collect(),
             white: White::parse(attributes).filter(|_| whites),
             id,
         })
@@ -171,8 +178,15 @@ impl Entity {
         match (self.domain(), self.state.as_str()) {
             (_, "unavailable") => tr("indisponible"),
             (_, "unknown") => tr("inconnu"),
+            ("alarm_control_panel", state) => commands::alarm(state),
+            ("update", "on") => tr("mise à jour disponible"),
+            ("update", "off") => tr("à jour"),
+            ("vacuum", "cleaning") => tr("nettoyage en cours"),
+            ("vacuum", "docked") => tr("à sa base"),
+            ("vacuum", "returning") => tr("retour à sa base"),
+            ("vacuum", "error") => tr("en erreur"),
             ("binary_sensor", _) => self.contact(),
-            ("media_player", "idle") => tr("inactif"),
+            ("media_player" | "vacuum", "idle") => tr("inactif"),
             (_, "on") => tr("allumé"),
             (_, "off") => tr("éteint"),
             ("cover", "open") => tr("ouvert"),
@@ -188,7 +202,7 @@ impl Entity {
             ("climate", "fan_only") => tr("ventilation"),
             ("weather", state) => weather(state),
             ("media_player", "playing") => tr("en lecture"),
-            ("media_player", "paused") => tr("en pause"),
+            ("media_player" | "vacuum", "paused") => tr("en pause"),
             ("media_player", "standby") => tr("en veille"),
             ("media_player", "buffering") => tr("en chargement"),
             (_, "home") => tr("à la maison"),
@@ -314,7 +328,8 @@ impl Rules {
     /// Une scène ou un script peut cacher une serrure, et une ouverture sans nature
     /// connue peut être un garage : sans avis contraire, ils demandent aussi.
     pub fn is_sensitive(&self, entity: &Entity) -> bool {
-        matches!(entity.domain(), "lock" | "alarm_control_panel")
+        // Une mise à jour redémarre l'appareil et ne se défait pas toujours.
+        matches!(entity.domain(), "lock" | "alarm_control_panel" | "update")
             || entity.domain() == "cover"
                 && !matches!(
                     entity.class.as_str(),
@@ -334,8 +349,8 @@ pub struct Service {
     pub label: String,
 }
 
-/// Actions proposées au modèle.
-pub const ACTIONS: [&str; 21] = [
+/// Actions proposées au modèle. L'écran en a d'autres, dont un petit modèle se passe.
+pub const ACTIONS: &[&str] = &[
     "turn_on",
     "turn_off",
     "toggle",
@@ -343,9 +358,14 @@ pub const ACTIONS: [&str; 21] = [
     "set_hue",
     "set_color_temperature",
     "set_temperature",
+    "set_humidity",
+    "set_value",
+    "select_option",
     "open",
     "close",
     "stop",
+    "set_position",
+    "set_tilt",
     "lock",
     "unlock",
     "activate",
@@ -357,7 +377,28 @@ pub const ACTIONS: [&str; 21] = [
     "unmute",
     "set_volume",
     "set_speed",
+    "start",
+    "return_to_base",
+    "locate",
+    "install",
+    "arm_home",
+    "arm_away",
+    "arm_night",
+    "disarm",
 ];
+
+/// Valeur donnée, si elle est dans les limites.
+pub fn within(value: Option<f64>, low: f64, high: f64) -> Result<f64, String> {
+    value
+        .filter(|value| (low..=high).contains(value))
+        .ok_or_else(|| {
+            format!(
+                "{} {low} {} {high}",
+                tr("indique une valeur entre"),
+                tr("et")
+            )
+        })
+}
 
 /// Traduit une action en service ; seules les combinaisons connues passent.
 pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Service, String> {
@@ -366,17 +407,7 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
         domain,
         "light" | "switch" | "fan" | "input_boolean" | "climate" | "media_player" | "humidifier"
     );
-    let number = |low: f64, high: f64| {
-        value
-            .filter(|value| (low..=high).contains(value))
-            .ok_or_else(|| {
-                format!(
-                    "{} {low} {} {high}",
-                    tr("indique une valeur entre"),
-                    tr("et")
-                )
-            })
-    };
+    let number = |low: f64, high: f64| within(value, low, high);
     let mut body = json!({ "entity_id": entity.id });
     let (name, verb) = match (action, domain) {
         ("turn_on", _) if on_off => ("turn_on", tr("Allumer")),
@@ -451,11 +482,14 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
         ("activate", "scene" | "script") => ("turn_on", tr("Activer")),
         ("activate", "button") => ("press", tr("Activer")),
         _ => {
-            return Err(format!(
-                "action {action} {} {}",
-                tr("impossible pour"),
-                entity.id
-            ));
+            let (name, verb, fields) =
+                commands::order(entity, action, value)?.ok_or_else(|| {
+                    format!("action {action} {} {}", tr("impossible pour"), entity.id)
+                })?;
+            if let (Some(body), Value::Object(fields)) = (body.as_object_mut(), fields) {
+                body.extend(fields);
+            }
+            (name, verb)
         }
     };
     Ok(Service {
@@ -468,7 +502,7 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
 /// Action faite par un toucher sur la tuile.
 pub fn tap(entity: &Entity) -> Option<&'static str> {
     Some(match (entity.domain(), entity.state.as_str()) {
-        ("light" | "switch" | "fan" | "input_boolean", _) => "toggle",
+        ("light" | "switch" | "fan" | "input_boolean" | "humidifier", _) => "toggle",
         ("cover", "open") => "close",
         ("cover", "closed") => "open",
         ("lock", "locked") => "unlock",
@@ -476,56 +510,6 @@ pub fn tap(entity: &Entity) -> Option<&'static str> {
         ("scene" | "script" | "button", _) => "activate",
         _ => return None,
     })
-}
-
-/// Commandes d'un lecteur, selon ce qu'il sait faire et ce qu'il fait.
-pub fn player(entity: &Entity) -> Option<Value> {
-    if entity.domain() != "media_player" {
-        return None;
-    }
-    let can = |bit: u64| entity.features & bit != 0;
-    let button = |action: &str, icon: &str, label: &str, on: bool| json!({ "id": format!("do:{action}:{}", entity.id), "icon": icon, "label": label, "on": on });
-    let asleep = matches!(entity.state.as_str(), "off" | "standby");
-    let playing = matches!(entity.state.as_str(), "playing" | "buffering");
-    let mut buttons = Vec::new();
-    if asleep {
-        if can(128) {
-            buttons.push(button("turn_on", "power", tr("Allumer"), false));
-        }
-    } else {
-        if can(16) {
-            buttons.push(button("previous", "skip-back", tr("Précédent"), false));
-        }
-        if playing && can(1) {
-            buttons.push(button("pause", "pause", tr("Mettre en pause"), true));
-        } else if !playing && can(16_384) {
-            buttons.push(button("play", "play", tr("Lire"), false));
-        }
-        if can(4096) {
-            buttons.push(button("stop", "square", tr("Arrêter"), false));
-        }
-        if can(32) {
-            buttons.push(button("next", "skip-forward", tr("Suivant"), false));
-        }
-        if can(8) {
-            let (action, label) = if entity.muted {
-                ("unmute", tr("Remettre le son"))
-            } else {
-                ("mute", tr("Couper le son"))
-            };
-            buttons.push(button(action, "volume-x", label, entity.muted));
-        }
-    }
-    let volume = entity.level.filter(|_| can(4) && !asleep).map(|level| {
-        json!({ "id": format!("do:set_volume:{}", entity.id), "label": "Volume",
-                "value": level.clamp(0.0, 100.0), "unit": "%", "icon": "volume-2" })
-    });
-    if buttons.is_empty() && volume.is_none() {
-        return None;
-    }
-    Some(json!({ "title": entity.name, "detail": state_or(entity),
-        "icon": if entity.class == "tv" { "tv" } else { "speaker" }, "on": playing,
-        "buttons": buttons, "sliders": volume.into_iter().collect::<Vec<_>>() }))
 }
 
 /// Température et modes d'un thermostat, d'après ce qu'il annonce.
@@ -563,14 +547,17 @@ pub fn thermostat(entity: &Entity) -> Option<Value> {
             "value": level.clamp(low, high), "min": low, "max": high, "step": step,
             "unit": "°", "icon": "thermometer", "tint": climate_tint(&entity.state) })
         });
-    if buttons.is_empty() && target.is_none() {
+    let mut sliders: Vec<Value> = target.into_iter().collect();
+    // Entre deux températures, il a une consigne pour chacune.
+    sliders.extend(commands::target_sliders(entity));
+    if buttons.is_empty() && sliders.is_empty() {
         return None;
     }
     Some(json!({ "title": entity.name, "detail": entity.state_text(),
         "icon": climate_icon(&entity.state), "on": entity.state != "off",
         "tint": climate_tint(&entity.state),
         "value": entity.measure.map_or_else(String::new, decimal), "unit": "°",
-        "buttons": buttons, "sliders": target.into_iter().collect::<Vec<_>>() }))
+        "buttons": buttons, "sliders": sliders }))
 }
 
 /// Curseur d'un ventilateur qui a plusieurs vitesses : par crans s'il y en a peu.
@@ -601,13 +588,15 @@ pub fn group(entity: &Entity, controllable: bool) -> Value {
             return json!({ "sliders": sliders });
         }
         if let Some(slider) = dimmer(entity).or_else(|| fan(entity)) {
-            return json!({ "sliders": [slider] });
+            let buttons = commands::fan_buttons(entity);
+            return json!({ "sliders": [slider], "buttons": buttons });
         }
-        if let Some(group) = player(entity).or_else(|| thermostat(entity)) {
+        let special = commands::player(entity).or_else(|| thermostat(entity));
+        if let Some(group) = special.or_else(|| commands::group(entity)) {
             return group;
         }
         if entity.domain() == "cover" {
-            return cover(entity);
+            return commands::cover(entity);
         }
         if let Some(action) = tap(entity) {
             return toggle(entity, action);
@@ -617,7 +606,7 @@ pub fn group(entity: &Entity, controllable: bool) -> Value {
 }
 
 /// Appareil à un seul bouton : l'icône dit l'état, le nom du bouton ce qu'il fera.
-fn toggle(entity: &Entity, action: &str) -> Value {
+pub fn toggle(entity: &Entity, action: &str) -> Value {
     let on = entity.state == "on";
     let (icon, tint, lit) = match (entity.domain(), entity.state.as_str()) {
         ("lock", "locked") => ("lock", "good", true),
@@ -625,6 +614,7 @@ fn toggle(entity: &Entity, action: &str) -> Value {
         ("light", "on") => ("lightbulb", "light", true),
         ("light", _) => ("lightbulb-off", "light", false),
         ("fan", _) => ("fan", "accent", on),
+        ("humidifier", _) => ("droplets", "cool", on),
         ("switch", _) if entity.class == "outlet" => ("plug", "accent", on),
         _ if action == "activate" => ("sparkles", "accent", false),
         _ => ("power", "accent", on),
@@ -648,7 +638,7 @@ fn toggle(entity: &Entity, action: &str) -> Value {
 }
 
 /// État d'un appareil sans commande : icône, couleur, et mesure en grand.
-fn reading(entity: &Entity) -> Value {
+pub fn reading(entity: &Entity) -> Value {
     let on = entity.state == "on";
     let number = entity.state.parse::<f64>().ok();
     let class = entity.class.as_str();
@@ -671,6 +661,19 @@ fn reading(entity: &Entity) -> Value {
         ("person" | "device_tracker", _) if entity.state == "home" => ("house", "good", true),
         ("person" | "device_tracker", _) => ("map-pin", "accent", false),
         ("fan", _) => ("fan", "accent", on),
+        ("humidifier", _) => ("droplets", "cool", on),
+        ("vacuum", _) => match entity.state.as_str() {
+            "error" => ("bot", "danger", true),
+            state => ("bot", "accent", state == "cleaning"),
+        },
+        ("update", _) => ("circle-arrow-up", "accent", on),
+        ("select" | "input_select", _) => ("list", "accent", false),
+        ("alarm_control_panel", _) => match entity.state.as_str() {
+            "triggered" => ("shield-alert", "danger", true),
+            "disarmed" => ("shield-off", "accent", false),
+            "pending" | "arming" | "disarming" => ("shield", "warning", true),
+            _ => ("shield-check", "good", true),
+        },
         ("binary_sensor", "door" | "garage_door" | "opening" | "window") if on => {
             ("door-open", "warning", true)
         }
@@ -760,23 +763,12 @@ fn cover_icon(entity: &Entity) -> &'static str {
 }
 
 /// Morceau en cours, ou ce que fait le lecteur s'il n'en a pas.
-fn state_or(entity: &Entity) -> &str {
+pub fn state_or(entity: &Entity) -> &str {
     if entity.detail.is_empty() {
         entity.state_text()
     } else {
         &entity.detail
     }
-}
-
-fn cover(entity: &Entity) -> Value {
-    let button = |action: &str, icon: &str, label: &str| json!({ "id": format!("do:{action}:{}", entity.id), "icon": icon, "label": label });
-    let mut group = reading(entity);
-    group["buttons"] = json!([
-        button("open", "arrow-up", tr("Ouvrir")),
-        button("stop", "square", tr("Arrêter")),
-        button("close", "arrow-down", tr("Fermer")),
-    ]);
-    group
 }
 
 /// Pièces de la maison, telles que Home Assistant les range.
@@ -1125,21 +1117,18 @@ mod tests {
             )
             .unwrap()
         };
-        let card = player(&speaker("playing")).unwrap();
+        let card = commands::player(&speaker("playing")).unwrap();
         let icons: Vec<&str> = card["buttons"]
             .as_array()
             .unwrap()
             .iter()
             .filter_map(|button| button["icon"].as_str())
             .collect();
-        assert_eq!(
-            icons,
-            ["skip-back", "pause", "square", "skip-forward", "volume-x"]
-        );
+        assert_eq!(icons, ["skip-back", "pause", "skip-forward", "volume-x"]);
         assert_eq!(card["sliders"][0]["value"], 35.0);
         assert_eq!(card["detail"], "Gymnopédie");
         // Éteint, il ne sait que s'allumer ; celui-ci ne le sait pas.
-        assert_eq!(player(&speaker("off")), None);
+        assert_eq!(commands::player(&speaker("off")), None);
         let volume = service(&speaker("playing"), "set_volume", Some(20.0)).unwrap();
         assert_eq!(volume.path, "media_player/volume_set");
         assert_eq!(volume.body["volume_level"], 0.2);

@@ -25,6 +25,21 @@ msgstr "Cancelar"
 msgid "Appareils"
 msgstr "Dispositivos"
 
+msgid "Armer en partant"
+msgstr "Armar al salir"
+
+msgid "Armer en restant"
+msgstr "Armar, en casa"
+
+msgid "Armer pour la nuit"
+msgstr "Armar para la noche"
+
+msgid "Armer pour les vacances"
+msgstr "Armar para las vacaciones"
+
+msgid "Armer, réglage personnel"
+msgstr "Armar, ajuste personal"
+
 msgid "Arrêter"
 msgstr "Detener"
 
@@ -43,6 +58,9 @@ msgstr "Otros"
 msgid "Autres entités à confirmer à l'écran"
 msgstr "Otras entidades que confirmar en la pantalla"
 
+msgid "Baisser le son"
+msgstr "Bajar el volumen"
+
 msgid "Basculer"
 msgstr "Alternar"
 
@@ -52,8 +70,17 @@ msgstr "Blanco"
 msgid "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
 msgstr "Lo que el asistente puede leer, por ejemplo «sensor.*, light.salon»."
 
+msgid "Changer l'oscillation"
+msgstr "Cambiar la oscilación"
+
 msgid "Changer la couleur"
 msgstr "Cambiar el color"
+
+msgid "Changer la lecture aléatoire"
+msgstr "Cambiar la reproducción aleatoria"
+
+msgid "Changer la répétition"
+msgstr "Cambiar la repetición"
 
 msgid "Changer le blanc"
 msgstr "Cambiar el blanco"
@@ -61,17 +88,26 @@ msgstr "Cambiar el blanco"
 msgid "Changer le mode"
 msgstr "Cambiar el modo"
 
+msgid "Changer le sens"
+msgstr "Cambiar el sentido"
+
 msgid "Chauffage"
 msgstr "Calefacción"
 
 msgid "Chauffage ou climatisation"
 msgstr "Calefacción o climatización"
 
+msgid "Chauffer sous"
+msgstr "Calentar por debajo de"
+
 msgid "Cherche des appareils et capteurs de la maison et donne leur état. À appeler avant « control » pour connaître l'identifiant exact."
 msgstr "Busca dispositivos y sensores de la casa y da su estado. Úsala antes de «control» para conocer el identificador exacto."
 
 msgid "Chercher un appareil"
 msgstr "Buscar un dispositivo"
+
+msgid "Choisir"
+msgstr "Elegir"
 
 msgid "Climatisation"
 msgstr "Climatización"
@@ -94,6 +130,12 @@ msgstr "Silenciar"
 msgid "Demander à l'écran : ils peuvent déverrouiller une porte"
 msgstr "Preguntar en la pantalla: podrían abrir una puerta"
 
+msgid "Démarrer"
+msgstr "Iniciar"
+
+msgid "Désarmer"
+msgstr "Desarmar"
+
 msgid "Déshumidification"
 msgstr "Deshumidificación"
 
@@ -109,6 +151,9 @@ msgstr "Entidades controlables"
 msgid "Entités visibles"
 msgstr "Entidades visibles"
 
+msgid "Faire sonner"
+msgstr "Hacer sonar"
+
 msgid "Fait."
 msgstr "Hecho."
 
@@ -120,6 +165,15 @@ msgstr "Home Assistant rechaza el token de acceso"
 
 msgid "Identifiant donné par « find »"
 msgstr "Identificador dado por «find»"
+
+msgid "Ignorer la mise à jour"
+msgstr "Omitir la actualización"
+
+msgid "Inclinaison"
+msgstr "Inclinación"
+
+msgid "Installer la mise à jour"
+msgstr "Instalar la actualización"
 
 msgid "Intensité"
 msgstr "Intensidad"
@@ -133,6 +187,9 @@ msgstr "Lanzar sin preguntar"
 msgid "Le jeton d'accès est refusé. Corrige-le dans l'administration."
 msgstr "El token de acceso ha sido rechazado. Corrígelo en la administración."
 
+msgid "Lecture aléatoire"
+msgstr "Reproducción aleatoria"
+
 msgid "Lire"
 msgstr "Reproducir"
 
@@ -145,11 +202,26 @@ msgstr "Casa"
 msgid "Mettre en pause"
 msgstr "Poner en pausa"
 
+msgid "Monter le son"
+msgstr "Subir el volumen"
+
 msgid "Mots du nom, par exemple « lampe salon ». Vide pour tout lister."
 msgstr "Palabras del nombre, por ejemplo «lámpara salón». Vacío para listar todo."
 
+msgid "Nettoyer ici"
+msgstr "Limpiar aquí"
+
 msgid "Nom"
 msgstr "Nombre"
+
+msgid "Option choisie, pour select_option"
+msgstr "Opción elegida, para select_option"
+
+msgid "Oscillation"
+msgstr "Oscilación"
+
+msgid "Ouverture"
+msgstr "Apertura"
 
 msgid "Ouvrir"
 msgstr "Abrir"
@@ -157,14 +229,20 @@ msgstr "Abrir"
 msgid "Passer au suivant"
 msgstr "Pasar al siguiente"
 
-msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)"
-msgstr "Porcentaje para set_brightness, set_volume y set_speed, grados para set_temperature, tono de 0 a 360 para set_hue (0 rojo, 120 verde, 240 azul), kelvins para set_color_temperature (2700 cálido, 6500 frío)"
+msgid "Pourcentage pour set_brightness, set_volume, set_speed, set_humidity, set_position et set_tilt, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)"
+msgstr "Porcentaje para set_brightness, set_volume, set_speed, set_humidity, set_position y set_tilt, grados para set_temperature, tono de 0 a 360 para set_hue (0 rojo, 120 verde, 240 azul), kelvins para set_color_temperature (2700 cálido, 6500 frío)"
 
 msgid "Précédent"
 msgstr "Anterior"
 
+msgid "Refroidir au-dessus de"
+msgstr "Enfriar por encima de"
+
 msgid "Remettre le son"
 msgstr "Restablecer el sonido"
+
+msgid "Renvoyer à sa base"
+msgstr "Enviar a su base"
 
 msgid "Revenir au précédent"
 msgstr "Volver al anterior"
@@ -175,11 +253,20 @@ msgstr "Todavía no se ha hecho nada. «{label}» espera a que la persona toque 
 msgid "Régler"
 msgstr "Ajustar"
 
+msgid "Régler l'inclinaison"
+msgstr "Ajustar la inclinación"
+
+msgid "Régler l'ouverture"
+msgstr "Ajustar la apertura"
+
 msgid "Régler la vitesse"
 msgstr "Ajustar la velocidad"
 
 msgid "Régler le volume"
 msgstr "Ajustar el volumen"
+
+msgid "Répétition"
+msgstr "Repetición"
 
 msgid "Scènes, scripts et boutons"
 msgstr "Escenas, scripts y botones"
@@ -211,6 +298,21 @@ msgstr "encendido"
 msgid "appareil inconnu ou non commandable : "
 msgstr "dispositivo desconocido o no controlable: "
 
+msgid "armée pour la nuit"
+msgstr "armada para la noche"
+
+msgid "armée pour les vacances"
+msgstr "armada para las vacaciones"
+
+msgid "armée, absent"
+msgstr "armada, ausente"
+
+msgid "armée, présent"
+msgstr "armada, en casa"
+
+msgid "armée, réglage personnel"
+msgstr "armada, ajuste personal"
+
 msgid "automatique"
 msgstr "automático"
 
@@ -222,6 +324,9 @@ msgstr "niebla"
 
 msgid "cet appareil ne se commande pas ainsi"
 msgstr "este dispositivo no se controla así"
+
+msgid "cette alarme demande un code : utilise Home Assistant"
+msgstr "esta alarma pide un código: usa Home Assistant"
 
 msgid "cette confirmation a expiré"
 msgstr "esta confirmación ha caducado"
@@ -241,6 +346,15 @@ msgstr "condiciones excepcionales"
 msgid "consigne"
 msgstr "consigna"
 
+msgid "délai en cours"
+msgstr "retardo en curso"
+
+msgid "désarmement en cours"
+msgstr "desarmando"
+
+msgid "désarmée"
+msgstr "desarmada"
+
 msgid "déshumidification"
 msgstr "deshumidificación"
 
@@ -252,6 +366,9 @@ msgstr "agua detectada"
 
 msgid "en chargement"
 msgstr "cargando"
+
+msgid "en erreur"
+msgstr "con error"
 
 msgid "en fermeture"
 msgstr "cerrando"
@@ -307,11 +424,17 @@ msgstr "indica un valor entre"
 msgid "indisponible"
 msgstr "no disponible"
 
+msgid "installation en cours"
+msgstr "instalación en curso"
+
 msgid "l'adresse doit commencer par http:// ou https://"
 msgstr "la dirección debe empezar por http:// o https://"
 
 msgid "mesure"
 msgstr "medida"
+
+msgid "mise à jour disponible"
+msgstr "actualización disponible"
 
 msgid "neige"
 msgstr "nieve"
@@ -319,11 +442,17 @@ msgstr "nieve"
 msgid "neige et pluie"
 msgstr "nieve y lluvia"
 
+msgid "nettoyage en cours"
+msgstr "limpiando"
+
 msgid "nuageux"
 msgstr "nublado"
 
 msgid "nuit claire"
 msgstr "noche despejada"
+
+msgid "options possibles : "
+msgstr "opciones posibles: "
 
 msgid "orage"
 msgstr "tormenta"
@@ -348,6 +477,9 @@ msgstr "lluvia"
 
 msgid "quelqu'un"
 msgstr "alguien"
+
+msgid "retour à sa base"
+msgstr "volviendo a su base"
 
 msgid "rien à signaler"
 msgstr "nada que señalar"
@@ -376,8 +508,14 @@ msgstr "Estado"
 msgid "Éteindre"
 msgstr "Apagar"
 
+msgid "à jour"
+msgstr "actualizado"
+
 msgid "à la maison"
 msgstr "en casa"
+
+msgid "à sa base"
+msgstr "en su base"
 
 msgid "éteint"
 msgstr "apagado"

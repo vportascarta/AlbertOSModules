@@ -323,7 +323,7 @@ Tout widget accepte aussi un **`id`**. La personne peut masquer ou déplacer cha
 | `on`, `tint` | Actif : l'icône prend sa couleur |
 | `value`, `unit` | Mesure en grand, déjà mise en forme : `"21,5"` |
 | `level` | Barre de 0 à 100, pour une batterie ou un volet |
-| `buttons` | Boutons de `id`, `icon`, `label`, avec `on` et `tint` au besoin. Un seul se range à côté du nom ; plusieurs forment un bloc sur une ligne, 8 au plus |
+| `buttons` | Boutons de `id`, `icon`, `label`, avec `on` et `tint` au besoin. Un seul se range à côté du nom ; plusieurs forment un bloc sur une ligne, 8 au plus, sous le curseur si le groupe n'a pas de nom |
 | `sliders` | Curseurs de `id`, `label`, `value`, avec au besoin `min` (0), `max` (100), `step` (1), `unit`, `icon`, `on`, `tint`, et `toggle` : l'`id` envoyé quand on touche l'icône. Couleurs et boutons `tab` : voir plus bas |
 
 ```json

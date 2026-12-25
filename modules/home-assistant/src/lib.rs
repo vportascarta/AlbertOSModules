@@ -8,6 +8,7 @@
 mod bindings {
     wit_bindgen::generate!({ path: "../../wit", world: "module" });
 }
+mod commands;
 mod home;
 
 mod traductions {
@@ -37,6 +38,12 @@ const REGISTRIES: [&str; 3] = ["area", "device", "entity"];
 /// Entités de la tuile tant que la personne n'en a pas choisi.
 const DEFAULT_TILES: usize = 40;
 
+/// Liste dont les options attendent un toucher.
+struct Choice {
+    entity: String,
+    since: Instant,
+}
+
 struct Pending {
     id: u64,
     service: Service,
@@ -61,6 +68,7 @@ struct Home {
     live: bool,
     rejected: bool,
     pending: Option<Pending>,
+    choice: Option<Choice>,
     next: u64,
 }
 
@@ -116,7 +124,8 @@ impl Guest for HomeAssistant {
                         "properties": {
                             "entity_id": { "type": "string", "description": all("Identifiant donné par « find »") },
                             "action": { "type": "string", "enum": ACTIONS },
-                            "value": { "type": "number", "description": all("Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)") }
+                            "value": { "type": "number", "description": all("Pourcentage pour set_brightness, set_volume, set_speed, set_humidity, set_position et set_tilt, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)") },
+                            "option": { "type": "string", "description": all("Option choisie, pour select_option") }
                         },
                         "required": ["entity_id", "action"]
                     }
@@ -181,6 +190,22 @@ impl Guest for HomeAssistant {
                     .filter(|pending| pending.since.elapsed() < CONFIRM_DELAY)
                     .ok_or(tr("cette confirmation a expiré"))?;
                 send(&pending.service)
+            }
+            "cancel" if target == "choice" => {
+                HOME.with_borrow_mut(|home| home.choice = None);
+                Ok(())
+            }
+            "choose" => {
+                let entity = allowed(target)?.id;
+                let since = Instant::now();
+                HOME.with_borrow_mut(|home| home.choice = Some(Choice { entity, since }));
+                Ok(())
+            }
+            "pick" => {
+                let (id, option) = target.split_once('=').ok_or(tr("bouton inconnu"))?;
+                let entity = allowed(id)?;
+                HOME.with_borrow_mut(|home| home.choice = None);
+                launch(&entity, commands::choose(&entity, option)?)
             }
             "cancel" => {
                 HOME.with_borrow_mut(|home| {
@@ -438,7 +463,11 @@ fn send(service: &Service) -> Result<(), String> {
 
 /// Fait ce que demande un bouton de la tuile, ou affiche sa confirmation.
 fn run(entity: &Entity, action: &str, value: Option<f64>) -> Result<(), String> {
-    let service = service(entity, action, value)?;
+    launch(entity, service(entity, action, value)?)
+}
+
+/// Envoie un service, ou attend le toucher qui le confirme.
+fn launch(entity: &Entity, service: Service) -> Result<(), String> {
     if HOME.with_borrow(|home| home.rules.is_sensitive(entity)) {
         hold(service);
         return Ok(());
@@ -509,7 +538,11 @@ fn find(query: &str) -> Reply {
 fn control(args: &Value) -> Result<Reply, String> {
     let entity = allowed(args["entity_id"].as_str().unwrap_or_default())?;
     let action = args["action"].as_str().unwrap_or_default();
-    let service = service(&entity, action, args["value"].as_f64())?;
+    let service = if action == "select_option" {
+        commands::choose(&entity, args["option"].as_str().unwrap_or_default())?
+    } else {
+        service(&entity, action, args["value"].as_f64())?
+    };
     if HOME.with_borrow(|home| home.rules.is_sensitive(&entity)) {
         let label = service.label.clone();
         let id = hold(service);
@@ -546,6 +579,11 @@ fn tile(home: &Home) -> Value {
     let pending = home.pending.as_ref();
     if let Some(pending) = pending.filter(|pending| pending.since.elapsed() < CONFIRM_DELAY) {
         widgets.push(confirmation(pending.id, &pending.service.label));
+    }
+    let choice = home.choice.as_ref();
+    let choice = choice.filter(|choice| choice.since.elapsed() < CONFIRM_DELAY);
+    if let Some(entity) = choice.and_then(|choice| home.entities.get(&choice.entity)) {
+        widgets.push(commands::choices(entity));
     }
     let shown = home.shown();
     if shown.is_empty() && home.live {
