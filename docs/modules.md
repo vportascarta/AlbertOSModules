@@ -42,25 +42,25 @@ Suis modules.md. Termine quand « albertos module FICHIER.wasm » réussit pour 
 outil et que tu as regardé l'image des widgets en grand et en petit.
 ```
 
-Dans le dépôt d'AlbertOS, le skill `module-albertos` donne déjà ce guide à Claude.
+Dans le dépôt des modules d'AlbertOS, le skill `module-albertos` donne déjà ce guide à Claude.
 
 Ne colle jamais un vrai jeton dans la conversation. Pour un essai réel, lance toi-même `albertos module` avec `--reglage`.
 
 ## Démarrer
 
-Il faut le programme `albertos`, le même que celui qui ouvre l'interface. Pour l'obtenir, compile-le une fois depuis une copie du dépôt, puis range-le où tu veux :
+Il faut le programme `albertos`, le même que celui qui ouvre l'interface. Pour l'obtenir, compile-le une fois depuis une copie du dépôt `AlbertOS`, puis range-le où tu veux :
 
 ```sh
 cargo build --release -p albertos
 install -D target/release/albertos ~/.local/bin/albertos
 ```
 
-Il contient le contrat, les exemples et le banc d'essai : tu n'as plus besoin du dépôt ensuite.
+Il contient le contrat et le banc d'essai : tu n'as plus besoin de ce dépôt-là ensuite.
 
-Crée un projet, dans un dossier qui n'existe pas encore :
+Crée un projet, depuis une copie du dépôt `AlbertOSModules`, dans un dossier qui n'existe pas encore :
 
 ```sh
-albertos module nouveau python mon-module
+scripts/nouveau-projet.sh python ~/mon-module
 ```
 
 Remplace `python` par `rust` ou `javascript` au besoin. Tu obtiens un module complet, qui donne les prochains jours fériés d'une province, et les commandes pour le compiler et l'essayer. Change ensuite l'outil, les réglages et la tuile. Le dossier peut devenir un dépôt Git tel quel.
@@ -146,15 +146,17 @@ scripts/nouveau-module.sh horaires "Horaires de bus"
 scripts/essayer-module.sh horaires greet '{"name":"Léa"}'
 ```
 
-Le premier crée `modules/horaires/src/lib.rs` ; le second compile puis lance `albertos module`, avec les mêmes options. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). [`modules/demo`](../modules/demo/src/lib.rs) montre tous les widgets.
+Le premier crée `modules/horaires/src/lib.rs` ; le second compile puis lance `albertos module`, avec les mêmes options. Il lui faut le dépôt `AlbertOS` à côté de celui-ci, ou le programme `albertos` installé. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). Dans le dépôt `AlbertOS`, `modules/demo` montre tous les widgets.
 
 Avant de livrer :
 
 ```sh
-cd modules && cargo fmt --check && cargo test -p horaires && cargo clippy -p horaires --target wasm32-wasip2 -- -D warnings
+scripts/verifier.sh
 ```
 
-`scripts/build-modules.sh` les compile tous dans `modules/dist/`. L'image n'en contient aucun : installe-les depuis la page d'administration, comme les autres.
+`scripts/build-modules.sh` les compile tous dans `modules/dist/`. L'image d'AlbertOS n'en contient aucun : on les installe depuis la page d'administration.
+
+**Versions et nouveautés :** chaque module a son numéro, et ses nouveautés dans `modules/NOM/nouveautes.json`, en cinq langues. `scripts/version.py horaires 0.2.0` change le numéro et refait `CHANGELOG.md`. `scripts/publier.py horaires` range le module dans le magasin du site ; il refuse un module changé sans nouvelle version. La règle des numéros est dans [AGENTS.md](../AGENTS.md).
 
 ## Le contrat
 
@@ -195,6 +197,7 @@ Règles à connaître :
 {
   "name": "Horaires de bus",
   "version": "1.0.0",
+  "albertos": "0.8.0",
   "description": "Prochains passages à ton arrêt.",
   "hosts": [
     { "host": "api.exemple.ca", "why": "Lire les horaires" }
@@ -223,6 +226,8 @@ Règles à connaître :
   }]
 }
 ```
+
+**`albertos`** : la première version d'AlbertOS où le module marche entièrement. Un appareil plus ancien le refuse et dit laquelle il faut ; avant la 0.8.0, AlbertOS ne lit pas ce champ. Sans lui, toutes les versions conviennent.
 
 **`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse.
 
@@ -278,7 +283,7 @@ Deux petites fonctions suffisent, comme dans les trois modules d'exemple : `tr("
 
 `albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple parlent les cinq langues. Un service, lui, n'en connaît parfois que deux : le leur donne les noms des jours fériés en français et en anglais, et les autres langues montrent l'anglais.
 
-**Dans ce dépôt**, les textes d'un module sont plutôt dans `lang/<langue>/LC_MESSAGES/<module>.po`, et un dossier de plus y est une langue de plus. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
+**Dans ce dépôt**, les textes d'un module sont plutôt dans le dossier `lang/` du module, un fichier `.po` par langue, comme `modules/meteo/lang/en.po`. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
 
 ## Les widgets
 
@@ -488,6 +493,7 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 
 ## Liste de contrôle
 
+- [ ] La version a monté, ses nouveautés sont écrites, et `albertos` dit la version qu'il faut.
 - [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
 - [ ] `configure` refuse un réglage inutilisable, avec une phrase claire.
 - [ ] Une panne du service donne une erreur lisible, pas une panique ni un widget vide.

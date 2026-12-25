@@ -17,9 +17,9 @@ cat > "$dossier/Cargo.toml" <<FIN
 [package]
 name = "$nom"
 description = "$affiche"
-version.workspace = true
+version = "0.1.0"
 edition.workspace = true
-rust-version.workspace = true
+rust-version = "0.1.0"
 license.workspace = true
 publish.workspace = true
 
@@ -61,6 +61,8 @@ impl Guest for @TYPE@ {
             // { "fr": "Ville", "en": "City" }
             "name": "@NOM@",
             "version": env!("CARGO_PKG_VERSION"),
+            // Première version d'AlbertOS où le module marche.
+            "albertos": "0.8.0",
             "description": "À compléter : une phrase pour la page d'administration.",
             // Hôtes à approuver, chacun avec sa raison :
             // { "host": "api.exemple.ca", "why": "Lire les horaires" }
@@ -154,7 +156,19 @@ FIN
 membres=$(sed -n 's/^members = \[\(.*\)\]$/\1/p' "$racine/modules/Cargo.toml" | tr -d '" ' | tr ',' '\n')
 liste=$(printf '%s\n%s\n' "$membres" "$nom" | sort -u | sed 's/.*/"&"/' | paste -sd, | sed 's/,/, /g')
 sed -i "s/^members = .*/members = [$liste]/" "$racine/modules/Cargo.toml"
+cat > "$dossier/nouveautes.json" <<'FIN'
+{
+  "0.1.0": {
+    "fr": ["À écrire."],
+    "en": [],
+    "es": [],
+    "it": [],
+    "pt": []
+  }
+}
+FIN
 # La longueur du nom change les retours à la ligne.
 cargo fmt --manifest-path "$racine/modules/Cargo.toml" -p "$nom"
+echo "Écris ce qu'il fait dans modules/$nom/nouveautes.json, puis : scripts/version.py $nom 0.1.0"
 echo "Module créé dans modules/$nom. Compile-le puis essaie-le :"
 echo "  scripts/essayer-module.sh $nom greet '{\"name\":\"Léa\"}'"

@@ -1,6 +1,5 @@
 #!/bin/sh
-# Crée, compile et essaie le module d'exemple de chaque langage, hors du dépôt, comme
-# le ferait une personne qui n'a que le programme. Joint canada-holidays.ca.
+# Crée, compile et essaie le module d'exemple de chaque langage, dans son propre dossier. Joint canada-holidays.ca.
 #   scripts/essayer-exemples.sh [rust] [javascript] [python]
 # Il faut cargo, npm, et python3 avec venv ; COMPONENTIZE_PY remplace ce dernier.
 set -eu
@@ -8,12 +7,11 @@ racine=$(cd "$(dirname "$0")/.." && pwd)
 [ $# -gt 0 ] || set -- rust javascript python
 # Les messages du banc d'essai, cherchés plus bas, suivent la langue du système.
 export LC_ALL=fr_CA.UTF-8
-cargo build --quiet --release --manifest-path "$racine/Cargo.toml" -p albertos
-albertos=$racine/target/release/albertos
+. "$racine/scripts/programme.sh"
 essai=$(mktemp -d)
 trap 'rm -rf "$essai"' EXIT
 for langage; do
-    "$albertos" module nouveau "$langage" "$essai/$langage" > /dev/null
+    "$racine/scripts/nouveau-projet.sh" "$langage" "$essai/$langage" > /dev/null
     cd "$essai/$langage"
     fichier=jours-feries.wasm
     case $langage in

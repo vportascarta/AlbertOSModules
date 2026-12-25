@@ -39,6 +39,7 @@ impl Guest for Meteo {
         json!({
             "name": all("Météo"),
             "version": env!("CARGO_PKG_VERSION"),
+            "albertos": "0.5.1",
             "description": all("Conditions actuelles et prévisions d'Open-Meteo."),
             "hosts": [
                 { "host": "api.open-meteo.com", "why": all("Prévisions") },

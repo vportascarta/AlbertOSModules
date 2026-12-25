@@ -83,6 +83,7 @@ impl Guest for HomeAssistant {
         json!({
             "name": all("Maison"),
             "version": env!("CARGO_PKG_VERSION"),
+            "albertos": "0.7.0",
             "description": all("Lumières, capteurs, chauffage et serrures de Home Assistant."),
             "refresh_seconds": 60,
             "settings": [

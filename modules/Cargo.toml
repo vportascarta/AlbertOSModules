@@ -1,17 +1,16 @@
 # Espace de travail séparé : les modules se compilent pour WebAssembly.
 [workspace]
-members = ["demo", "essai", "home-assistant", "meteo"]
+members = ["home-assistant", "meteo"]
 resolver = "3"
 
+# Chaque module a sa propre version, changée par scripts/version.py.
 [workspace.package]
-version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
 license = "GPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
-base64 = { version = "0.23", default-features = false, features = ["std"] }
 # Lit les traductions à la compilation ; rien n'en reste dans le module.
 rspolib = { version = "0.1.2", default-features = false }
 serde_json = { version = "1", default-features = false, features = ["std"] }

@@ -1,0 +1,16 @@
+{
+  "0.2.0": {
+    "fr": ["Les lampes de couleur se règlent depuis leur carte ou à la voix : intensité, couleur, blanc chaud ou froid.", "Plus d’appareils se commandent : position et inclinaison des volets, oscillation des ventilateurs, humidité, aspirateurs, nombres, listes, mises à jour et alarmes sans code.", "Les entités masquées dans Home Assistant ne sont plus montrées, et chaque capteur est arrondi comme dans Home Assistant."],
+    "en": ["Color lights can be adjusted from their card or by voice: brightness, color, warm or cool white.", "More devices can be controlled: blind position and tilt, fan oscillation, humidity, vacuums, numbers, lists, updates and alarms without a code.", "Entities hidden in Home Assistant are no longer shown, and each sensor is rounded the way Home Assistant does."],
+    "es": ["Las luces de color se ajustan desde su tarjeta o con la voz: intensidad, color, blanco cálido o frío.", "Se controlan más aparatos: posición e inclinación de persianas, oscilación de ventiladores, humedad, aspiradoras, números, listas, actualizaciones y alarmas sin código.", "Las entidades ocultas en Home Assistant ya no se muestran, y cada sensor se redondea igual que allí."],
+    "it": ["Le luci colorate si regolano dalla loro scheda o a voce: intensità, colore, bianco caldo o freddo.", "Si comandano più apparecchi: posizione e inclinazione delle tapparelle, oscillazione dei ventilatori, umidità, aspirapolvere, numeri, elenchi, aggiornamenti e allarmi senza codice.", "Le entità nascoste in Home Assistant non sono più mostrate, e ogni sensore è arrotondato allo stesso modo."],
+    "pt": ["As lâmpadas coloridas são ajustadas pelo cartão ou por voz: intensidade, cor, branco quente ou frio.", "Mais aparelhos podem ser controlados: posição e inclinação de persianas, oscilação de ventiladores, umidade, aspiradores, números, listas, atualizações e alarmes sem código.", "As entidades ocultas no Home Assistant não aparecem mais, e cada sensor é arredondado da mesma forma."]
+  },
+  "0.1.0": {
+    "fr": ["Lumières, capteurs, chauffage et serrures de Home Assistant, à la voix et à l’écran."],
+    "en": ["Lights, sensors, heating and locks from Home Assistant, by voice and on the screen."],
+    "es": ["Luces, sensores, calefacción y cerraduras de Home Assistant, con la voz y en la pantalla."],
+    "it": ["Luci, sensori, riscaldamento e serrature di Home Assistant, a voce e sullo schermo."],
+    "pt": ["Luzes, sensores, aquecimento e fechaduras do Home Assistant, por voz e na tela."]
+  }
+}

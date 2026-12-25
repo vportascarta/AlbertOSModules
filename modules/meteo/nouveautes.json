@@ -1,0 +1,9 @@
+{
+  "0.1.0": {
+    "fr": ["Conditions actuelles, prochaines heures et prévisions sur cinq jours, avec Open-Meteo."],
+    "en": ["Current conditions, the next few hours and a five-day forecast, from Open-Meteo."],
+    "es": ["Condiciones actuales, próximas horas y previsión a cinco días, con Open-Meteo."],
+    "it": ["Condizioni attuali, prossime ore e previsioni a cinque giorni, con Open-Meteo."],
+    "pt": ["Condições atuais, próximas horas e previsão de cinco dias, com o Open-Meteo."]
+  }
+}

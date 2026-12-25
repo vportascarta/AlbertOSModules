@@ -1,0 +1,103 @@
+//! Décrit un module compilé, comme le lirait un appareil, pour le magasin du site.
+//!
+//! `outils FICHIER.wasm` écrit en JSON sa version, la version d'AlbertOS qu'il demande, et
+//! ses textes dans chaque langue du site.
+
+use std::fs;
+use std::path::Path;
+use std::time::Duration;
+
+use albertos_core::config::Config;
+use albertos_core::database::Database;
+use albertos_core::journal::Journal;
+use albertos_core::reminder::Reminders;
+use albertos_host::{Limits, Manifest, Modules, SettingKind};
+use anyhow::{Context, bail, ensure};
+use serde_json::{Map, Value, json};
+use tokio::sync::mpsc;
+use tokio::time::{sleep, timeout};
+
+/// Langues du site.
+const LANGUAGES: [&str; 5] = ["fr", "en", "es", "it", "pt"];
+/// Temps laissé à l'hôte pour compiler et décrire le module.
+const PATIENCE: Duration = Duration::from_secs(60);
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    let file = std::env::args().nth(1).context("outils FICHIER.wasm")?;
+    let mut read = Vec::new();
+    for language in LANGUAGES {
+        read.push((language, describe(Path::new(&file), language).await?));
+    }
+    println!("{:#}", catalog(&read)?);
+    Ok(())
+}
+
+/// Description du module dans une langue, sans rien lui permettre.
+async fn describe(file: &Path, language: &str) -> anyhow::Result<Manifest> {
+    let folder = tempfile::tempdir()?;
+    fs::copy(file, folder.path().join("module.wasm")).context("module introuvable")?;
+    let (sender, _events) = mpsc::unbounded_channel();
+    let database = Database::open(&folder.path().join("history.db"))?;
+    let reminders = Reminders::open(database, sender.clone())?;
+    let config = Config {
+        language: language.to_owned(),
+        ..Config::default()
+    };
+    let journal = Journal::default();
+    let limits = Limits::default();
+    let modules = Modules::new(folder.path(), &config, limits, sender, &journal, reminders)?;
+    let watched = modules.clone();
+    let watch = tokio::spawn(async move { watched.watch().await });
+    let read = async {
+        loop {
+            if let Some(status) = modules.status().pop() {
+                if let Some(error) = status.error {
+                    bail!("module refusé : {error}");
+                }
+                if let Some(manifest) = status.manifest {
+                    return Ok(manifest);
+                }
+            }
+            sleep(Duration::from_millis(20)).await;
+        }
+    };
+    let manifest = timeout(PATIENCE, read).await;
+    watch.abort();
+    manifest.context("le module ne s'est pas décrit")?
+}
+
+/// Réunit les descriptions de chaque langue en une seule.
+fn catalog(read: &[(&str, Manifest)]) -> anyhow::Result<Value> {
+    let (_, first) = read.first().context("aucune langue")?;
+    ensure!(!first.version.is_empty(), "le module ne dit pas sa version");
+    ensure!(
+        !first.minimum.is_empty(),
+        "le module ne dit pas la version d'AlbertOS qu'il demande : « albertos »"
+    );
+    let every = |text: &dyn Fn(&Manifest) -> &str| -> Value {
+        let texts = read
+            .iter()
+            .map(|(language, manifest)| ((*language).to_owned(), text(manifest).into()));
+        texts.collect::<Map<_, _>>().into()
+    };
+    let hosts: Vec<Value> = first
+        .hosts
+        .iter()
+        .enumerate()
+        .map(|(place, access)| {
+            let why = every(&|manifest| &manifest.hosts[place].why);
+            json!({ "hote": access.host, "pourquoi": why })
+        })
+        .collect();
+    let mut settings = first.settings.iter();
+    Ok(json!({
+        "version": first.version,
+        "albertos": first.minimum,
+        "nom": every(&|manifest| &manifest.name),
+        "description": every(&|manifest| &manifest.description),
+        "hotes": hosts,
+        // L'adresse saisie par la personne sera permise aussi.
+        "adresse": settings.any(|setting| setting.kind == SettingKind::Url),
+    }))
+}
