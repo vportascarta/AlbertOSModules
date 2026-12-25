@@ -116,7 +116,7 @@ impl Guest for HomeAssistant {
                         "properties": {
                             "entity_id": { "type": "string", "description": all("Identifiant donné par « find »") },
                             "action": { "type": "string", "enum": ACTIONS },
-                            "value": { "type": "number", "description": all("Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature") }
+                            "value": { "type": "number", "description": all("Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)") }
                         },
                         "required": ["entity_id", "action"]
                     }

@@ -46,8 +46,17 @@ msgstr "Autres entités à confirmer à l'écran"
 msgid "Basculer"
 msgstr "Basculer"
 
+msgid "Blanc"
+msgstr "Blanc"
+
 msgid "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
 msgstr "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
+
+msgid "Changer la couleur"
+msgstr "Changer la couleur"
+
+msgid "Changer le blanc"
+msgstr "Changer le blanc"
 
 msgid "Changer le mode"
 msgstr "Changer le mode"
@@ -75,6 +84,9 @@ msgstr "Commander un appareil"
 
 msgid "Consigne"
 msgstr "Consigne"
+
+msgid "Couleur"
+msgstr "Couleur"
 
 msgid "Couper le son"
 msgstr "Couper le son"
@@ -109,6 +121,9 @@ msgstr "Home Assistant refuse le jeton d'accès"
 msgid "Identifiant donné par « find »"
 msgstr "Identifiant donné par « find »"
 
+msgid "Intensité"
+msgstr "Intensité"
+
 msgid "Jeton d'accès longue durée"
 msgstr "Jeton d'accès longue durée"
 
@@ -142,8 +157,8 @@ msgstr "Ouvrir"
 msgid "Passer au suivant"
 msgstr "Passer au suivant"
 
-msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature"
-msgstr "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature"
+msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)"
+msgstr "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)"
 
 msgid "Précédent"
 msgstr "Précédent"

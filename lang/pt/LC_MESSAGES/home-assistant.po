@@ -46,8 +46,17 @@ msgstr "Outras entidades a confirmar na tela"
 msgid "Basculer"
 msgstr "Alternar"
 
+msgid "Blanc"
+msgstr "Branco"
+
 msgid "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
 msgstr "O que o assistente pode ler, por exemplo “sensor.*, light.sala”."
+
+msgid "Changer la couleur"
+msgstr "Mudar a cor"
+
+msgid "Changer le blanc"
+msgstr "Mudar o branco"
 
 msgid "Changer le mode"
 msgstr "Mudar o modo"
@@ -75,6 +84,9 @@ msgstr "Controlar um dispositivo"
 
 msgid "Consigne"
 msgstr "Temperatura desejada"
+
+msgid "Couleur"
+msgstr "Cor"
 
 msgid "Couper le son"
 msgstr "Silenciar"
@@ -109,6 +121,9 @@ msgstr "O Home Assistant recusa o token de acesso"
 msgid "Identifiant donné par « find »"
 msgstr "Identificador dado por “find”"
 
+msgid "Intensité"
+msgstr "Intensidade"
+
 msgid "Jeton d'accès longue durée"
 msgstr "Token de acesso de longa duração"
 
@@ -142,8 +157,8 @@ msgstr "Abrir"
 msgid "Passer au suivant"
 msgstr "Passar para o próximo"
 
-msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature"
-msgstr "Porcentagem para set_brightness, set_volume e set_speed, graus para set_temperature"
+msgid "Pourcentage pour set_brightness, set_volume et set_speed, degrés pour set_temperature, teinte de 0 à 360 pour set_hue (0 rouge, 120 vert, 240 bleu), kelvins pour set_color_temperature (2700 chaud, 6500 froid)"
+msgstr "Porcentagem para set_brightness, set_volume e set_speed, graus para set_temperature, matiz de 0 a 360 para set_hue (0 vermelho, 120 verde, 240 azul), kelvins para set_color_temperature (2700 quente, 6500 frio)"
 
 msgid "Précédent"
 msgstr "Anterior"

@@ -324,7 +324,7 @@ Tout widget accepte aussi un **`id`**. La personne peut masquer ou déplacer cha
 | `value`, `unit` | Mesure en grand, déjà mise en forme : `"21,5"` |
 | `level` | Barre de 0 à 100, pour une batterie ou un volet |
 | `buttons` | Boutons de `id`, `icon`, `label`, avec `on` et `tint` au besoin. Un seul se range à côté du nom ; plusieurs forment un bloc sur une ligne, 8 au plus |
-| `sliders` | Curseurs de `id`, `label`, `value`, avec au besoin `min` (0), `max` (100), `step` (1), `unit`, `icon`, `on`, `tint`, et `toggle` : l'`id` envoyé quand on touche l'icône |
+| `sliders` | Curseurs de `id`, `label`, `value`, avec au besoin `min` (0), `max` (100), `step` (1), `unit`, `icon`, `on`, `tint`, et `toggle` : l'`id` envoyé quand on touche l'icône. Couleurs et boutons `tab` : voir plus bas |
 
 ```json
 { "type": "controls", "title": "Salon", "groups": [
@@ -341,8 +341,25 @@ Tout widget accepte aussi un **`id`**. La personne peut masquer ou déplacer cha
 
 - **Un curseur envoie `id=valeur`** à `on_action` quand le doigt se lève : `dim:plafond=45`. La valeur est toujours entre `min` et `max`, et suit `step`.
 - **Rends la tuile à jour après l'action.** L'écran montre la nouvelle valeur en attendant, puis la tienne.
+- **Des couleurs :** `colors`, de 2 à 16 couleurs `#rrggbb`, peint la barre de `min` à `max` : un arc-en-ciel, du froid au chaud, du vert au rouge. Sans `unit`, la valeur n'est pas écrite. `color` donne à l'icône allumée une couleur exacte, à la place de `tint`.
+- **Plusieurs réglages, une seule place :** donne à chaque curseur du groupe un `tab`, avec `icon` et `label`. Un seul curseur se montre, le premier d'abord, et une ligne de boutons amène les autres. S'il manque un seul `tab`, tous se montrent.
 - **`icon`** est un nom de Lucide : [liste complète](icones.md). Choisis celle de l'état actuel, `lightbulb` ou `lightbulb-off`, et dis dans `label` ce que fera le bouton.
 - **`tint`** a un sens, le même partout : `accent` (actif, par défaut), `light` (lumière), `heat` (chaleur), `cool` (froid, eau), `good` (en ordre), `warning` (à surveiller), `danger` (problème). L'icône et `detail` doivent suffire à qui ne voit pas la couleur.
+
+Une lampe dont on règle l'intensité, puis la couleur :
+
+```json
+{ "type": "controls", "title": "Bureau", "groups": [
+  { "sliders": [
+      { "id": "dim:bureau", "label": "Bureau", "value": 80, "unit": "%",
+        "icon": "lightbulb", "toggle": "tap:bureau", "on": true, "color": "#ff8000",
+        "tab": { "icon": "sun", "label": "Intensité" } },
+      { "id": "hue:bureau", "label": "Bureau", "value": 30, "max": 360,
+        "icon": "lightbulb", "toggle": "tap:bureau", "on": true, "color": "#ff8000",
+        "colors": ["#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000"],
+        "tab": { "icon": "palette", "label": "Couleur" } }] }
+] }
+```
 
 ## Les notifications
 

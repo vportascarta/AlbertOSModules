@@ -36,6 +36,33 @@ pub struct Entity {
     /// Ce que sait faire un lecteur : bits `supported_features` de Home Assistant.
     pub features: u64,
     pub muted: bool,
+    /// Couleur d'une lampe allumée, écrite `#rrggbb`.
+    pub color: Option<String>,
+    /// Teinte de 0 à 360 ; absente si la lampe n'a pas de couleurs.
+    pub hue: Option<f64>,
+    pub white: Option<White>,
+}
+
+/// Blancs d'une lampe, du plus chaud au plus froid, en kelvins.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct White {
+    pub warmest: f64,
+    pub coldest: f64,
+    /// Absent quand la lampe montre une couleur.
+    pub now: Option<f64>,
+}
+
+impl White {
+    /// Lit les limites de la lampe, à défaut celles de Home Assistant.
+    fn parse(attributes: &Value) -> Option<Self> {
+        let number = |name: &str| attributes[name].as_f64();
+        let white = Self {
+            warmest: number("min_color_temp_kelvin").unwrap_or(2000.0),
+            coldest: number("max_color_temp_kelvin").unwrap_or(6535.0),
+            now: number("color_temp_kelvin"),
+        };
+        (white.warmest < white.coldest).then_some(white)
+    }
 }
 
 impl Entity {
@@ -46,14 +73,17 @@ impl Entity {
         let text = |name: &str| attributes[name].as_str().unwrap_or_default().to_owned();
         let name = Some(text("friendly_name")).filter(|name| !name.is_empty());
         let number = |name: &str| attributes[name].as_f64();
+        let light = id.starts_with("light.");
+        let lights = |wanted: fn(&str) -> bool| {
+            let modes = attributes["supported_color_modes"].as_array();
+            let mut modes = modes.into_iter().flatten().filter_map(Value::as_str);
+            light && modes.any(wanted)
+        };
+        let colored = lights(|mode| matches!(mode, "hs" | "xy" | "rgb" | "rgbw" | "rgbww"));
+        let whites = lights(|mode| mode == "color_temp");
         let level = match id.split('.').next() {
             Some("light") => {
-                let mut modes = attributes["supported_color_modes"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str);
-                let dimmable = modes.any(|mode| !matches!(mode, "onoff" | "unknown"));
+                let dimmable = lights(|mode| !matches!(mode, "onoff" | "unknown"));
                 number("brightness")
                     .map(|level| (level / 255.0 * 100.0).round())
                     .or(dimmable.then_some(0.0))
@@ -105,6 +135,9 @@ impl Entity {
             speeds: speeds(number("percentage_step")),
             features: attributes["supported_features"].as_u64().unwrap_or(0),
             muted: attributes["is_volume_muted"] == true,
+            color: light.then(|| hex(&attributes["rgb_color"])).flatten(),
+            hue: colored.then(|| attributes["hs_color"][0].as_f64().unwrap_or(0.0)),
+            white: White::parse(attributes).filter(|_| whites),
             id,
         })
     }
@@ -177,6 +210,17 @@ impl Entity {
         }
         text
     }
+}
+
+/// Écrit `[255, 128, 0]` sous la forme `#ff8000`.
+fn hex(rgb: &Value) -> Option<String> {
+    let channel = |index: usize| {
+        rgb[index]
+            .as_u64()
+            .and_then(|value| u8::try_from(value).ok())
+    };
+    let (red, green, blue) = (channel(0)?, channel(1)?, channel(2)?);
+    Some(format!("#{red:02x}{green:02x}{blue:02x}"))
 }
 
 /// Vitesses d'un ventilateur d'après l'écart entre deux, en pour cent.
@@ -291,11 +335,13 @@ pub struct Service {
 }
 
 /// Actions proposées au modèle.
-pub const ACTIONS: [&str; 19] = [
+pub const ACTIONS: [&str; 21] = [
     "turn_on",
     "turn_off",
     "toggle",
     "set_brightness",
+    "set_hue",
+    "set_color_temperature",
     "set_temperature",
     "open",
     "close",
@@ -339,6 +385,15 @@ pub fn service(entity: &Entity, action: &str, value: Option<f64>) -> Result<Serv
         ("set_brightness", "light") => {
             body["brightness_pct"] = json!(number(0.0, 100.0)?);
             ("turn_on", tr("Régler"))
+        }
+        ("set_hue", "light") if entity.hue.is_some() => {
+            // Une couleur franche : la teinte d'un blanc ne se verrait pas.
+            body["hs_color"] = json!([number(0.0, 360.0)?, 100]);
+            ("turn_on", tr("Changer la couleur"))
+        }
+        ("set_color_temperature", "light") if let Some(white) = entity.white => {
+            body["color_temp_kelvin"] = json!(number(white.warmest, white.coldest)?.round());
+            ("turn_on", tr("Changer le blanc"))
         }
         ("set_temperature", "climate") => {
             // Bornes larges pour couvrir °C et °F ; Home Assistant applique les siennes.
@@ -542,6 +597,9 @@ pub fn fan(entity: &Entity) -> Option<Value> {
 /// Ce que la tuile montre d'un appareil : son état, et ses commandes s'il le permet.
 pub fn group(entity: &Entity, controllable: bool) -> Value {
     if controllable && entity.state != "unavailable" {
+        if let Some(sliders) = colors(entity) {
+            return json!({ "sliders": sliders });
+        }
         if let Some(slider) = dimmer(entity).or_else(|| fan(entity)) {
             return json!({ "sliders": [slider] });
         }
@@ -858,6 +916,84 @@ pub fn dimmer(entity: &Entity) -> Option<Value> {
     )
 }
 
+/// Intensité, couleur et blanc d'une lampe allumée, un curseur à la fois.
+///
+/// Éteinte, elle ne garde que son intensité : la carte reste courte.
+fn colors(entity: &Entity) -> Option<Vec<Value>> {
+    if entity.state != "on" || entity.hue.is_none() && entity.white.is_none() {
+        return None;
+    }
+    let mut dimmer = dimmer(entity)?;
+    dimmer["color"] = json!(entity.color);
+    // Même lampe, même icône : seul le réglage change.
+    let slider = |action: &str, icon: &str, label: &str, range: Value| {
+        let mut slider = dimmer.clone();
+        slider["id"] = json!(format!("do:{action}:{}", entity.id));
+        slider["tab"] = json!({ "icon": icon, "label": label });
+        if let (Some(slider), Value::Object(range)) = (slider.as_object_mut(), range) {
+            slider.extend(range);
+        }
+        slider
+    };
+    let mut sliders = vec![slider("set_brightness", "sun", tr("Intensité"), json!({}))];
+    if let Some(hue) = entity.hue {
+        let range = json!({ "value": hue.clamp(0.0, 360.0), "max": 360, "unit": "",
+            "colors": RAINBOW });
+        sliders.push(slider("set_hue", "palette", tr("Couleur"), range));
+    }
+    if let Some(white) = entity.white {
+        let (low, high) = (white.warmest, white.coldest);
+        let shades = (0..=6).map(|step| kelvin(low + (high - low) * f64::from(step) / 6.0));
+        let range = json!({ "value": white.now.unwrap_or(f64::midpoint(low, high)).clamp(low, high),
+            "min": low, "max": high, "step": (high - low).min(50.0),
+            // Sans unité, l'écran n'écrit pas une valeur que la lampe n'a pas.
+            "unit": if white.now.is_some() { "K" } else { "" },
+            "colors": shades.collect::<Vec<_>>() });
+        sliders.push(slider(
+            "set_color_temperature",
+            "thermometer-sun",
+            tr("Blanc"),
+            range,
+        ));
+    }
+    Some(sliders)
+}
+
+/// Teintes de 0 à 360, de 60 en 60.
+const RAINBOW: [&str; 7] = [
+    "#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000",
+];
+
+/// Couleur approchée d'un blanc, par la formule de Tanner Helland, celle de Home Assistant.
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "de 0 à 255, une fois borné"
+)]
+fn kelvin(kelvin: f64) -> String {
+    let heat = kelvin / 100.0;
+    let red = if heat <= 66.0 {
+        255.0
+    } else {
+        329.698_727_446 * (heat - 60.0).powf(-0.133_204_759_2)
+    };
+    let green = if heat <= 66.0 {
+        99.470_802_586_1 * heat.ln() - 161.119_568_166_1
+    } else {
+        288.122_169_528_3 * (heat - 60.0).powf(-0.075_514_849_2)
+    };
+    let blue = if heat >= 66.0 {
+        255.0
+    } else if heat <= 19.0 {
+        0.0
+    } else {
+        138.517_731_223_1 * (heat - 10.0).ln() - 305.044_792_730_7
+    };
+    let [red, green, blue] =
+        [red, green, blue].map(|channel| channel.round().clamp(0.0, 255.0) as u8);
+    format!("#{red:02x}{green:02x}{blue:02x}")
+}
+
 /// Mots de liaison de chaque langue, sans accent ; ceux de deux lettres sont déjà écartés.
 const LINKS: [&str; 33] = [
     "les", "des", "aux", "dans", "sur", "the", "and", "for", "with", "los", "las", "del", "con",
@@ -1008,6 +1144,72 @@ mod tests {
         assert_eq!(volume.path, "media_player/volume_set");
         assert_eq!(volume.body["volume_level"], 0.2);
         service(&speaker("playing"), "set_brightness", Some(20.0)).unwrap_err();
+    }
+
+    #[test]
+    fn les_lampes_changent_de_couleur() {
+        let lamp = |state: &str, modes: Value, more: Value| {
+            let mut attributes = json!({ "supported_color_modes": modes, "brightness": 255 });
+            attributes
+                .as_object_mut()
+                .unwrap()
+                .extend(more.as_object().unwrap().clone());
+            Entity::parse(
+                &json!({ "entity_id": "light.a", "state": state, "attributes": attributes }),
+            )
+            .unwrap()
+        };
+        let both = json!(["color_temp", "xy"]);
+        let blue = json!({ "color_mode": "xy", "hs_color": [240.0, 100.0], "rgb_color": [0, 0, 255],
+            "color_temp_kelvin": null, "min_color_temp_kelvin": 2202, "max_color_temp_kelvin": 6535 });
+        let blue = lamp("on", both.clone(), blue);
+        let card = group(&blue, true);
+        let sliders = card["sliders"].as_array().unwrap();
+        let ids: Vec<&str> = sliders.iter().filter_map(|s| s["id"].as_str()).collect();
+        assert_eq!(
+            ids,
+            [
+                "do:set_brightness:light.a",
+                "do:set_hue:light.a",
+                "do:set_color_temperature:light.a"
+            ]
+        );
+        assert_eq!(sliders[0]["color"], "#0000ff");
+        assert_eq!(sliders[1]["value"], 240.0);
+        // Elle montre une couleur : aucun blanc à annoncer.
+        assert_eq!(sliders[2]["unit"], "");
+        assert_eq!(sliders[2]["min"], 2202.0);
+        assert!(
+            sliders
+                .iter()
+                .all(|slider| slider["toggle"] == "tap:light.a")
+        );
+
+        let red = service(&blue, "set_hue", Some(0.0)).unwrap();
+        assert_eq!(red.path, "light/turn_on");
+        assert_eq!(red.body["hs_color"], json!([0.0, 100]));
+        let warm = service(&blue, "set_color_temperature", Some(2700.0)).unwrap();
+        assert_eq!(warm.body["color_temp_kelvin"], 2700.0);
+        service(&blue, "set_color_temperature", Some(1000.0)).unwrap_err();
+
+        // Éteinte, simple, ou en lecture seule : comme avant.
+        let off = json!({ "hs_color": null, "rgb_color": null });
+        let single = |entity: &Entity| group(entity, true)["sliders"].as_array().unwrap().len();
+        assert_eq!(single(&lamp("off", both, off)), 1);
+        let simple = lamp("on", json!(["brightness"]), json!({}));
+        assert_eq!(single(&simple), 1);
+        service(&simple, "set_hue", Some(0.0)).unwrap_err();
+        assert_eq!(group(&blue, false)["sliders"], Value::Null);
+        // Des blancs seulement.
+        let white = lamp(
+            "on",
+            json!(["color_temp"]),
+            json!({ "color_temp_kelvin": 4000 }),
+        );
+        assert_eq!(single(&white), 2);
+        assert_eq!(group(&white, true)["sliders"][1]["unit"], "K");
+        assert_eq!(kelvin(6600.0), "#ffffff");
+        assert_eq!(kelvin(2000.0), "#ff890e");
     }
 
     #[test]
