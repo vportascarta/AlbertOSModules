@@ -1,4 +1,11 @@
 {
+  "0.2.3": {
+    "fr": ["Le module porte son identifiant : à partir d’AlbertOS 0.9.0, une nouvelle version le met à jour même si le fichier a changé de nom."],
+    "en": ["The module carries its identifier: from AlbertOS 0.9.0 on, a new version updates it even if the file was renamed."],
+    "es": ["El módulo lleva su identificador: a partir de AlbertOS 0.9.0, una versión nueva lo actualiza aunque el archivo haya cambiado de nombre."],
+    "it": ["Il modulo ha il suo identificatore: da AlbertOS 0.9.0, una nuova versione lo aggiorna anche se il file ha cambiato nome."],
+    "pt": ["O módulo tem seu identificador: a partir do AlbertOS 0.9.0, uma nova versão o atualiza mesmo que o arquivo tenha mudado de nome."]
+  },
   "0.2.2": {
     "fr": ["Le réglage « Entités commandables », qui donne ses boutons à un appareil, est maintenant juste sous « Entités visibles », et chacun dit ce qu’il fait.", "Sur une nouvelle installation, les ventilateurs se commandent sans rien régler."],
     "en": ["The “Controllable entities” setting, which gives a device its buttons, is now right below “Visible entities”, and each one says what it does.", "On a new installation, fans can be controlled without changing any setting."],

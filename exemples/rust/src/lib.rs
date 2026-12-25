@@ -327,6 +327,8 @@ impl Guest for Holidays {
     fn describe() -> String {
         // Un texte montré à la personne peut être donné dans plusieurs langues.
         json!({
+            // Le même d'une version à l'autre. Mets ton nom d'auteur à la place d'« exemple ».
+            "id": "exemple.jours-feries",
             "name": all("Jours fériés"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Prochains jours fériés de ta province."),

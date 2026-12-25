@@ -81,6 +81,7 @@ struct HomeAssistant;
 impl Guest for HomeAssistant {
     fn describe() -> String {
         json!({
+            "id": "albertos.home-assistant",
             // Le nom du service, le même dans toutes les langues.
             "name": all("Home Assistant"),
             "version": env!("CARGO_PKG_VERSION"),

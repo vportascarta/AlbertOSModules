@@ -70,6 +70,10 @@ async fn describe(file: &Path, language: &str) -> anyhow::Result<Manifest> {
 /// Réunit les descriptions de chaque langue en une seule.
 fn catalog(read: &[(&str, Manifest)]) -> anyhow::Result<Value> {
     let (_, first) = read.first().context("aucune langue")?;
+    ensure!(
+        !first.id.is_empty(),
+        "le module ne dit pas son identifiant : « id », comme albertos.meteo"
+    );
     ensure!(!first.version.is_empty(), "le module ne dit pas sa version");
     ensure!(
         !first.minimum.is_empty(),
@@ -92,6 +96,7 @@ fn catalog(read: &[(&str, Manifest)]) -> anyhow::Result<Value> {
         .collect();
     let mut settings = first.settings.iter();
     Ok(json!({
+        "id": first.id,
         "version": first.version,
         "albertos": first.minimum,
         "nom": every(&|manifest| &manifest.name),

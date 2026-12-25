@@ -1,4 +1,11 @@
 {
+  "0.1.1": {
+    "fr": ["Le module porte son identifiant : à partir d’AlbertOS 0.9.0, une nouvelle version le met à jour même si le fichier a changé de nom."],
+    "en": ["The module carries its identifier: from AlbertOS 0.9.0 on, a new version updates it even if the file was renamed."],
+    "es": ["El módulo lleva su identificador: a partir de AlbertOS 0.9.0, una versión nueva lo actualiza aunque el archivo haya cambiado de nombre."],
+    "it": ["Il modulo ha il suo identificatore: da AlbertOS 0.9.0, una nuova versione lo aggiorna anche se il file ha cambiato nome."],
+    "pt": ["O módulo tem seu identificador: a partir do AlbertOS 0.9.0, uma nova versão o atualiza mesmo que o arquivo tenha mudado de nome."]
+  },
   "0.1.0": {
     "fr": ["Conditions actuelles, prochaines heures et prévisions sur cinq jours, avec Open-Meteo."],
     "en": ["Current conditions, the next few hours and a five-day forecast, from Open-Meteo."],

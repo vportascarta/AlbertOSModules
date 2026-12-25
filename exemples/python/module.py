@@ -152,6 +152,8 @@ class Module:
     def describe(self) -> str:
         # Un texte montré à la personne peut être donné dans plusieurs langues.
         return json.dumps({
+            # Le même d'une version à l'autre. Mets ton nom d'auteur à la place d'« exemple ».
+            "id": "exemple.jours-feries",
             "name": all_languages("Jours fériés"),
             "version": "1.0.0",
             "description": all_languages("Prochains jours fériés de ta province."),

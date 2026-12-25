@@ -37,6 +37,7 @@ struct Meteo;
 impl Guest for Meteo {
     fn describe() -> String {
         json!({
+            "id": "albertos.meteo",
             "name": all("Météo"),
             "version": env!("CARGO_PKG_VERSION"),
             "albertos": "0.5.1",

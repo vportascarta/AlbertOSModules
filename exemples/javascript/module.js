@@ -64,6 +64,8 @@ const all = (french) => ({ fr: french, ...TEXTS[french] });
 export function describe() {
   // Un texte montré à la personne peut être donné dans plusieurs langues.
   return JSON.stringify({
+    // Le même d'une version à l'autre. Mets ton nom d'auteur à la place d'« exemple ».
+    id: "exemple.jours-feries",
     name: all("Jours fériés"),
     version: "1.0.0",
     description: all("Prochains jours fériés de ta province."),

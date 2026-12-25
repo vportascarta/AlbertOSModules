@@ -5,8 +5,8 @@ set -eu
 nom=${1:?usage : scripts/nouveau-module.sh nom-du-module [« Nom affiché »]}
 affiche=${2:-$nom}
 racine=$(cd "$(dirname "$0")/.." && pwd)
-echo "$nom" | grep -qE '^[a-z][a-z0-9-]{0,29}$' ||
-    { echo "Nom invalide : des minuscules, chiffres et tirets, 30 au plus." >&2; exit 1; }
+echo "$nom" | grep -qE '^[a-z][a-z0-9-]{0,20}$' ||
+    { echo "Nom invalide : des minuscules, chiffres et tirets, 21 au plus." >&2; exit 1; }
 case $affiche in *[\"\\\&/]*) echo "Nom affiché : sans guillemet, barre ni « & »." >&2; exit 1 ;; esac
 dossier=$racine/modules/$nom
 [ ! -e "$dossier" ] || { echo "$dossier existe déjà." >&2; exit 1; }
@@ -34,7 +34,7 @@ wit-bindgen = { workspace = true }
 workspace = true
 FIN
 
-sed -e "s/@TYPE@/$type/g" -e "s/@NOM@/$affiche/g" > "$dossier/src/lib.rs" <<'FIN'
+sed -e "s/@TYPE@/$type/g" -e "s/@ID@/albertos.$nom/g" -e "s/@NOM@/$affiche/g" > "$dossier/src/lib.rs" <<'FIN'
 //! @NOM@, module d'AlbertOS.
 
 #[allow(clippy::pedantic, reason = "code généré")]
@@ -57,6 +57,8 @@ struct @TYPE@;
 impl Guest for @TYPE@ {
     fn describe() -> String {
         json!({
+            // Le même d'une version à l'autre : il relie une mise à jour à ses réglages.
+            "id": "@ID@",
             // Un texte montré à la personne peut être donné dans plusieurs langues :
             // { "fr": "Ville", "en": "City" }
             "name": "@NOM@",

@@ -191,10 +191,11 @@ Règles à connaître :
 
 ## La description
 
-`describe` rend cet objet. Seul `name` est obligatoire.
+`describe` rend cet objet. `id` et `name` sont à donner.
 
 ```json
 {
+  "id": "exemple.horaires-bus",
   "name": "Horaires de bus",
   "version": "1.0.0",
   "albertos": "0.8.0",
@@ -226,6 +227,8 @@ Règles à connaître :
   }]
 }
 ```
+
+**`id`** : `auteur.module`, en minuscules sans accent, chiffres et tirets, 30 signes au plus. Choisis ton propre nom d'auteur ; `albertos` est réservé aux modules de ce dépôt. **Ne le change jamais :** c'est à lui qu'AlbertOS reconnaît une nouvelle version, et le module y perdrait ses réglages et ses jetons. AlbertOS lit ce champ depuis la 0.9.0.
 
 **`albertos`** : la première version d'AlbertOS où le module marche entièrement. Un appareil plus ancien le refuse et dit laquelle il faut ; avant la 0.8.0, AlbertOS ne lit pas ce champ. Sans lui, toutes les versions conviennent.
 
@@ -471,9 +474,9 @@ Ajoute des tests pour ce qui ne demande pas de réseau : lecture des réponses, 
 
 ## Installer
 
-Le nom du fichier `.wasm` désigne le module : lettres sans accent, chiffres, `-` et `_`, 30 au plus. Garde le même d'une version à l'autre.
+L'`id` déclaré par `describe` désigne le module : une nouvelle version remplace l'ancienne et garde ses réglages, quel que soit le nom du fichier. Avant AlbertOS 0.9.0, ou sans `id`, c'est le nom du fichier `.wasm` qui compte : lettres sans accent, chiffres, `-` et `_`, 30 au plus, le même d'une version à l'autre.
 
-Dans l'administration, **Modules > Installer un module**, choisis ton fichier, puis **Autoriser ce module**. Remplacer un fichier redemande l'accord ; ses réglages sont gardés.
+Dans l'administration, **Modules > Installer un module**, choisis ton fichier, puis **Autoriser ce module**. Une nouvelle version redemande l'accord. **Retirer ce module** efface aussi ses réglages et ses secrets.
 
 ## Limites
 
@@ -493,6 +496,7 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 
 ## Liste de contrôle
 
+- [ ] `id` est le même que dans la version précédente.
 - [ ] La version a monté, ses nouveautés sont écrites, et `albertos` dit la version qu'il faut.
 - [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
 - [ ] `configure` refuse un réglage inutilisable, avec une phrase claire.
