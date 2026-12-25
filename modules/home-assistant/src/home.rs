@@ -588,8 +588,7 @@ pub fn group(entity: &Entity, controllable: bool) -> Value {
             return json!({ "sliders": sliders });
         }
         if let Some(slider) = dimmer(entity).or_else(|| fan(entity)) {
-            let buttons = commands::fan_buttons(entity);
-            return json!({ "sliders": [slider], "buttons": buttons });
+            return json!({ "sliders": [slider] });
         }
         let special = commands::player(entity).or_else(|| thermostat(entity));
         if let Some(group) = special.or_else(|| commands::group(entity)) {

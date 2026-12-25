@@ -160,6 +160,9 @@ msgstr "Hecho."
 msgid "Fermer"
 msgstr "Cerrar"
 
+msgid "Home Assistant"
+msgstr "Home Assistant"
+
 msgid "Home Assistant refuse le jeton d'accès"
 msgstr "Home Assistant rechaza el token de acceso"
 
@@ -195,9 +198,6 @@ msgstr "Reproducir"
 
 msgid "Lumières, capteurs, chauffage et serrures de Home Assistant."
 msgstr "Luces, sensores, calefacción y cerraduras de Home Assistant."
-
-msgid "Maison"
-msgstr "Casa"
 
 msgid "Mettre en pause"
 msgstr "Poner en pausa"

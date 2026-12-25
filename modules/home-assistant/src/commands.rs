@@ -238,9 +238,26 @@ pub fn target_sliders(entity: &Entity) -> Vec<Value> {
     ]
 }
 
-/// Oscillation et sens d'un ventilateur.
-pub fn fan_buttons(entity: &Entity) -> Vec<Value> {
+/// Commandes à montrer sous un appareil dont le bouton de marche reste près du nom.
+pub fn below(entity: &Entity) -> Option<Value> {
+    let buttons = match entity.domain() {
+        "fan" => fan_buttons(entity),
+        "lock" if entity.features & 1 != 0 && entity.state == "unlocked" => {
+            let label = format!("{} {}", tr("Ouvrir"), entity.name);
+            vec![button(entity, "open", "door-open", &label, false)]
+        }
+        _ => Vec::new(),
+    };
+    (!buttons.is_empty()).then(|| json!({ "buttons": buttons }))
+}
+
+/// Oscillation et sens d'un ventilateur en marche : à l'arrêt, ils ne feraient rien de
+/// visible, et un seul grand bouton passerait pour celui de marche.
+fn fan_buttons(entity: &Entity) -> Vec<Value> {
     let mut buttons = Vec::new();
+    if entity.state != "on" {
+        return buttons;
+    }
     if entity.features & 2 != 0 {
         let on = entity.settings["oscillating"] == true;
         let action = if on { "oscillate_off" } else { "oscillate_on" };
@@ -449,7 +466,6 @@ fn alarm_buttons(entity: &Entity) -> Vec<Value> {
 
 /// Carte des autres appareils ; rien si celui-ci n'a pas de commande particulière.
 pub fn group(entity: &Entity) -> Option<Value> {
-    let can = |bit: u64| entity.features & bit != 0;
     let mut group = match entity.domain() {
         "humidifier" => {
             let mut group = toggle(entity, "toggle");
@@ -478,18 +494,11 @@ pub fn group(entity: &Entity) -> Option<Value> {
                 "unit": entity.unit, "icon": "sliders-horizontal" }] }),
             );
         }
-        "lock" if can(1) && entity.state == "unlocked" => toggle(entity, "lock"),
-        "fan" if can(2 | 4) => toggle(entity, "toggle"),
         "vacuum" | "update" | "alarm_control_panel" | "select" | "input_select" => reading(entity),
         _ => return None,
     };
     let mut buttons: Vec<Value> = group["buttons"].as_array().cloned().unwrap_or_default();
     match entity.domain() {
-        "lock" => {
-            let label = format!("{} {}", tr("Ouvrir"), entity.name);
-            buttons.push(button(entity, "open", "door-open", &label, false));
-        }
-        "fan" => buttons.extend(fan_buttons(entity)),
         "vacuum" => buttons.extend(vacuum_buttons(entity)),
         "update" => {
             if let Some(detail) = update_detail(entity) {
@@ -561,6 +570,88 @@ mod tests {
         (service.path, service.body)
     }
 
+    /// Les bits de `supported_features` n'ont pas le même sens d'un domaine à l'autre : une
+    /// lampe à effets recevait le bouton « sens » d'un ventilateur.
+    #[test]
+    fn chaque_commande_montree_est_acceptee() {
+        let attributes = |features: u64| {
+            json!({ "supported_features": features, "supported_color_modes": ["color_temp", "hs"],
+                "brightness": 120, "percentage": 50, "percentage_step": 25, "volume_level": 0.5,
+                "current_position": 40, "current_tilt_position": 40, "humidity": 45,
+                "target_temp_low": 19, "target_temp_high": 24, "min_temp": 7, "max_temp": 30,
+                "hvac_modes": ["off", "heat"], "min": 0, "max": 10, "options": ["a"] })
+        };
+        let domains = [
+            "light",
+            "switch",
+            "fan",
+            "input_boolean",
+            "humidifier",
+            "climate",
+            "media_player",
+            "cover",
+            "lock",
+            "vacuum",
+            "number",
+            "input_number",
+            "select",
+            "input_select",
+            "update",
+            "alarm_control_panel",
+            "scene",
+            "script",
+            "button",
+            "sensor",
+            "binary_sensor",
+            "weather",
+        ];
+        let states = [
+            "on",
+            "off",
+            "5",
+            "a",
+            "open",
+            "closed",
+            "locked",
+            "unlocked",
+            "playing",
+            "paused",
+            "cleaning",
+            "docked",
+            "armed_home",
+            "disarmed",
+            "heat",
+        ];
+        let mut seen = 0;
+        for (domain, state) in domains.iter().flat_map(|d| states.map(|state| (d, state))) {
+            // Chaque bit seul, puis tous ensemble.
+            for features in (0..21).map(|bit| 1 << bit).chain([0, (1 << 21) - 1]) {
+                let entity = entity(&format!("{domain}.x"), state, attributes(features));
+                let cards = [Some(home::group(&entity, true)), below(&entity)];
+                for card in cards.iter().flatten() {
+                    let list = |key: &str| card[key].as_array().cloned().unwrap_or_default();
+                    for control in list("buttons").iter().chain(&list("sliders")) {
+                        let id = control["id"].as_str().unwrap();
+                        let toggle = control["toggle"].as_str();
+                        for id in [Some(id), toggle].into_iter().flatten() {
+                            let action = match id.split(':').collect::<Vec<_>>()[..] {
+                                ["tap", _] => home::tap(&entity).unwrap(),
+                                ["do", action, _] => action,
+                                ["choose", _] => continue,
+                                _ => panic!("{id}"),
+                            };
+                            let value = control["value"].as_f64();
+                            let sent = home::service(&entity, action, value);
+                            assert!(sent.is_ok(), "{id}, {state}, {features} : {sent:?}");
+                            seen += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(seen > 1000, "{seen}");
+    }
+
     #[test]
     fn volets_et_ventilateurs() {
         let blind = entity(
@@ -588,14 +679,20 @@ mod tests {
             "percentage_step": 25, "oscillating": true, "direction": "forward" });
         let fan = entity("fan.a", "on", settings);
         let card = home::group(&fan, true);
-        assert_eq!(actions(&card), ["oscillate_off", "reverse"]);
         assert_eq!(card["sliders"][0]["value"], 2.0);
+        assert_eq!(card["sliders"][0]["toggle"], "tap:fan.a");
+        let more = below(&fan).unwrap();
+        assert_eq!(actions(&more), ["oscillate_off", "reverse"]);
         assert_eq!(body(&fan, "oscillate_off", None).1["oscillating"], false);
-        // Une seule vitesse : le bouton de marche reste, avec les autres.
-        let single = entity("fan.b", "on", json!({ "supported_features": 2 }));
-        let card = home::group(&single, true);
-        assert_eq!(card["buttons"][0]["id"], "tap:fan.b");
-        assert_eq!(card["buttons"].as_array().unwrap().len(), 2);
+        // Une seule vitesse : le bouton de marche reste seul près du nom.
+        let single = |state| entity("fan.b", state, json!({ "supported_features": 4 }));
+        for state in ["on", "off"] {
+            let card = home::group(&single(state), true);
+            assert_eq!(card["buttons"].as_array().unwrap().len(), 1);
+            assert_eq!(card["buttons"][0]["id"], "tap:fan.b");
+        }
+        assert_eq!(actions(&below(&single("on")).unwrap()), ["reverse"]);
+        assert_eq!(below(&single("off")), None);
     }
 
     #[test]
@@ -722,7 +819,9 @@ mod tests {
 
         let lock = |state| entity("lock.a", state, json!({ "supported_features": 1 }));
         let card = home::group(&lock("unlocked"), true);
-        assert_eq!(card["buttons"][1]["id"], "do:open:lock.a");
+        assert_eq!(card["buttons"][0]["id"], "tap:lock.a");
+        let more = below(&lock("unlocked")).unwrap();
+        assert_eq!(more["buttons"][0]["id"], "do:open:lock.a");
         assert_eq!(body(&lock("unlocked"), "open", None).0, "lock/open");
         assert_eq!(
             home::group(&lock("locked"), true)["buttons"]

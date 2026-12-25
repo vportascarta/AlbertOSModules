@@ -2,6 +2,12 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.2.1
+
+- Le bouton de marche d’un ventilateur est toujours près de son nom ; le sens et l’oscillation n’apparaissent que lorsqu’il tourne.
+- Une lampe à effets n’a plus le bouton d’un ventilateur, qui échouait toujours.
+- Le module s’appelle maintenant Home Assistant.
+
 ## 0.2.0
 
 - Les lampes de couleur se règlent depuis leur carte ou à la voix : intensité, couleur, blanc chaud ou froid.

@@ -81,7 +81,8 @@ struct HomeAssistant;
 impl Guest for HomeAssistant {
     fn describe() -> String {
         json!({
-            "name": all("Maison"),
+            // Le nom du service, le même dans toutes les langues.
+            "name": all("Home Assistant"),
             "version": env!("CARGO_PKG_VERSION"),
             "albertos": "0.7.0",
             "description": all("Lumières, capteurs, chauffage et serrures de Home Assistant."),
@@ -597,13 +598,16 @@ fn tile(home: &Home) -> Value {
     for entity in shown {
         let controllable = home.rules.controllable.matches(&entity.id);
         let mut entity = home.display.rounded(entity);
-        match home.rooms.of(&entity.id) {
+        let groups = match home.rooms.of(&entity.id) {
             Some(room) => {
                 entity.name = short(&entity.name, room.0);
-                let groups = rooms.entry(room).or_default();
-                groups.push(group(&entity, controllable));
+                rooms.entry(room).or_default()
             }
-            None => others.push(group(&entity, controllable)),
+            None => &mut others,
+        };
+        groups.push(group(&entity, controllable));
+        if controllable && entity.state != "unavailable" {
+            groups.extend(commands::below(&entity));
         }
     }
     // Ce qui n'est dans aucune pièce vient à la fin.

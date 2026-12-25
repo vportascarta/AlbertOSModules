@@ -137,29 +137,29 @@ async fn un_module_suit_la_langue() {
     let settings = [("url", "http://127.0.0.1:1"), ("token", "jeton")];
     let mut config = config("home-assistant", &[], &settings);
     let bench = Bench::with("home-assistant", &config);
-    let named = async |name: &str| {
+    let speaks = async |about: &str, tool: &str| {
         let wait = async {
             loop {
                 let status = bench.modules.status();
                 let manifest = status.first().and_then(|module| module.manifest.as_ref());
                 // La description et le module relancé changent ensemble.
                 let offered = bench.modules.specs();
-                if manifest.is_some_and(|manifest| manifest.name == name)
+                if manifest.is_some_and(|manifest| manifest.description.starts_with(about))
                     && offered
                         .first()
-                        .is_some_and(|tool| tool.description.starts_with(name))
+                        .is_some_and(|offered| offered.description.contains(tool))
                 {
                     return;
                 }
                 sleep(Duration::from_millis(20)).await;
             }
         };
-        timeout(Duration::from_secs(10), wait).await.expect(name);
+        timeout(Duration::from_secs(10), wait).await.expect(about);
     };
-    named("Maison").await;
+    speaks("Lumières", "Cherche").await;
     "en".clone_into(&mut config.language);
     bench.modules.set_config(&config);
-    named("Home").await;
+    speaks("Lights", "Finds").await;
     let unknown = json!({ "entity_id": "light.a", "action": "turn_on" });
     let error = bench.modules.call("home-assistant__control", &unknown);
     let error = error.await.unwrap_err();
@@ -337,7 +337,7 @@ fn buttons(widgets: &[Widget]) -> Vec<String> {
 /// Une liste s'ouvre sur une carte de choix, et une mise à jour attend un accord.
 async fn liste_et_mise_a_jour(bench: &mut Bench, services: &mut mpsc::UnboundedReceiver<Value>) {
     let modules = bench.modules.clone();
-    modules.action("Maison", "choose:select.mode");
+    modules.action("Home Assistant", "choose:select.mode");
     let opened = async {
         while let Some(event) = bench.events.recv().await {
             if let Event::Tile { widgets, .. } = event
@@ -348,7 +348,7 @@ async fn liste_et_mise_a_jour(bench: &mut Bench, services: &mut mpsc::UnboundedR
         }
     };
     timeout(Duration::from_secs(5), opened).await.unwrap();
-    modules.action("Maison", "pick:select.mode=Confort");
+    modules.action("Home Assistant", "pick:select.mode=Confort");
     let served = timeout(Duration::from_secs(5), services.recv());
     let served = served.await.unwrap().unwrap();
     assert!(served.as_str().unwrap().contains("/select/select_option "));
@@ -428,10 +428,10 @@ async fn maison() {
     let unlock = json!({ "entity_id": "lock.entree", "action": "unlock" });
     let first = buttons(&call("control", unlock.clone()).await.unwrap().widgets);
     let second = buttons(&call("control", unlock).await.unwrap().widgets);
-    modules.action("Maison", &first[0]);
+    modules.action("Home Assistant", &first[0]);
     sleep(Duration::from_millis(300)).await;
     services.try_recv().unwrap_err();
-    modules.action("Maison", &second[0]);
+    modules.action("Home Assistant", &second[0]);
     let served = timeout(Duration::from_secs(5), services.recv())
         .await
         .unwrap();
@@ -453,7 +453,8 @@ async fn maison() {
                     Widget::Controls { title, groups, .. },
                     Widget::Controls { groups: others, .. },
                 ] = widgets.as_slice()
-                && others.len() == 12
+                // Le ventilateur en marche a ses boutons en plus.
+                && others.len() == 13
                 && title == "Salon"
                 && groups[0].detail == "allumé"
                 && groups[0].buttons[0].on

@@ -1,4 +1,11 @@
 {
+  "0.2.1": {
+    "fr": ["Le bouton de marche d’un ventilateur est toujours près de son nom ; le sens et l’oscillation n’apparaissent que lorsqu’il tourne.", "Une lampe à effets n’a plus le bouton d’un ventilateur, qui échouait toujours.", "Le module s’appelle maintenant Home Assistant."],
+    "en": ["A fan’s on/off button is always next to its name; direction and oscillation only appear while it is running.", "A light with effects no longer gets a fan’s button, which always failed.", "The module is now called Home Assistant."],
+    "es": ["El botón de encendido de un ventilador está siempre junto a su nombre; el sentido y la oscilación solo aparecen cuando gira.", "Una luz con efectos ya no tiene el botón de un ventilador, que siempre fallaba.", "El módulo se llama ahora Home Assistant."],
+    "it": ["Il pulsante di accensione di un ventilatore è sempre accanto al suo nome; verso e oscillazione compaiono solo quando gira.", "Una luce con effetti non ha più il pulsante di un ventilatore, che falliva sempre.", "Il modulo ora si chiama Home Assistant."],
+    "pt": ["O botão de ligar de um ventilador fica sempre ao lado do nome; sentido e oscilação só aparecem quando ele gira.", "Uma lâmpada com efeitos não tem mais o botão de um ventilador, que sempre falhava.", "O módulo agora se chama Home Assistant."]
+  },
   "0.2.0": {
     "fr": ["Les lampes de couleur se règlent depuis leur carte ou à la voix : intensité, couleur, blanc chaud ou froid.", "Plus d’appareils se commandent : position et inclinaison des volets, oscillation des ventilateurs, humidité, aspirateurs, nombres, listes, mises à jour et alarmes sans code.", "Les entités masquées dans Home Assistant ne sont plus montrées, et chaque capteur est arrondi comme dans Home Assistant."],
     "en": ["Color lights can be adjusted from their card or by voice: brightness, color, warm or cool white.", "More devices can be controlled: blind position and tilt, fan oscillation, humidity, vacuums, numbers, lists, updates and alarms without a code.", "Entities hidden in Home Assistant are no longer shown, and each sensor is rounded the way Home Assistant does."],
