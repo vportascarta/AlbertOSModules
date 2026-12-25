@@ -92,9 +92,11 @@ impl Guest for HomeAssistant {
                   "default": "http://homeassistant.local:8123" },
                 { "key": "token", "label": all("Jeton d'accès longue durée"), "kind": "secret" },
                 { "key": "visible", "label": all("Entités visibles"),
-                  "hint": all("Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."),
+                  "hint": all("Affichées et lues par l'assistant, sans bouton, par exemple « sensor.*, weather.* »."),
                   "default": "climate.*, weather.*" },
-                { "key": "controllable", "label": all("Entités commandables"), "default": "light.*, scene.*", "tool": "control" },
+                { "key": "controllable", "label": all("Entités commandables"),
+                  "hint": all("Affichées avec leurs boutons, et commandées par l'assistant. Un appareil absent d'ici est en lecture seule."),
+                  "default": "light.*, scene.*, fan.*" },
                 { "key": "scenes", "label": all("Scènes, scripts et boutons"), "kind": "choice", "default": "ask", "tool": "control",
                   "options": [
                       { "value": "ask", "label": all("Demander à l'écran : ils peuvent déverrouiller une porte") },

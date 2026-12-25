@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.2.2
+
+- Le réglage « Entités commandables », qui donne ses boutons à un appareil, est maintenant juste sous « Entités visibles », et chacun dit ce qu’il fait.
+- Sur une nouvelle installation, les ventilateurs se commandent sans rien régler.
+
 ## 0.2.1
 
 - Le bouton de marche d’un ventilateur est toujours près de son nom ; le sens et l’oscillation n’apparaissent que lorsqu’il tourne.

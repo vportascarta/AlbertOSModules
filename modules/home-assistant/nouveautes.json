@@ -1,4 +1,11 @@
 {
+  "0.2.2": {
+    "fr": ["Le réglage « Entités commandables », qui donne ses boutons à un appareil, est maintenant juste sous « Entités visibles », et chacun dit ce qu’il fait.", "Sur une nouvelle installation, les ventilateurs se commandent sans rien régler."],
+    "en": ["The “Controllable entities” setting, which gives a device its buttons, is now right below “Visible entities”, and each one says what it does.", "On a new installation, fans can be controlled without changing any setting."],
+    "es": ["El ajuste «Entidades controlables», que da sus botones a un aparato, está ahora justo debajo de «Entidades visibles», y cada uno dice lo que hace.", "En una instalación nueva, los ventiladores se controlan sin ajustar nada."],
+    "it": ["L’impostazione «Entità comandabili», che dà i pulsanti a un apparecchio, è ora subito sotto «Entità visibili», e ognuna dice che cosa fa.", "In una nuova installazione, i ventilatori si comandano senza regolare nulla."],
+    "pt": ["A configuração “Entidades controláveis”, que dá os botões a um aparelho, fica agora logo abaixo de “Entidades visíveis”, e cada uma diz o que faz.", "Em uma nova instalação, os ventiladores são controlados sem ajustar nada."]
+  },
   "0.2.1": {
     "fr": ["Le bouton de marche d’un ventilateur est toujours près de son nom ; le sens et l’oscillation n’apparaissent que lorsqu’il tourne.", "Une lampe à effets n’a plus le bouton d’un ventilateur, qui échouait toujours.", "Le module s’appelle maintenant Home Assistant."],
     "en": ["A fan’s on/off button is always next to its name; direction and oscillation only appear while it is running.", "A light with effects no longer gets a fan’s button, which always failed.", "The module is now called Home Assistant."],

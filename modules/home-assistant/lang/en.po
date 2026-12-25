@@ -16,6 +16,12 @@ msgstr "Activate"
 msgid "Adresse de Home Assistant"
 msgstr "Home Assistant address"
 
+msgid "Affichées et lues par l'assistant, sans bouton, par exemple « sensor.*, weather.* »."
+msgstr "Shown, and read by the assistant, without buttons, for example “sensor.*, weather.*”."
+
+msgid "Affichées avec leurs boutons, et commandées par l'assistant. Un appareil absent d'ici est en lecture seule."
+msgstr "Shown with their buttons, and controlled by the assistant. A device missing from here is read-only."
+
 msgid "Allumer"
 msgstr "Turn on"
 
@@ -66,9 +72,6 @@ msgstr "Toggle"
 
 msgid "Blanc"
 msgstr "White"
-
-msgid "Ce que l'assistant peut lire, par exemple « sensor.*, light.salon »."
-msgstr "What the assistant can read, for example “sensor.*, light.living_room”."
 
 msgid "Changer l'oscillation"
 msgstr "Change the oscillation"
