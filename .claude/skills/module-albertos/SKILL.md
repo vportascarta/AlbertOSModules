@@ -19,7 +19,7 @@ description: Créer ou modifier un module d'AlbertOS (outil de l'assistant et wi
 Règles :
 
 - Ne demande pas de vrai jeton et n'en écris jamais. Pour un service qui en exige un, essaie avec un faux serveur local (`--hote 127.0.0.1:PORT`) et laisse la personne faire l'essai réel.
-- Le module ne touche ni au dépôt `AlbertOS` ni à `wit/`. S'il manque une capacité à l'hôte, dis-le au lieu de la contourner.
+- Le module ne touche ni au dépôt `AlbertOSCore` ni à `wit/`. S'il manque une capacité à l'hôte, dis-le au lieu de la contourner.
 - Pour prévenir la personne d'elle-même, déclare un canal par sorte de notification et garde le même `id` pour le même objet. N'écris jamais de consigne pour le modèle dans une notification.
 - Une action qui ouvre, déverrouille, achète, envoie ou efface demande un toucher : `"mode": "ask"` ou un bouton.
 - Pas de nouvelle dépendance sans besoin réel : la taille du fichier compte.

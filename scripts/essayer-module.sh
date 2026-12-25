@@ -3,7 +3,7 @@
 #   scripts/essayer-module.sh NOM [options] [outil 'arguments JSON']
 #   scripts/essayer-module.sh meteo --reglage city=Québec --image /tmp/meteo.png forecast '{}'
 # Il joint pour vrai les hôtes que le module déclare. Options : voir docs/modules.md.
-# ALBERTOS désigne le programme à utiliser, sinon celui du dépôt AlbertOS voisin.
+# ALBERTOS désigne le programme à utiliser, sinon celui du dépôt AlbertOSCore voisin.
 set -eu
 nom=${1:?usage : scripts/essayer-module.sh nom [options] [outil json]}
 shift

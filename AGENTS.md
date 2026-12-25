@@ -1,6 +1,6 @@
 # Consignes pour les agents et les contributeurs
 
-Modules d'AlbertOS. Le programme est dans le dépôt voisin `AlbertOS`, le site et le magasin dans `AlbertOSWebsite`.
+Modules d'AlbertOS. Le programme est dans le dépôt voisin `AlbertOSCore`, le site et le magasin dans `AlbertOSWebsite`.
 
 ## Avant de commencer
 
@@ -22,7 +22,7 @@ Chaque module a son numéro, dans son `Cargo.toml`. **Tout changement d'un modul
 
 ## Contrat
 
-`wit/module.wit` est une copie de celui d'`AlbertOS`, qui fait foi. S'il manque une capacité à l'hôte, elle s'ajoute d'abord là-bas.
+`wit/module.wit` est une copie de celui du dépôt `AlbertOSCore`, qui fait foi. S'il manque une capacité à l'hôte, elle s'ajoute d'abord là-bas.
 
 ## Git
 

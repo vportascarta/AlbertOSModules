@@ -1,4 +1,4 @@
-# Outils et essais avec le vrai hôte. Demande le dépôt AlbertOS à côté de celui-ci.
+# Outils et essais avec le vrai hôte. Demande le dépôt AlbertOSCore à côté de celui-ci.
 [workspace]
 
 [package]
@@ -11,8 +11,8 @@ license = "GPL-3.0-only"
 publish = false
 
 [dependencies]
-albertos-core = { path = "../../AlbertOS/crates/core" }
-albertos-host = { path = "../../AlbertOS/crates/host" }
+albertos-core = { path = "../../AlbertOSCore/crates/core" }
+albertos-host = { path = "../../AlbertOSCore/crates/host" }
 anyhow = "1"
 serde_json = "1"
 tempfile = "3"

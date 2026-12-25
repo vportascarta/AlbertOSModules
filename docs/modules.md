@@ -48,7 +48,7 @@ Ne colle jamais un vrai jeton dans la conversation. Pour un essai réel, lance t
 
 ## Démarrer
 
-Il faut le programme `albertos`, le même que celui qui ouvre l'interface. Pour l'obtenir, compile-le une fois depuis une copie du dépôt `AlbertOS`, puis range-le où tu veux :
+Il faut le programme `albertos`, le même que celui qui ouvre l'interface. Pour l'obtenir, compile-le une fois depuis une copie du dépôt `AlbertOSCore`, puis range-le où tu veux :
 
 ```sh
 cargo build --release -p albertos
@@ -146,7 +146,7 @@ scripts/nouveau-module.sh horaires "Horaires de bus"
 scripts/essayer-module.sh horaires greet '{"name":"Léa"}'
 ```
 
-Le premier crée `modules/horaires/src/lib.rs` ; le second compile puis lance `albertos module`, avec les mêmes options. Il lui faut le dépôt `AlbertOS` à côté de celui-ci, ou le programme `albertos` installé. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). Dans le dépôt `AlbertOS`, `modules/demo` montre tous les widgets.
+Le premier crée `modules/horaires/src/lib.rs` ; le second compile puis lance `albertos module`, avec les mêmes options. Il lui faut le dépôt `AlbertOSCore` à côté de celui-ci, ou le programme `albertos` installé. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). Dans le dépôt `AlbertOSCore`, `modules/demo` montre tous les widgets.
 
 Avant de livrer :
 

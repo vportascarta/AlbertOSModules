@@ -11,11 +11,11 @@ Les modules donnent des outils à l'assistant d'AlbertOS et des widgets à son �
 
 | Dépôt | Contient |
 | --- | --- |
-| `AlbertOS` | Le programme, l'image et le contrat des modules |
+| `AlbertOSCore` | Le programme, l'image et le contrat des modules |
 | `AlbertOSModules` | Celui-ci : les modules, leur guide et un exemple par langage |
 | `AlbertOSWebsite` | Le site, le guide d'utilisation et le magasin de modules |
 
-Garde-les dans le même dossier : les essais utilisent le vrai hôte d'`AlbertOS`, et la publication écrit dans `AlbertOSWebsite`.
+Garde-les dans le même dossier : les essais utilisent le vrai hôte du dépôt `AlbertOSCore`, et la publication écrit dans `AlbertOSWebsite`.
 
 ## Commencer
 
