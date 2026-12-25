@@ -139,7 +139,7 @@ Tout outil qui produit un **composant** WebAssembly (et non un simple module) à
 
 ## Dans ce dépôt
 
-Les modules en Rust livrés avec AlbertOS sont dans `modules/`. Pour en ajouter un, avec un nom en minuscules, chiffres et tirets, 30 au plus :
+Les modules en Rust d'AlbertOS sont dans `modules/`. Pour en ajouter un, avec un nom en minuscules, chiffres et tirets, 30 au plus :
 
 ```sh
 scripts/nouveau-module.sh horaires "Horaires de bus"
@@ -154,7 +154,7 @@ Avant de livrer :
 cd modules && cargo fmt --check && cargo test -p horaires && cargo clippy -p horaires --target wasm32-wasip2 -- -D warnings
 ```
 
-`scripts/build-modules.sh` les compile tous dans `modules/dist/`. Ils sont inclus dans la prochaine image, à autoriser comme les autres.
+`scripts/build-modules.sh` les compile tous dans `modules/dist/`. L'image n'en contient aucun : installe-les depuis la page d'administration, comme les autres.
 
 ## Le contrat
 
@@ -278,7 +278,7 @@ Deux petites fonctions suffisent, comme dans les trois modules d'exemple : `tr("
 
 `albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple parlent les cinq langues. Un service, lui, n'en connaît parfois que deux : le leur donne les noms des jours fériés en français et en anglais, et les autres langues montrent l'anglais.
 
-**Dans ce dépôt**, les textes d'un module livré sont plutôt dans `lang/<langue>/LC_MESSAGES/<module>.po`, et un dossier de plus y est une langue de plus. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
+**Dans ce dépôt**, les textes d'un module sont plutôt dans `lang/<langue>/LC_MESSAGES/<module>.po`, et un dossier de plus y est une langue de plus. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
 
 ## Les widgets
 
