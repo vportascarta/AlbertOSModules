@@ -182,7 +182,7 @@ Il est dans `wit/module.wit`, écrit par `albertos module contrat`. Le module re
 Règles à connaître :
 
 - **`configure` ne va pas sur le réseau.** Il peut être absent au démarrage : garde les réglages et connecte-toi au premier besoin, dans `call` ou `refresh`.
-- **`refresh` répare.** C'est le moment de rouvrir une connexion perdue.
+- **`refresh` répare.** C'est le moment de rouvrir une connexion perdue. S'il rend une erreur, il est rappelé après 2 s, puis 4, 8, jusqu'à une minute, sans dépasser `refresh_seconds`.
 - **Une erreur est une phrase**, dans la langue de l'appareil, sans majuscule ni point : le modèle la lit et l'explique. `Err("ville introuvable : Montréa".to_owned())`.
 - **Un module qui panique, boucle ou dépasse sa mémoire est relancé à neuf.** Ne compte pas sur la mémoire pour garder une information précieuse.
 - **Mémoire partagée :** le module n'a qu'un fil. `thread_local!` avec `RefCell` suffit.
