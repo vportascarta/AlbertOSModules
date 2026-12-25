@@ -19,7 +19,7 @@ name = "$nom"
 description = "$affiche"
 version = "0.1.0"
 edition.workspace = true
-rust-version = "0.1.0"
+rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
