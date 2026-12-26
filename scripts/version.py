@@ -80,6 +80,13 @@ def publiee(nom):
     return max(versions, key=nombres, default=None)
 
 
+def api(nom, etiquette):
+    """L'API que suivait le module à cette étiquette ; wit/module.wit peut y être un lien."""
+    dossier = f"modules/{nom}/wit"
+    texte = git("show", f"{etiquette}:{dossier}/module.wit")
+    return texte if "\n" in texte else git("show", f"{etiquette}:{dossier}/{texte}")
+
+
 def controler(nom):
     version, notes, erreurs = actuelle(nom), nouveautes(nom), []
     if list(notes) != sorted(notes, key=nombres, reverse=True) or next(iter(notes), None) != version:
@@ -101,8 +108,11 @@ def controler(nom):
     if derniere and nombres(version) <= nombres(derniere):
         etiquette = f"{nom}-v{derniere}"
         # Rien de ceci n'est dans le module compilé.
-        chemins = [f"modules/{nom}", ":!*/CHANGELOG.md", ":!*/nouveautes.json", ":!*/README*.md"]
+        chemins = [f"modules/{nom}", ":!*/CHANGELOG.md", ":!*/nouveautes.json", ":!*/README*.md", ":!*/wit/*"]
         change = git("diff", "--name-only", etiquette, "--", *chemins) + git("ls-files", "-o", "--exclude-standard", "--", *chemins)
+        # L'API se compare par son texte : la ranger ailleurs ne change pas le module.
+        if (RACINE / f"modules/{nom}/wit/module.wit").read_text() != api(nom, etiquette):
+            change += f"modules/{nom}/wit/module.wit\n"
         if change or version != derniere:
             erreurs.append(f"la {derniere} est publiée : monte la version\n    " + "\n    ".join(change.split()))
     return [f"{nom} : {e}" for e in erreurs]

@@ -14,7 +14,7 @@ diff -rq wit ../AlbertOSCore/wit >/dev/null &&
 for script in modules/*/verifier.sh; do
     dossier=$(dirname "$script")
     cmp -s wit/module.wit "$dossier/wit/module.wit" ||
-        { echo "$dossier suit une autre API : cp wit/module.wit $dossier/wit/, puis monte sa version" >&2; exit 1; }
+        { echo "$dossier suit une autre API : cp -a wit/. $dossier/wit/, puis monte sa version" >&2; exit 1; }
     echo "== $dossier"
     "$script"
 done

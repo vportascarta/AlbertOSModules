@@ -13,8 +13,11 @@ echo "$nom" | grep -qE '^[a-z][a-z0-9-]{0,20}$' ||
 case $affiche in *[\"\\\&/]*) echo "Nom affiché : sans guillemet, barre ni « & »." >&2; exit 1 ;; esac
 dossier=$racine/modules/$nom
 [ ! -e "$dossier" ] || { echo "$dossier existe déjà." >&2; exit 1; }
-mkdir -p "$dossier/wit"
-cp "$racine/wit/module.wit" "$dossier/wit/"
+mkdir -p "$dossier/wit/versions"
+# Le lien et la seule version qu'il désigne.
+api=$(readlink "$racine/wit/module.wit")
+cp "$racine/wit/$api" "$dossier/wit/$api"
+ln -s "$api" "$dossier/wit/module.wit"
 modes() { # Mode d'emploi, une page par langue : le magasin y mène.
     for langue in "" .en .es .it .pt; do printf '# %s\n' "$affiche" > "$dossier/README$langue.md"; done
 }

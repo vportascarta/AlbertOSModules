@@ -27,7 +27,7 @@ Chaque dossier de `modules/` est indépendant et peut avoir son langage. Ne part
 
 ## API des modules
 
-`wit/` est une copie de celui du dépôt `AlbertOSCore`, qui fait foi : une version par fichier dans `wit/versions/`, et `wit/module.wit`, un lien vers celle en cours. S'il manque une capacité à l'hôte, elle s'ajoute d'abord là-bas. L'API est en bêta (v1.beta1) : à chaque nouvelle bêta, reprends le dossier (`cp -a ../AlbertOSCore/wit/. wit/`), copie `wit/module.wit` dans chaque `modules/NOM/wit/`, recompile tous les modules et monte leur version. Rien d'autre ne dit quel AlbertOS il leur faut.
+`wit/` est une copie de celui du dépôt `AlbertOSCore`, qui fait foi : une version par fichier dans `wit/versions/`, et `wit/module.wit`, un lien vers celle en cours. S'il manque une capacité à l'hôte, elle s'ajoute d'abord là-bas. L'API est en bêta (v1.beta1) : à chaque nouvelle bêta, reprends le dossier (`cp -a ../AlbertOSCore/wit/. wit/`), puis copie-le de même dans chaque `modules/NOM/wit/`, recompile tous les modules et monte leur version. Rien d'autre ne dit quel AlbertOS il leur faut.
 
 ## Git
 

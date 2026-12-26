@@ -1,0 +1,148 @@
+package albertos:module@1.0.0-beta.1;
+
+/// Contrat entre AlbertOS et un module.
+///
+/// Un module reste chargé entre les appels et garde donc ses connexions. Il ne
+/// reçoit qu'un appel à la fois.
+///
+/// Voici la v1.beta1. Tant que le contrat est en bêta, un module ne marche qu'avec la bêta
+/// pour laquelle il est compilé. À partir de la v1, il marchera avec toutes les 1.x.
+world module {
+  import log;
+  import http;
+  import websocket;
+  import notifications;
+  import database;
+  import context;
+  export guest;
+}
+
+/// Journal de l'appareil.
+interface log {
+  /// Écrit une ligne. N'y mets jamais de secret.
+  write: func(message: string);
+}
+
+/// Requêtes HTTP, vers les hôtes approuvés seulement.
+interface http {
+  /// Fait une requête et rend le corps de la réponse. Un statut autre que 2xx
+  /// est une erreur, dont le texte commence par « HTTP » et le code.
+  /// Les redirections ne sont pas suivies.
+  request: func(method: string, url: string, headers: list<tuple<string, string>>, body: option<string>) -> result<string, string>;
+
+  record response {
+    status: u16,
+    headers: list<tuple<string, string>>,
+    body: list<u8>,
+  }
+
+  /// Même chose avec des octets, pour envoyer ou recevoir une image ou un autre fichier.
+  /// Tout statut est une réponse ; seul un échec du réseau est une erreur. 16 Mo au plus.
+  fetch: func(method: string, url: string, headers: list<tuple<string, string>>, body: option<list<u8>>) -> result<response, string>;
+}
+
+/// Connexions WebSocket, vers les hôtes approuvés seulement.
+interface websocket {
+  /// Ouvre une connexion et rend son numéro. Les messages reçus arrivent par
+  /// `on-message`, la fermeture par `on-close`.
+  connect: func(url: string) -> result<u32, string>;
+  send: func(socket: u32, message: string) -> result<_, string>;
+}
+
+/// Notifications, dans les canaux déclarés par `describe`.
+interface notifications {
+  /// Affiche une notification. La personne décide ce que devient chaque canal : affiché,
+  /// silencieux, analysé ou ignoré. `id` la désigne : le même remplace la précédente.
+  /// Renvoyer la même ne fait rien, même si elle a été écartée ; l'appeler à chaque
+  /// `refresh` est donc sans danger.
+  notify: func(channel: string, id: string, title: string, body: string) -> result<_, string>;
+
+  /// Retire une notification qui n'a plus lieu d'être.
+  withdraw: func(channel: string, id: string) -> result<_, string>;
+}
+
+/// Base SQLite privée du module. Personne d'autre ne la lit, et il ne voit que la sienne.
+///
+/// Demande `"database": true` dans `describe`. La personne choisit la place accordée, 10 Mo
+/// au départ, et peut tout effacer : crée tes tables avec `create table if not exists`.
+/// Un texte, un bloc ou une ligne fait au plus 1 Mo, une instruction dure au plus 2 s.
+///
+/// `attach`, `vacuum`, les tables temporaires, les transactions et la plupart des `pragma`
+/// sont refusés. `pragma user_version` suit la version de tes tables, et `fts5` cherche
+/// dans des textes.
+interface database {
+  variant value {
+    null,
+    integer(s64),
+    real(f64),
+    text(string),
+    blob(list<u8>),
+  }
+
+  /// Une instruction. Donne toujours les valeurs par `params`, à la place des `?` :
+  /// un texte reçu de l'extérieur ne doit jamais être collé dans `sql`.
+  record statement { sql: string, params: list<value> }
+
+  record answer {
+    columns: list<string>,
+    rows: list<list<value>>,
+    /// Lignes ajoutées, changées ou effacées.
+    changed: u64,
+    /// Numéro de la dernière ligne ajoutée.
+    inserted: s64,
+  }
+
+  variant error {
+    /// La place accordée est pleine ; lire et effacer marchent encore.
+    full,
+    /// L'instruction, ou sa réponse, est trop longue.
+    too-much(string),
+    /// Un module ne peut pas faire cela.
+    forbidden(string),
+    /// SQLite refuse l'instruction.
+    sql(string),
+  }
+
+  /// Exécute une instruction ; 10 000 lignes et 4 Mo au plus reviennent.
+  execute: func(sql: string, params: list<value>) -> result<answer, error>;
+
+  /// Exécute toutes les instructions, ou aucune si l'une échoue. 1 000 au plus.
+  batch: func(statements: list<statement>) -> result<_, error>;
+}
+
+/// Ce que le module peut savoir de l'appareil.
+interface context {
+  /// Vrai si cet appareil connaît une interface du contrat, comme `database`, ou une sorte
+  /// de widget, comme `chart`.
+  supports: func(name: string) -> bool;
+}
+
+/// Ce que le module écrit.
+interface guest {
+  /// `summary` est rendu au modèle ; `widgets` est un tableau JSON affiché tel quel.
+  record reply { summary: string, widgets: string }
+
+  /// Décrit le module en JSON : nom, version, réglages, hôtes, outils et période
+  /// de rafraîchissement. Appelé avant toute approbation : ni hôte, ni base de données.
+  describe: func() -> string;
+
+  /// Reçoit les réglages : un objet JSON de textes, plus `language`. C'est aussi le
+  /// moment de préparer ses tables.
+  configure: func(config: string) -> result<_, string>;
+
+  /// Exécute un outil demandé par le modèle ; `args` est un objet JSON.
+  call: func(tool: string, args: string) -> result<reply, string>;
+
+  /// Rend la tuile permanente en JSON, vide s'il n'y en a pas. Appelé
+  /// régulièrement : c'est aussi le moment de rouvrir une connexion perdue.
+  refresh: func() -> result<string, string>;
+
+  /// Bouton touché à l'écran. Le modèle ne peut pas déclencher cet appel.
+  /// Un `id` qui commence par « cancel » annule : des boutons où il y en a un
+  /// demandent une confirmation, et le visage le montre.
+  on-action: func(id: string) -> result<_, string>;
+
+  /// Rend vrai si la tuile doit être rafraîchie.
+  on-message: func(socket: u32, message: string) -> bool;
+  on-close: func(socket: u32);
+}
