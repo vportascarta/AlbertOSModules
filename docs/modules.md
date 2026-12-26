@@ -169,7 +169,7 @@ scripts/verifier.sh
 
 `scripts/build-modules.sh` les compile dans `modules/dist/`, tous ou ceux que tu nommes. L'image d'AlbertOS n'en contient aucun : on les installe depuis la page d'administration.
 
-**Versions et nouveautés :** chaque module a son numéro, et ses nouveautés dans `modules/NOM/nouveautes.json`, en cinq langues. `scripts/version.py horaires 0.2.0` change le numéro et refait `CHANGELOG.md`. `scripts/publier.py horaires` range le module dans le magasin du site ; il refuse un module changé sans nouvelle version. Avec la clé des modules sur la machine, il signe aussi la fiche. La règle des numéros est dans [AGENTS.md](../AGENTS.md).
+**Versions et nouveautés :** chaque module a son numéro, et ses nouveautés dans `modules/NOM/nouveautes.json`, en cinq langues. `scripts/version.py horaires 0.2.0` change le numéro et refait `CHANGELOG.md`. `scripts/preparer.py horaires` le prépare pour le magasin du site, dans `modules/dist/prets` ; il refuse un module changé sans nouvelle version. Avec la clé des modules sur la machine, il signe aussi la fiche. La règle des numéros est dans [AGENTS.md](../AGENTS.md).
 
 ## Le contrat
 

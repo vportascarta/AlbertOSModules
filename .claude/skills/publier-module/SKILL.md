@@ -12,12 +12,12 @@ description: Publier un ou plusieurs modules d'AlbertOS dans le magasin (version
 3. **Permissions.** Compare `describe` avec la version publiée. Une adresse, un réglage `url`, la base de données, un canal ou un outil de plus empêche la mise à jour de la nuit et demande un accord : dis-le dans les nouveautés.
 4. **Contrôles.** `scripts/verifier.sh`, en basse priorité, puis chaque outil changé avec `scripts/essayer-module.sh`. Commite.
 5. **Si la personne n'a pas demandé clairement de publier, demande-lui maintenant**, avec les modules et leurs numéros.
-6. **Ranger et signer :**
+6. **Préparer et signer :**
 
    ```sh
-   scripts/publier.py NOM...
+   scripts/preparer.py NOM...
    ```
 
-   Il compile, signe la fiche, la range dans le magasin et pose l'étiquette `NOM-vX.Y.Z`. S'il dit « non signé », la clé manque : arrête et demande, car le module ne se mettrait pas à jour seul.
-7. **Mettre en ligne** depuis le dépôt du site, avec son skill `publier-site`.
+   Il compile, signe la fiche, range les deux dans `modules/dist/prets` et pose l'étiquette `NOM-vX.Y.Z`. S'il dit « non signé », la clé manque : arrête et demande, car le module ne se mettrait pas à jour seul.
+7. **Mettre en ligne** depuis le dépôt du site, qui vient les prendre, avec son skill `publier-site`.
 8. Dis ce qui est publié, signé ou non, et ce qui n'a pas été essayé. Ne pousse rien sans qu'on le demande.

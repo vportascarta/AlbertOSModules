@@ -41,4 +41,4 @@ scripts/essayer-exemples.sh     # après un changement de exemples/ ou de wit/ ;
 
 ## Publier
 
-Seulement quand on le demande. Suis le skill `publier-module` : `scripts/publier.py NOM` signe le module, le range dans le magasin et pose l'étiquette `NOM-vX.Y.Z`. La mise en ligne se fait depuis le dépôt du site, que seuls les scripts nomment. La destination reste hors de Git ; l'adresse du site n'est écrite que dans le README.
+Seulement quand on le demande. Suis le skill `publier-module` : `scripts/preparer.py NOM` compile le module, le signe et pose l'étiquette `NOM-vX.Y.Z`. La mise en ligne se fait depuis le dépôt du site, qui vient le prendre. La destination reste hors de Git ; l'adresse du site n'est écrite que dans le README.

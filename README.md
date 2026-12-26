@@ -32,7 +32,7 @@ Il faut Rust, un compilateur C, CMake et la cible des modules : `rustup target a
 | L'essayer, sans appareil | `scripts/essayer-module.sh horaires greet '{"name":"Léa"}'` |
 | Changer sa version | `scripts/version.py horaires 0.2.0` |
 | Tout contrôler | `scripts/verifier.sh` |
-| Le ranger dans le magasin | `scripts/publier.py horaires` |
+| Le préparer pour le magasin, signé | `scripts/preparer.py horaires` |
 
 Le [guide](docs/modules.md) explique le contrat, les widgets et les limites. Un module peut aussi vivre dans son propre dépôt, en Rust, JavaScript, TypeScript ou Python.
 
