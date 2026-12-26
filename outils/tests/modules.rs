@@ -13,7 +13,7 @@ use albertos_core::journal::{Journal, Kind};
 use albertos_core::reminder::Reminders;
 use albertos_core::tool::ToolProvider;
 use albertos_core::widget::Widget;
-use albertos_host::{Limits, Modules, State, digest};
+use albertos_host::{Gesture, Limits, Modules, State, digest};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -478,4 +478,59 @@ async fn maison() {
             .any(|entry| entry.detail.contains("\"access_token\":\"•••\""))
     );
     assert!(!format!("{entries:?}").contains("jeton"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn les_trajets_se_reglent_dans_l_administration() {
+    // Aucun hôte permis : rien ne part chez Google.
+    let settings = [("key", "essai"), ("home", "12 rue Exemple, Alma")];
+    let bench = Bench::with("google-maps", &config("google-maps", &[], &settings));
+    bench.until(State::Running).await;
+    let edit = async |gesture, arguments: Value| {
+        let modules = &bench.modules;
+        modules
+            .edit("google-maps", "routes", gesture, &arguments)
+            .await
+    };
+    let form = |name: &str, place: &str| {
+        json!({ "name": name, "destination": "705 avenue du Pont, Alma", "destination_id": place,
+            "origin": "", "days": ["monday", "friday"], "arrive": "08:45" })
+    };
+    assert_eq!(edit(Gesture::List, json!({})).await.unwrap(), json!([]));
+    // Un lieu que personne n'a vérifié ne s'enregistre pas.
+    let hasty = edit(Gesture::Save, json!({ "values": form("Travail", "") })).await;
+    assert!(hasty.unwrap_err().message().starts_with("vérifie"));
+    let new = json!({ "values": form("Travail", "ChIJ") });
+    edit(Gesture::Save, new.clone()).await.unwrap();
+    let twice = edit(Gesture::Save, new).await.unwrap_err();
+    assert!(twice.message().contains("Travail"), "{twice}");
+
+    let items = edit(Gesture::List, json!({})).await.unwrap();
+    assert_eq!(
+        items[0]["values"],
+        json!({ "name": "Travail", "destination": "705 avenue du Pont, Alma",
+        "destination_id": "ChIJ", "origin": "", "origin_id": "", "days": ["monday", "friday"], "arrive": "08:45" })
+    );
+    // Renommer garde le même trajet.
+    let id = &items[0]["id"];
+    edit(
+        Gesture::Save,
+        json!({ "id": id, "values": form("Bureau", "ChIJ") }),
+    )
+    .await
+    .unwrap();
+    let items = edit(Gesture::List, json!({})).await.unwrap();
+    assert_eq!(
+        (items.as_array().unwrap().len(), &items[0]["title"]),
+        (1, &json!("Bureau"))
+    );
+    // La voix lit la même liste.
+    let heard = bench
+        .modules
+        .call("google-maps__list_routes", &json!({}))
+        .await
+        .unwrap();
+    assert!(heard.summary.contains("Bureau"), "{}", heard.summary);
+    edit(Gesture::Delete, json!({ "id": id })).await.unwrap();
+    assert_eq!(edit(Gesture::List, json!({})).await.unwrap(), json!([]));
 }

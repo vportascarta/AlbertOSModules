@@ -1,4 +1,4 @@
-# Trayectos
+# Google Maps
 
 [Français](README.md) · [English](README.en.md) · **Español** · [Italiano](README.it.md) · [Português](README.pt.md)
 
@@ -8,7 +8,7 @@ Lugares, duración de los trayectos en coche con tráfico y hora de salir para t
 
 - «¿Está abierta la farmacia de la esquina?»
 - «¿Cuánto se tarda en llegar al aeropuerto?»
-- «Añade un trayecto Trabajo a la oficina, llegada a las 9 entre semana.»
+- «Añade un trayecto Trabajo a la calle Mayor 100, llegada a las 9 entre semana.»
 - «Quita el trayecto Trabajo.»
 
 ## Conseguir una clave de Google Maps
@@ -37,6 +37,7 @@ Para Maps Static API, ajusta las dos líneas «por día», con y sin firma. Al l
 
 ## Tus trayectos habituales
 
+- Añádelos con la voz, o en la administración: **Módulos > Google Maps > Trayectos habituales**. La página te muestra el lugar encontrado por Google antes de guardar.
 - El módulo sigue el tráfico desde 90 minutos antes de la salida, y suena cuando hay que salir.
 - **Ya salgo** y **Esta vez no** detienen los avisos de ese trayecto durante el día.
 - Las notificaciones **Hora de salir** y **Tráfico inusual** se ajustan por separado. La segunda es silenciosa al principio.

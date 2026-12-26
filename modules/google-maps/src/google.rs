@@ -9,7 +9,7 @@ use crate::bindings::albertos::module::{http, log};
 use crate::traductions::tr;
 
 /// Faux serveur, `hôte:port`, choisi à la compilation : voir `essais/faux_google.py`.
-const TRIAL: Option<&str> = option_env!("TRAJETS_ESSAI");
+const TRIAL: Option<&str> = option_env!("GOOGLE_MAPS_ESSAI");
 pub const PLACES: &str = "places.googleapis.com";
 pub const ROUTES: &str = "routes.googleapis.com";
 pub const MAPS: &str = "maps.googleapis.com";

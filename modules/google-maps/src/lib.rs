@@ -10,6 +10,7 @@ mod traductions {
 }
 
 mod google;
+mod lists;
 mod plan;
 mod show;
 mod store;
@@ -67,15 +68,15 @@ thread_local! {
     static WATCHES: RefCell<BTreeMap<(i64, Date), Watch>> = const { RefCell::new(BTreeMap::new()) };
 }
 
-struct Trajets;
+struct GoogleMaps;
 
-impl Guest for Trajets {
+impl Guest for GoogleMaps {
     fn describe() -> String {
         let place = |text: Value| json!({ "type": "string", "description": text });
         let no_arguments = json!({ "type": "object", "properties": {} });
         json!({
-            "id": "albertos.trajets",
-            "name": all("Trajets"),
+            "id": "albertos.google-maps",
+            "name": all("Google Maps"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Lieux, durées de trajet avec le trafic et heure de départ de tes trajets réguliers, par Google Maps."),
             "hosts": [
@@ -107,6 +108,7 @@ impl Guest for Trajets {
                 { "name": TRAFFIC, "title": all("Trafic inhabituel"), "mode": "silent",
                   "description": all("Quand un trajet régulier sera plus long, avant l'heure de départ.") },
             ],
+            "lists": [lists::describe()],
             "tools": [
                 {
                     "name": "find_place",
@@ -146,7 +148,7 @@ impl Guest for Trajets {
                         "type": "object",
                         "properties": {
                             "name": place(all("Nom court, comme « Travail »")),
-                            "destination": place(all("Lieu ou adresse d'arrivée ; facultatif pour changer un trajet existant")),
+                            "destination": place(all("Adresse d'arrivée, ou nom précis d'un commerce ; « bureau », « travail » ou « école » ne suffisent pas, demande l'adresse. Facultatif pour changer un trajet existant")),
                             "arrive": place(all("Heure d'arrivée voulue, HH:MM sur 24 heures ; demande-la si elle manque")),
                             "days": { "type": "array", "items": { "type": "string", "enum": plan::NAMES },
                                 "description": all("Jours du trajet ; du lundi au vendredi si la personne n'en dit rien") },
@@ -204,6 +206,11 @@ impl Guest for Trajets {
             "list_routes" => list_routes(),
             "save_route" => save_route(&args),
             "delete_route" => delete_route(&args),
+            // Appelés par la page d'administration ; AlbertOS les refuse à l'assistant.
+            "@routes/list" => lists::list(),
+            "@routes/check" => lists::check(&args),
+            "@routes/save" => lists::save(&args),
+            "@routes/delete" => lists::delete(&args),
             _ => Err(fill(tr("outil inconnu : {name}"), &[("name", &tool)])),
         }
     }
@@ -213,7 +220,7 @@ impl Guest for Trajets {
         if routes.is_empty() {
             forget(|_| true);
             let hint = tr(
-                "Dis par exemple : « Ajoute un trajet Travail vers le bureau, arrivée à 9 h en semaine ».",
+                "Dis par exemple : « Ajoute un trajet Travail vers le 100 rue Principale, arrivée à 9 h en semaine ».",
             );
             return Ok(json!([show::note(hint)]).to_string());
         }
@@ -247,7 +254,7 @@ impl Guest for Trajets {
     fn on_close(_socket: u32) {}
 }
 
-bindings::export!(Trajets with_types_in bindings);
+bindings::export!(GoogleMaps with_types_in bindings);
 
 fn parse(json: &str) -> Result<Value, String> {
     serde_json::from_str(json).map_err(|error| {
@@ -349,6 +356,57 @@ fn is_home(text: &str) -> bool {
     ["home", "maison", "la maison"].contains(&text.as_str()) || text == tr("la maison")
 }
 
+/// Vrai pour un lieu que seule la personne connaît : Google rendrait un commerce qui
+/// porte ce mot, comme un magasin de fournitures pour « bureau ».
+fn is_vague(text: &str) -> bool {
+    const ARTICLES: [&str; 22] = [
+        "le", "la", "l'", "l’", "mon", "ma", "au", "à", "the", "my", "el", "mi", "il", "lo", "mio",
+        "mia", "o", "a", "meu", "minha", "al", "chez",
+    ];
+    const PLACES: [&str; 24] = [
+        "bureau",
+        "travail",
+        "boulot",
+        "job",
+        "école",
+        "ecole",
+        "garderie",
+        "office",
+        "work",
+        "school",
+        "daycare",
+        "oficina",
+        "trabajo",
+        "escuela",
+        "colegio",
+        "guardería",
+        "ufficio",
+        "lavoro",
+        "scuola",
+        "asilo",
+        "escritório",
+        "trabalho",
+        "escola",
+        "creche",
+    ];
+    let text = text.to_lowercase().replace(['\'', '’'], "' ");
+    let mut words = text
+        .split_whitespace()
+        .filter(|word| !ARTICLES.contains(word));
+    matches!((words.next(), words.next()), (Some(word), None) if PLACES.contains(&word))
+}
+
+/// Situe un lieu dit par la personne, près de la maison.
+fn find(google: &Google, text: &str, home: &Place) -> Result<Place, String> {
+    if is_vague(text) {
+        return Err(fill(
+            tr("« {place} » est trop vague : il faut l'adresse"),
+            &[("place", text)],
+        ));
+    }
+    google.locate(text, Some(home))
+}
+
 fn named<'a>(routes: &'a [Route], name: &str) -> Option<&'a Route> {
     let name = name.to_lowercase();
     routes
@@ -389,7 +447,7 @@ fn travel_time(args: &Value) -> Result<Reply, String> {
                 ..Place::default()
             });
         }
-        google.locate(text, Some(&home))
+        find(&google, text, &home)
     };
     let from = resolve(origin.unwrap_or("home"))?;
     let to = resolve(destination)?;
@@ -470,7 +528,7 @@ fn save_route(args: &Value) -> Result<Reply, String> {
     let google = settings().google;
     let mut found = None;
     let mut resolve = |text: &str| -> Result<Stop, String> {
-        let place = google.locate(text, Some(&home))?;
+        let place = find(&google, text, &home)?;
         let stop = Stop {
             text: text.to_owned(),
             id: place.id.clone(),
@@ -714,4 +772,37 @@ fn send(channel: &str, id: &str, title: &str, body: &str) -> bool {
         log::write(error);
     }
     sent.is_ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reconnait_un_lieu_trop_vague() {
+        for vague in [
+            "bureau",
+            "le bureau",
+            "Mon Bureau",
+            "l'école",
+            "au travail",
+            "the office",
+            "Work",
+            "la oficina",
+            "l’ufficio",
+            "o trabalho",
+        ] {
+            assert!(is_vague(vague), "{vague}");
+        }
+        for clear in [
+            "Bureau en Gros",
+            "bureau de poste d'Alma",
+            "705 avenue du Pont",
+            "aéroport",
+            "École Saint-Pierre",
+            "",
+        ] {
+            assert!(!is_vague(clear), "{clear}");
+        }
+    }
 }

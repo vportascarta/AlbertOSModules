@@ -1,4 +1,4 @@
-# Tragitti
+# Google Maps
 
 [Français](README.md) · [English](README.en.md) · [Español](README.es.md) · **Italiano** · [Português](README.pt.md)
 
@@ -8,7 +8,7 @@ Luoghi, durata dei tragitti in auto con il traffico e ora di partire per i tuoi 
 
 - «La farmacia all'angolo è aperta?»
 - «Quanto ci vuole per arrivare in aeroporto?»
-- «Aggiungi un tragitto Lavoro verso l'ufficio, arrivo alle 9 nei giorni feriali.»
+- «Aggiungi un tragitto Lavoro verso via Roma 100, arrivo alle 9 nei giorni feriali.»
 - «Togli il tragitto Lavoro.»
 
 ## Ottenere una chiave Google Maps
@@ -37,6 +37,7 @@ Per Maps Static API, imposta le due righe «al giorno», con e senza firma. Ragg
 
 ## I tuoi tragitti abituali
 
+- Aggiungili a voce, o nell'amministrazione: **Moduli > Google Maps > Tragitti abituali**. La pagina ti mostra il luogo trovato da Google prima di salvare.
 - Il modulo segue il traffico da 90 minuti prima della partenza, e suona quando bisogna partire.
 - **Sto partendo** e **Non stavolta** fermano gli avvisi di quel tragitto per la giornata.
 - Le notifiche **Ora di partire** e **Traffico insolito** si regolano a parte. La seconda all'inizio è silenziosa.

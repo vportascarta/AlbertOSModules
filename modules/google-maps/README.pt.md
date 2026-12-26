@@ -1,4 +1,4 @@
-# Trajetos
+# Google Maps
 
 [Français](README.md) · [English](README.en.md) · [Español](README.es.md) · [Italiano](README.it.md) · **Português**
 
@@ -8,7 +8,7 @@ Lugares, duração dos trajetos de carro com trânsito e hora de sair para seus 
 
 - “A farmácia da esquina está aberta?”
 - “Quanto tempo leva para chegar ao aeroporto?”
-- “Adicione um trajeto Trabalho até o escritório, chegada às 9 nos dias úteis.”
+- “Adicione um trajeto Trabalho até a rua Principal, 100, chegada às 9 nos dias úteis.”
 - “Remova o trajeto Trabalho.”
 
 ## Obter uma chave do Google Maps
@@ -37,6 +37,7 @@ Para a Maps Static API, ajuste as duas linhas “por dia”, com e sem assinatur
 
 ## Seus trajetos regulares
 
+- Adicione-os por voz, ou na administração: **Módulos > Google Maps > Trajetos regulares**. A página mostra o lugar encontrado pelo Google antes de salvar.
 - O módulo acompanha o trânsito a partir de 90 minutos antes da saída, e toca quando é hora de sair.
 - **Estou indo** e **Desta vez não** param os avisos desse trajeto no dia.
 - As notificações **Hora de sair** e **Trânsito incomum** são ajustadas à parte. A segunda é silenciosa no início.

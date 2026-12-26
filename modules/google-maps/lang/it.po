@@ -13,6 +13,9 @@ msgstr ","
 msgid "Adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
 msgstr "Indirizzo completo, con la città. Serve da partenza e dà il fuso orario."
 
+msgid "Adresse d'arrivée, ou nom précis d'un commerce ; « bureau », « travail » ou « école » ne suffisent pas, demande l'adresse. Facultatif pour changer un trajet existant"
+msgstr "Indirizzo di arrivo, o nome preciso di un'attività; «ufficio», «lavoro» o «scuola» non bastano, chiedi l'indirizzo. Facoltativo per cambiare un tragitto esistente"
+
 msgid "Adresse de la maison"
 msgstr "Indirizzo di casa"
 
@@ -67,8 +70,8 @@ msgstr "Da {from} a {to} ({address}), in auto: {traffic}, {distance}. Partendo o
 msgid "Dessiner la carte"
 msgstr "Disegnare la mappa"
 
-msgid "Dis par exemple : « Ajoute un trajet Travail vers le bureau, arrivée à 9 h en semaine »."
-msgstr "Di' per esempio: «Aggiungi un tragitto Lavoro verso l'ufficio, arrivo alle 9 nei giorni feriali»."
+msgid "Dis par exemple : « Ajoute un trajet Travail vers le 100 rue Principale, arrivée à 9 h en semaine »."
+msgstr "Di' per esempio: «Aggiungi un tragitto Lavoro verso via Roma 100, arrivo alle 9 nei giorni feriali»."
 
 msgid "Donne la durée en voiture avec le trafic de maintenant, la distance et l'heure d'arrivée."
 msgstr "Dà la durata in auto con il traffico attuale, la distanza e l'ora di arrivo."
@@ -141,9 +144,6 @@ msgstr "Giorni"
 
 msgid "Jours du trajet ; du lundi au vendredi si la personne n'en dit rien"
 msgstr "Giorni del tragitto; da lunedì a venerdì se la persona non dice nulla"
-
-msgid "Lieu ou adresse d'arrivée ; facultatif pour changer un trajet existant"
-msgstr "Luogo o indirizzo di arrivo; facoltativo per cambiare un tragitto esistente"
 
 msgid "Lieu ou adresse, nom d'un trajet régulier, ou « home » pour la maison"
 msgstr "Luogo o indirizzo, nome di un tragitto abituale, o «home» per la casa"
@@ -369,3 +369,42 @@ msgstr "{traffic}, per arrivare alle {arrive}."
 
 msgid "{traffic}. Pars à {leave}."
 msgstr "{traffic}. Parti alle {leave}."
+
+msgid "« {place} » est trop vague : il faut l'adresse"
+msgstr "«{place}» è troppo vago: serve l'indirizzo"
+
+msgid "AlbertOS suit le trafic avant chaque départ et te dit quand partir. Dix trajets au plus."
+msgstr "AlbertOS segue il traffico prima di ogni partenza e ti dice quando partire. Dieci tragitti al massimo."
+
+msgid "Nom"
+msgstr "Nome"
+
+msgid "Court, comme « Travail »."
+msgstr "Breve, come «Lavoro»."
+
+msgid "Destination"
+msgstr "Destinazione"
+
+msgid "Adresse avec la ville, ou nom précis d'un commerce."
+msgstr "Indirizzo con la città, o nome preciso di un'attività."
+
+msgid "Vide : la maison."
+msgstr "Vuoto: casa."
+
+msgid "Heure d'arrivée"
+msgstr "Ora di arrivo"
+
+msgid "ce trajet n'existe plus"
+msgstr "questo tragitto non esiste più"
+
+msgid "un autre trajet s'appelle déjà « {name} »"
+msgstr "un altro tragitto si chiama già «{name}»"
+
+msgid "choisis au moins un jour"
+msgstr "scegli almeno un giorno"
+
+msgid "vérifie d'abord les lieux"
+msgstr "controlla prima i luoghi"
+
+msgid "Google Maps"
+msgstr "Google Maps"

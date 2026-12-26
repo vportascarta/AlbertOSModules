@@ -1,0 +1,23 @@
+{
+  "0.2.0": {
+    "fr": ["Le module s'appelle Google Maps, et n'est plus « Trajets » pour l'appareil : retire l'ancien, puis remets ta clé, ton adresse et tes trajets.", "Gère tes trajets dans la page d'administration : nom, adresse, jours et heure, avec le lieu trouvé par Google à vérifier avant d'enregistrer. Demande AlbertOS 0.11.0.", "Pour un lieu comme « bureau » ou « école », Albert demande l'adresse au lieu de choisir un commerce qui porte ce mot."],
+    "en": ["The module is now called Google Maps, and the device no longer sees it as “Routes”: remove the old one, then enter your key, address and routes again.", "Manage your routes in the admin page: name, address, days and time, with the place found by Google to check before saving. Needs AlbertOS 0.11.0.", "For a place like “office” or “school”, Albert asks for the address instead of picking a business with that word in its name."],
+    "es": ["El módulo se llama Google Maps, y el dispositivo ya no lo ve como «Trayectos»: elimina el antiguo y vuelve a poner tu clave, tu dirección y tus trayectos.", "Gestiona tus trayectos en la página de administración: nombre, dirección, días y hora, con el lugar encontrado por Google para comprobar antes de guardar. Necesita AlbertOS 0.11.0.", "Para un lugar como «oficina» o «escuela», Albert pregunta la dirección en vez de elegir un comercio que lleve esa palabra."],
+    "it": ["Il modulo si chiama Google Maps, e per il dispositivo non è più «Tragitti»: rimuovi il vecchio, poi reinserisci la chiave, l'indirizzo e i tragitti.", "Gestisci i tuoi tragitti nella pagina di amministrazione: nome, indirizzo, giorni e ora, con il luogo trovato da Google da controllare prima di salvare. Richiede AlbertOS 0.11.0.", "Per un luogo come «ufficio» o «scuola», Albert chiede l'indirizzo invece di scegliere un'attività che porta quella parola."],
+    "pt": ["O módulo se chama Google Maps, e o dispositivo não o vê mais como “Trajetos”: remova o antigo e coloque de novo sua chave, seu endereço e seus trajetos.", "Gerencie seus trajetos na página de administração: nome, endereço, dias e hora, com o lugar encontrado pelo Google para verificar antes de salvar. Exige o AlbertOS 0.11.0.", "Para um lugar como “escritório” ou “escola”, Albert pergunta o endereço em vez de escolher um comércio com essa palavra."]
+  },
+  "0.1.1": {
+    "fr": ["Le module ménage tes appels à Google : il attend de plus en plus après un échec, ne redemande pas un lieu sans route, et s'arrête de lui-même à 150 appels de trajet par jour."],
+    "en": ["The module goes easy on your Google calls: it waits longer after each failure, doesn't ask again about a place with no route, and stops on its own at 150 route calls a day."],
+    "es": ["El módulo cuida tus llamadas a Google: espera cada vez más tras un fallo, no vuelve a preguntar por un lugar sin ruta y se detiene por sí solo a las 150 llamadas de trayecto al día."],
+    "it": ["Il modulo risparmia le chiamate a Google: attende sempre di più dopo un errore, non richiede un luogo senza percorso e si ferma da solo a 150 chiamate di tragitto al giorno."],
+    "pt": ["O módulo economiza suas chamadas ao Google: espera cada vez mais após uma falha, não pergunta de novo por um lugar sem rota e para sozinho em 150 chamadas de trajeto por dia."]
+  },
+  "0.1.0": {
+    "fr": ["Cherche un lieu, donne la durée d'un trajet avec le trafic et sa carte, et suit tes trajets réguliers : une notification te dit quand partir. Demande une clé Google Maps."],
+    "en": ["Finds a place, gives the travel time with traffic and its map, and follows your regular routes: a notification tells you when to leave. Needs a Google Maps key."],
+    "es": ["Busca un lugar, da la duración de un trayecto con el tráfico y su mapa, y sigue tus trayectos habituales: una notificación te dice cuándo salir. Necesita una clave de Google Maps."],
+    "it": ["Cerca un luogo, dà la durata di un tragitto con il traffico e la sua mappa, e segue i tuoi tragitti abituali: una notifica ti dice quando partire. Richiede una chiave Google Maps."],
+    "pt": ["Busca um lugar, informa a duração de um trajeto com o trânsito e o mapa, e acompanha seus trajetos regulares: uma notificação avisa quando sair. Exige uma chave do Google Maps."]
+  }
+}

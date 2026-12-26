@@ -16,6 +16,7 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Les notifications](#les-notifications)
 - [Le réseau](#le-réseau)
 - [La base de données](#la-base-de-données)
+- [Les listes](#les-listes)
 - [Boutons et actions sensibles](#boutons-et-actions-sensibles)
 - [Écrire pour un modèle de langage](#écrire-pour-un-modèle-de-langage)
 - [Essayer](#essayer)
@@ -472,6 +473,41 @@ let found = database::execute("SELECT name FROM stops WHERE id = ?", &[Value::Te
 
 Les réglages, eux, sont enregistrés par AlbertOS dans `modules/ID/settings.toml` ; le module les reçoit par `configure` et n'y écrit pas.
 
+## Les listes
+
+Un réglage a une seule valeur. Pour des éléments qu'on ajoute, change et retire, comme des trajets ou des arrêts, déclare une liste : la page d'administration dessine le tableau et le formulaire, et le module garde les éléments dans sa base. AlbertOS lit ce champ depuis la 0.11.0-beta.3 ; avant, il l'ignore.
+
+```json
+"lists": [{
+  "name": "stops",
+  "title": "Arrêts suivis",
+  "hint": "Dix au plus.",
+  "fields": [
+    { "key": "name", "label": "Nom", "required": true },
+    { "key": "days", "label": "Jours", "kind": "many", "default": ["monday"],
+      "options": [{ "value": "monday", "label": "lundi" }, { "value": "tuesday", "label": "mardi" }] },
+    { "key": "time", "label": "Heure", "kind": "time", "default": "08:00" }
+  ]
+}]
+```
+
+`kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many` ou `toggle` (`yes` ou `no`). `many` donne un tableau de textes, les autres un texte. Aucun champ n'est secret. Quatre listes au plus.
+
+Chaque geste arrive dans `call`, sous un nom que l'assistant ne peut pas appeler. Réponds en JSON dans `summary`, avec `widgets` vide :
+
+| `tool` | `args` | `summary` |
+| --- | --- | --- |
+| `@stops/list` | `{}` | `[{ "id": "1", "title": "Travail", "detail": "Ligne 80", "values": { … } }]` |
+| `@stops/check` | `{ "id": "1", "values": { … } }` | `{ "note": "Arrêt trouvé : …", "values": { … } }` |
+| `@stops/save` | `{ "id": "1", "values": { … } }` | `{}` |
+| `@stops/delete` | `{ "id": "1" }` | `{}` |
+
+- **Sans `id`**, l'élément est nouveau.
+- **`check` contrôle sans rien garder**, et peut joindre Internet. La personne lit `note`, puis enregistre les `values` que tu rends : ajoutes-y ce que tu as trouvé, comme l'identifiant d'un lieu. Une frappe de plus demande un nouveau contrôle.
+- **`save` contrôle de nouveau** : la page peut être vieille.
+- **Une erreur** s'affiche sous le formulaire, sans perdre la saisie.
+- **La tuile est redemandée** après `save` et `delete`. Le module n'est pas relancé.
+
 ## Boutons et actions sensibles
 
 L'assistant peut se tromper, ou suivre un texte piégé venu d'Internet. Pour ce qui ouvre, déverrouille, achète, envoie ou efface, deux moyens :
@@ -486,6 +522,8 @@ widgets: json!([{ "type": "actions", "title": "Confirmation", "actions": [
 ]}]).to_string(),
 summary: "Rien n'est fait : la personne doit confirmer à l'écran.".to_owned(),
 ```
+
+Dès que toutes les réponses d'un tour ont un bouton `cancel`, AlbertOS arrête la conversation et dit lui-même de toucher l'écran : le modèle ne lit ton `summary` qu'une fois le choix fait. Après deux minutes, la conversation est abandonnée ; ne garde pas ta demande plus longtemps.
 
 Un `id` qui commence par `cancel` annule, et le visage le montre. Pour le second moyen, vérifie dans `on_action` que la demande est récente, et ne l'accepte qu'une fois.
 

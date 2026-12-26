@@ -1,4 +1,4 @@
-# Trajets
+# Google Maps
 
 **Français** · [English](README.en.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md)
 
@@ -8,7 +8,7 @@ Lieux, durées de trajet en voiture avec le trafic, et heure de départ de tes t
 
 - « La pharmacie du coin est-elle ouverte ? »
 - « Combien de temps pour aller à l'aéroport ? »
-- « Ajoute un trajet Travail vers le bureau, arrivée à 9 h en semaine. »
+- « Ajoute un trajet Travail vers le 100 rue Principale, arrivée à 9 h en semaine. »
 - « Retire le trajet Travail. »
 
 ## Obtenir une clé Google Maps
@@ -37,6 +37,7 @@ Pour Maps Static API, règle les deux lignes « par jour », avec et sans signat
 
 ## Tes trajets réguliers
 
+- Ajoute-les à la voix, ou dans l'administration : **Modules > Google Maps > Trajets réguliers**. La page te montre le lieu trouvé par Google avant d'enregistrer.
 - Le module suit le trafic dès 90 minutes avant le départ, et sonne quand il faut partir.
 - **C'est parti** et **Pas cette fois** arrêtent les rappels de ce trajet pour la journée.
 - Les notifications **Heure de départ** et **Trafic inhabituel** se règlent à part. La seconde est silencieuse au départ.

@@ -1,7 +1,7 @@
 [package]
-name = "trajets"
+name = "google-maps"
 description = "Lieux, durées de trajet et heure de départ par Google Maps"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.98"
 license = "GPL-3.0-only"

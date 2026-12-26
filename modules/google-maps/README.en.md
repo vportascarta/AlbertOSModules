@@ -1,4 +1,4 @@
-# Routes
+# Google Maps
 
 [Français](README.md) · **English** · [Español](README.es.md) · [Italiano](README.it.md) · [Português](README.pt.md)
 
@@ -8,7 +8,7 @@ Places, driving times with traffic, and when to leave for your regular routes, f
 
 - “Is the corner pharmacy open?”
 - “How long does it take to get to the airport?”
-- “Add a Work route to the office, arriving at 9 on weekdays.”
+- “Add a Work route to 100 Main Street, arriving at 9 on weekdays.”
 - “Remove the Work route.”
 
 ## Get a Google Maps key
@@ -37,6 +37,7 @@ For Maps Static API, set both “per day” rows, with and without a signature. 
 
 ## Your regular routes
 
+- Add them by voice, or in the admin page: **Modules > Google Maps > Regular routes**. The page shows you the place Google found before saving.
 - The module follows traffic from 90 minutes before departure, and rings when it's time to leave.
 - **On my way** and **Not this time** stop the reminders for that route for the day.
 - The **Time to leave** and **Unusual traffic** notifications are set separately. The second is silent by default.

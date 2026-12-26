@@ -3,4 +3,4 @@
 set -eu
 cd "$(dirname "$0")"
 cargo build --quiet --release --target wasm32-wasip2
-cp target/wasm32-wasip2/release/trajets.wasm "$1"
+cp target/wasm32-wasip2/release/google_maps.wasm "$1"

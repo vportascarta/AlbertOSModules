@@ -2,14 +2,14 @@
 """Faux Google Maps, pour essayer le module sans clé ni dépense :
 
     python3 essais/faux_google.py 8099
-    TRAJETS_ESSAI=127.0.0.1:8099 ./compiler.sh /tmp/trajets.wasm
-    albertos module /tmp/trajets.wasm --hote 127.0.0.1:8099 --reglage key=essai \
-        --reglage home="12 rue Exemple" travel_time '{"destination":"bureau"}'
+    GOOGLE_MAPS_ESSAI=127.0.0.1:8099 ./compiler.sh /tmp/google-maps.wasm
+    albertos module /tmp/google-maps.wasm --hote 127.0.0.1:8099 --reglage key=essai \
+        --reglage home="12 rue Exemple" travel_time '{"destination":"pharmacie"}'
 
 Avec la clé « refus », Google refuse tout ; avec « sanscarte », il refuse la carte ; avec
 « sansroute », aucune route ne mène au lieu ; avec « panne », les trajets échouent.
 Un `save_route` suivi de `--geste skip:99:2026-01-01` rafraîchit la tuile tout de suite.
-Ne livre jamais un module compilé avec TRAJETS_ESSAI.
+Ne livre jamais un module compilé avec GOOGLE_MAPS_ESSAI.
 """
 
 import json
