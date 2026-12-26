@@ -6,7 +6,7 @@
 
 #[allow(clippy::pedantic, reason = "code généré")]
 mod bindings {
-    wit_bindgen::generate!({ path: "../../wit", world: "module" });
+    wit_bindgen::generate!({ path: "wit", world: "module" });
 }
 mod commands;
 mod home;
@@ -19,7 +19,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use bindings::{Guest, Reply};
+use bindings::albertos::module::{http, log, websocket};
+use bindings::exports::albertos::module::guest::{Guest, Reply};
 use home::{
     ACTIONS, Display, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, tap,
 };
@@ -85,7 +86,6 @@ impl Guest for HomeAssistant {
             // Le nom du service, le même dans toutes les langues.
             "name": all("Home Assistant"),
             "version": env!("CARGO_PKG_VERSION"),
-            "albertos": "0.7.0",
             "description": all("Lumières, capteurs, chauffage et serrures de Home Assistant."),
             "refresh_seconds": 60,
             "settings": [
@@ -287,7 +287,7 @@ impl Home {
                 false
             }
             "auth_invalid" => {
-                bindings::log(token_refused());
+                log::write(token_refused());
                 self.rejected = true;
                 true
             }
@@ -390,8 +390,8 @@ fn parse(json: &str) -> Result<Value, String> {
 }
 
 fn transmit(socket: u32, message: &Value) {
-    if let Err(error) = bindings::ws_send(socket, &message.to_string()) {
-        bindings::log(&format!(
+    if let Err(error) = websocket::send(socket, &message.to_string()) {
+        log::write(&format!(
             "{}{error}",
             tr("envoi impossible à Home Assistant : ")
         ));
@@ -410,7 +410,7 @@ fn connect() -> Result<(), String> {
         needed.then(|| format!("ws{}/api/websocket", home.url.trim_start_matches("http")))
     });
     if let Some(address) = address {
-        let socket = bindings::ws_connect(&address)?;
+        let socket = websocket::connect(&address)?;
         HOME.with_borrow_mut(|home| home.socket = Some(socket));
     }
     Ok(())
@@ -433,7 +433,7 @@ fn request(method: &str, path: &str, body: Option<&Value>) -> Result<String, Str
         ("Content-Type".to_owned(), "application/json".to_owned()),
     ];
     let body = body.map(Value::to_string);
-    bindings::http_request(
+    http::request(
         method,
         &format!("{url}/api/{path}"),
         &headers,

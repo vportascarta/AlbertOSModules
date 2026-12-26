@@ -6,7 +6,9 @@ mod bindings {
 
 use std::cell::RefCell;
 
-use bindings::{Guest, Reply};
+use bindings::albertos::module::database::{self, Value as Cell};
+use bindings::albertos::module::{http, log};
+use bindings::exports::albertos::module::guest::{Guest, Reply};
 use serde_json::{Value, json};
 
 /// Langues du module, après le français qui sert de clé.
@@ -340,6 +342,8 @@ impl Guest for Holidays {
                 "key": "province", "label": "Province", "kind": "choice", "default": "QC",
                 "options": PROVINCES.map(|(value, label)| json!({ "value": value, "label": label })),
             }],
+            // Une base SQLite privée, pour retenir la dernière réponse.
+            "database": true,
             "refresh_seconds": 21_600,
             "tools": [{
                 "name": "next_holidays",
@@ -361,6 +365,9 @@ impl Guest for Holidays {
             return Err(format!("{}{chosen}", tr("province inconnue : ")));
         }
         PROVINCE.set(chosen.to_owned());
+        // La personne peut effacer ces données à tout moment : la table se recrée ici.
+        let table = "CREATE TABLE IF NOT EXISTS replies (province TEXT PRIMARY KEY, body TEXT)";
+        database::execute(table, &[]).map_err(broken)?;
         Ok(())
     }
 
@@ -402,28 +409,71 @@ impl Guest for Holidays {
 
 bindings::export!(Holidays with_types_in bindings);
 
-/// Nom et date des jours fériés à venir.
+/// Nom et date des jours fériés à venir. Sans réseau, la dernière réponse gardée suffit.
 fn upcoming() -> Result<Vec<[String; 2]>, String> {
-    let url =
-        PROVINCE.with_borrow(|id| format!("https://canada-holidays.ca/api/v1/provinces/{id}"));
-    let body = bindings::http_request("GET", &url, &[], None).map_err(|error| {
-        bindings::log(&format!("{}{error}", tr("jours fériés : ")));
-        tr("le service des jours fériés ne répond pas").to_owned()
-    })?;
+    let province = PROVINCE.with_borrow(Clone::clone);
+    let url = format!("https://canada-holidays.ca/api/v1/provinces/{province}");
+    match download(&url) {
+        Ok(body) => keep(&province, body)?,
+        Err(error) => log::write(&format!("{}{error}", tr("jours fériés : "))),
+    }
+    let body = kept(&province)?.ok_or(tr("le service des jours fériés ne répond pas"))?;
     read(&parse(&body)?)
         .ok_or_else(|| tr("réponse inattendue du service des jours fériés").to_owned())
 }
 
-/// Lit la réponse ; l'API dit elle-même quel jour est le prochain.
+/// Demande les jours fériés. Après le dernier de l'année, ce sont ceux de la suivante.
+fn download(url: &str) -> Result<String, String> {
+    let body = http::request("GET", url, &[], None)?;
+    match year_over(&parse(&body)?) {
+        Some(year) => http::request("GET", &format!("{url}?year={}", year + 1), &[], None),
+        None => Ok(body),
+    }
+}
+
+/// Année de cette réponse, si tous ses jours fériés sont passés.
+fn year_over(body: &Value) -> Option<u16> {
+    let province = &body["province"];
+    if province["nextHoliday"].is_object() {
+        return None;
+    }
+    let last = province["holidays"].as_array()?.last()?;
+    last["date"].as_str()?.get(..4)?.parse().ok()
+}
+
+/// Retient une réponse. Les valeurs se donnent à part, jamais dans le texte SQL.
+fn keep(province: &str, body: String) -> Result<(), String> {
+    let values = [Cell::Text(province.to_owned()), Cell::Text(body)];
+    let sql = "INSERT OR REPLACE INTO replies (province, body) VALUES (?, ?)";
+    database::execute(sql, &values).map(drop).map_err(broken)
+}
+
+/// Dernière réponse retenue pour cette province.
+fn kept(province: &str) -> Result<Option<String>, String> {
+    let sql = "SELECT body FROM replies WHERE province = ?";
+    let found = database::execute(sql, &[Cell::Text(province.to_owned())]).map_err(broken)?;
+    Ok(match found.rows.first().and_then(|row| row.first()) {
+        Some(Cell::Text(body)) => Some(body.clone()),
+        _ => None,
+    })
+}
+
+fn broken(error: database::Error) -> String {
+    format!("{}{error:?}", tr("jours fériés : "))
+}
+
+/// Lit la réponse ; l'API dit elle-même quel jour est le prochain, sauf pour une année à venir.
 fn read(body: &Value) -> Option<Vec<[String; 2]>> {
     let province = &body["province"];
-    let next = province["nextHoliday"]["date"].as_str()?;
-    let days = province["holidays"].as_array()?.iter();
+    let days = province["holidays"].as_array()?;
+    let first = province.get("nextHoliday").or(days.first())?;
+    let next = first["date"].as_str()?;
     // Le service nomme les jours en français et en anglais seulement.
     let french = LANGUAGE.with_borrow(|code| !LANGUAGES.contains(&code.as_str()));
     let name = if french { "nameFr" } else { "nameEn" };
-    days.filter(|day| day["date"].as_str().is_some_and(|date| date > next))
-        .fold(vec![&province["nextHoliday"]], |mut days, day| {
+    days.iter()
+        .filter(|day| day["date"].as_str().is_some_and(|date| date > next))
+        .fold(vec![first], |mut days, day| {
             days.push(day);
             days
         })
@@ -480,6 +530,16 @@ mod tests {
         assert_eq!(days[0], ["Fête nationale", "jeudi 24 juin"]);
         assert_eq!(days[1], ["Fête du Canada", "jeudi 1er juillet"]);
         assert_eq!(days.len(), 2);
+        assert_eq!(year_over(&body), None);
+
+        // Le 26 décembre, l'API n'a plus de prochain jour : l'année suivante commence au premier.
+        let mut over = body.clone();
+        over["province"]
+            .as_object_mut()
+            .unwrap()
+            .remove("nextHoliday");
+        assert_eq!(year_over(&over), Some(2027));
+        assert_eq!(read(&over).unwrap().len(), 3);
 
         let next = &body["province"]["nextHoliday"];
         let body = json!({ "province": { "holidays": [], "nextHoliday": next } });

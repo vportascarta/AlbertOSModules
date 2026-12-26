@@ -11,7 +11,7 @@ use albertos_core::config::Config;
 use albertos_core::database::Database;
 use albertos_core::journal::Journal;
 use albertos_core::reminder::Reminders;
-use albertos_host::{Limits, Manifest, Modules, SettingKind};
+use albertos_host::{Contract, Limits, Manifest, Modules, SettingKind};
 use anyhow::{Context, bail, ensure};
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc;
@@ -26,15 +26,18 @@ const PATIENCE: Duration = Duration::from_secs(60);
 async fn main() -> anyhow::Result<()> {
     let file = std::env::args().nth(1).context("outils FICHIER.wasm")?;
     let mut read = Vec::new();
+    let mut follows = String::new();
     for language in LANGUAGES {
-        read.push((language, describe(Path::new(&file), language).await?));
+        let (manifest, contract) = describe(Path::new(&file), language).await?;
+        read.push((language, manifest));
+        follows = contract.version;
     }
-    println!("{:#}", catalog(&read)?);
+    println!("{:#}", catalog(&read, &follows)?);
     Ok(())
 }
 
 /// Description du module dans une langue, sans rien lui permettre.
-async fn describe(file: &Path, language: &str) -> anyhow::Result<Manifest> {
+async fn describe(file: &Path, language: &str) -> anyhow::Result<(Manifest, Contract)> {
     let folder = tempfile::tempdir()?;
     fs::copy(file, folder.path().join("module.wasm")).context("module introuvable")?;
     let (sender, _events) = mpsc::unbounded_channel();
@@ -55,8 +58,8 @@ async fn describe(file: &Path, language: &str) -> anyhow::Result<Manifest> {
                 if let Some(error) = status.error {
                     bail!("module refusé : {error}");
                 }
-                if let Some(manifest) = status.manifest {
-                    return Ok(manifest);
+                if let (Some(manifest), Some(contract)) = (status.manifest, status.contract) {
+                    return Ok((manifest, contract));
                 }
             }
             sleep(Duration::from_millis(20)).await;
@@ -68,17 +71,13 @@ async fn describe(file: &Path, language: &str) -> anyhow::Result<Manifest> {
 }
 
 /// Réunit les descriptions de chaque langue en une seule.
-fn catalog(read: &[(&str, Manifest)]) -> anyhow::Result<Value> {
+fn catalog(read: &[(&str, Manifest)], contract: &str) -> anyhow::Result<Value> {
     let (_, first) = read.first().context("aucune langue")?;
     ensure!(
         !first.id.is_empty(),
         "le module ne dit pas son identifiant : « id », comme albertos.meteo"
     );
     ensure!(!first.version.is_empty(), "le module ne dit pas sa version");
-    ensure!(
-        !first.minimum.is_empty(),
-        "le module ne dit pas la version d'AlbertOS qu'il demande : « albertos »"
-    );
     let every = |text: &dyn Fn(&Manifest) -> &str| -> Value {
         let texts = read
             .iter()
@@ -98,7 +97,9 @@ fn catalog(read: &[(&str, Manifest)]) -> anyhow::Result<Value> {
     Ok(json!({
         "id": first.id,
         "version": first.version,
-        "albertos": first.minimum,
+        // Les appareils d'avant la 0.11.0 ne lisent que ce numéro.
+        "albertos": Contract::since(),
+        "contrat": contract,
         "nom": every(&|manifest| &manifest.name),
         "description": every(&|manifest| &manifest.description),
         "hotes": hosts,

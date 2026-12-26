@@ -1,15 +1,17 @@
 """Jours fériés, module d'AlbertOS en Python.
 
-`wit` est créé d'après wit/module.wit et a les fonctions que l'hôte fournit. La classe
-marquée `@guest` a celles que le module doit écrire.
+`wit` est créé d'après wit/module.wit : `wit.imports` a les interfaces que l'hôte fournit, et
+la classe marquée `@guest.guest` écrit celle que le module doit offrir.
 """
 
 import json
 from datetime import date
 
-import wit
 from componentize_py_types import Err
-from wit import Reply, guest
+from wit.exports.albertos.module_v1_0_0_beta_1 import guest
+from wit.exports.albertos.module_v1_0_0_beta_1.guest import Reply
+from wit.imports.albertos.module_v1_0_0_beta_1 import database, http, log
+from wit.imports.albertos.module_v1_0_0_beta_1.database import Value_Text
 
 # Chaque texte français, et ses traductions.
 TEXTS = {
@@ -147,7 +149,7 @@ def all_languages(french: str) -> dict[str, str]:
     return {"fr": french, **TEXTS[french]}
 
 
-@guest
+@guest.guest
 class Module:
     def describe(self) -> str:
         # Un texte montré à la personne peut être donné dans plusieurs langues.
@@ -165,6 +167,8 @@ class Module:
                 "key": "province", "label": "Province", "kind": "choice", "default": "QC",
                 "options": [{"value": value, "label": label} for value, label in PROVINCES.items()],
             }],
+            # Une base SQLite privée, pour retenir la dernière réponse.
+            "database": True,
             "refresh_seconds": 21600,
             "tools": [{
                 "name": "next_holidays",
@@ -184,6 +188,8 @@ class Module:
             # `Err` rend une erreur, que la personne lit ; toute autre exception est un plantage.
             raise Err(tr("province inconnue : ") + str(chosen))
         settings["province"] = chosen
+        # La personne peut effacer ces données à tout moment : la table se recrée ici.
+        sql("CREATE TABLE IF NOT EXISTS replies (province TEXT PRIMARY KEY, body TEXT)")
 
     def call(self, tool: str, args: str) -> Reply:
         if tool != "next_holidays":
@@ -214,16 +220,36 @@ class Module:
         pass
 
 
+def sql(text: str, *values: str) -> list:
+    """Exécute une instruction. Les valeurs se donnent à part, jamais dans `text`."""
+    try:
+        return database.execute(text, [Value_Text(value) for value in values]).rows
+    except Err as error:
+        raise Err(tr("jours fériés : ") + str(error.value)) from error
+
+
 def upcoming() -> list[tuple[str, str]]:
     """Jours fériés à venir ; l'API dit elle-même lequel est le prochain."""
-    url = f"https://canada-holidays.ca/api/v1/provinces/{settings['province']}"
+    province = settings["province"]
     try:
-        body = wit.http_request("GET", url, [], None)
+        url = f"https://canada-holidays.ca/api/v1/provinces/{province}"
+        answer = http.request("GET", url, [], None)
+        year = json.loads(answer)["province"]
+        # Après le dernier de l'année, ce sont ceux de la suivante.
+        if "nextHoliday" not in year:
+            following = int(year["holidays"][-1]["date"][:4]) + 1
+            answer = http.request("GET", f"{url}?year={following}", [], None)
     except Err as error:
-        wit.log(tr("jours fériés : ") + str(error.value))
-        raise Err(tr("le service des jours fériés ne répond pas")) from error
+        log.write(tr("jours fériés : ") + str(error.value))
+    else:
+        sql("INSERT OR REPLACE INTO replies (province, body) VALUES (?, ?)", province, answer)
+    # Sans réseau, la dernière réponse gardée suffit.
+    rows = sql("SELECT body FROM replies WHERE province = ?", province)
+    if not rows:
+        raise Err(tr("le service des jours fériés ne répond pas"))
+    body = rows[0][0].value
     province = json.loads(body)["province"]
-    following = province["nextHoliday"]
+    following = province.get("nextHoliday") or province["holidays"][0]
     days = [following] + [day for day in province["holidays"] if day["date"] > following["date"]]
     # Le service nomme les jours en français et en anglais seulement.
     name = "nameFr" if settings["language"] == "fr" else "nameEn"

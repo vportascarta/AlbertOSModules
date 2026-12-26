@@ -1,6 +1,6 @@
 # Créer un module
 
-Un module donne des outils à l'assistant et des widgets à l'écran. C'est un fichier `.wasm`, isolé : ni fichiers, ni variables d'environnement, et un réseau limité aux adresses que la personne approuve.
+Un module donne des outils à l'assistant et des widgets à l'écran. C'est un fichier `.wasm`, isolé : ni fichiers, ni variables d'environnement, un réseau limité aux adresses que la personne approuve, et une base de données à lui seul s'il la demande.
 
 Tu l'écris dans le langage de ton choix, dans ton propre dossier ou dépôt : il suffit du programme `albertos`. Rust, JavaScript, TypeScript et Python ont chacun leur exemple.
 
@@ -15,11 +15,13 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Les widgets](#les-widgets), avec les [icônes](icones.md)
 - [Les notifications](#les-notifications)
 - [Le réseau](#le-réseau)
+- [La base de données](#la-base-de-données)
 - [Boutons et actions sensibles](#boutons-et-actions-sensibles)
 - [Écrire pour un modèle de langage](#écrire-pour-un-modèle-de-langage)
 - [Essayer](#essayer)
 - [Traduire](#traduire)
 - [Installer](#installer)
+- [Signature](#signature)
 - [Limites](#limites)
 - [Liste de contrôle](#liste-de-contrôle)
 
@@ -85,7 +87,7 @@ Le reste de ce guide montre du Rust. Voici ce qui change ailleurs :
 
 | | Rust | JavaScript | Python |
 | --- | --- | --- | --- |
-| Fonctions fournies | `bindings::http_request(…)` | `import httpRequest from "http-request"` | `wit.http_request(…)` |
+| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.1"` | `from wit.imports.albertos.module_v1_0_0_beta_1 import http` |
 | Fonctions à écrire | `impl Guest` | `export function onAction(id)` | Classe marquée `@guest` |
 | Rendre une erreur | `Err("…".to_owned())` | `throw "…"`, un texte et non un `Error` | `raise Err("…")` |
 | Lire l'erreur de l'hôte | `Err(message)` | `catch (error)`, dans `error.payload` | `except Err as error`, dans `error.value` |
@@ -122,7 +124,7 @@ python3 -m venv .venv
 albertos module jours-feries.wasm next_holidays
 ```
 
-- **Ni `requests` ni `urllib`** : le réseau passe par `wit.http_request`.
+- **Ni `requests` ni `urllib`** : le réseau passe par `http.request`.
 - **`--stub-wasi`** retire l'heure et le hasard. Pour `datetime.now()` ou `random`, enlève-le.
 - **Une bibliothèque** écrite tout en Python marche si tu donnes son dossier : `-p . -p .venv/lib/python3.X/site-packages`, avant le nom du module.
 - **Pour l'aide de l'éditeur**, `componentize-py -d wit/module.wit -w module bindings liaisons` écrit les types.
@@ -139,14 +141,25 @@ Tout outil qui produit un **composant** WebAssembly (et non un simple module) à
 
 ## Dans ce dépôt
 
-Les modules en Rust d'AlbertOS sont dans `modules/`. Pour en ajouter un, avec un nom en minuscules, chiffres et tirets, 30 au plus :
+Les modules d'AlbertOS sont dans `modules/`. **Chaque dossier est un projet à part**, dans le langage qu'il veut : ses dépendances, son verrou et sa copie du contrat ne regardent que lui. Il doit seulement avoir :
+
+| Fichier | Rôle |
+| --- | --- |
+| `compiler.sh FICHIER.wasm` | Compile le module et écrit ce fichier |
+| `verifier.sh` | Contrôle et essaie le module seul |
+| `wit/module.wit` | Le contrat qu'il suit |
+| `nouveautes.json` | Ce que change chaque version, en cinq langues |
+| `Cargo.toml`, `package.json`, `module.js` ou `module.py` | Son numéro de version ; pour un autre langage, ajoute l'endroit à `ENDROITS`, dans `scripts/version.py` |
+
+Pour en ajouter un, avec un nom en minuscules, chiffres et tirets, 21 au plus. Le langage est Rust, sauf si tu en nommes un autre :
 
 ```sh
 scripts/nouveau-module.sh horaires "Horaires de bus"
+scripts/nouveau-module.sh marees "Marées" python
 scripts/essayer-module.sh horaires greet '{"name":"Léa"}'
 ```
 
-Le premier crée `modules/horaires/src/lib.rs` ; le second compile puis lance `albertos module`, avec les mêmes options. Il lui faut le dépôt `AlbertOSCore` à côté de celui-ci, ou le programme `albertos` installé. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). Dans le dépôt `AlbertOSCore`, `modules/demo` montre tous les widgets.
+Le dernier compile puis lance `albertos module`, avec les mêmes options. Il lui faut le dépôt `AlbertOSCore` à côté de celui-ci, ou le programme `albertos` installé. Deux exemples complets : [`modules/meteo`](../modules/meteo/src/lib.rs) (HTTP, graphiques, tableau) et [`modules/home-assistant`](../modules/home-assistant/src/lib.rs) (WebSocket, jeton, confirmations). Dans le dépôt `AlbertOSCore`, `crates/test/examples/demo` montre tous les widgets.
 
 Avant de livrer :
 
@@ -154,15 +167,21 @@ Avant de livrer :
 scripts/verifier.sh
 ```
 
-`scripts/build-modules.sh` les compile tous dans `modules/dist/`. L'image d'AlbertOS n'en contient aucun : on les installe depuis la page d'administration.
+`scripts/build-modules.sh` les compile dans `modules/dist/`, tous ou ceux que tu nommes. L'image d'AlbertOS n'en contient aucun : on les installe depuis la page d'administration.
 
-**Versions et nouveautés :** chaque module a son numéro, et ses nouveautés dans `modules/NOM/nouveautes.json`, en cinq langues. `scripts/version.py horaires 0.2.0` change le numéro et refait `CHANGELOG.md`. `scripts/publier.py horaires` range le module dans le magasin du site ; il refuse un module changé sans nouvelle version. La règle des numéros est dans [AGENTS.md](../AGENTS.md).
+**Versions et nouveautés :** chaque module a son numéro, et ses nouveautés dans `modules/NOM/nouveautes.json`, en cinq langues. `scripts/version.py horaires 0.2.0` change le numéro et refait `CHANGELOG.md`. `scripts/publier.py horaires` range le module dans le magasin du site ; il refuse un module changé sans nouvelle version. Avec la clé des modules sur la machine, il signe aussi la fiche. La règle des numéros est dans [AGENTS.md](../AGENTS.md).
 
 ## Le contrat
 
-Il est dans `wit/module.wit`, écrit par `albertos module contrat`. Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
+Il est dans `wit/module.wit`, écrit par `albertos module contrat`, et porte un numéro : c'est la **v1.beta1** (`1.0.0-beta.1`). Le module n'a rien à déclarer : son contrat est inscrit dans le fichier compilé.
 
-| Fonction à écrire | Quand | Rend |
+**Tant que le contrat est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre le contrat de chaque module, dans l'administration, le magasin et **Réglages > Modules**. Il refuse celui qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
+
+Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
+
+À écrire, dans l'interface `guest` :
+
+| Fonction | Quand | Rend |
 | --- | --- | --- |
 | `describe()` | Avant toute approbation, sans réseau | La description, en JSON |
 | `configure(config)` | Au démarrage, et à chaque changement de réglage | Une erreur si un réglage est inutilisable |
@@ -172,21 +191,27 @@ Il est dans `wit/module.wit`, écrit par `albertos module contrat`. Le module re
 | `on_message(socket, message)` | Un WebSocket reçoit un message | Vrai pour rafraîchir la tuile |
 | `on_close(socket)` | Un WebSocket se ferme | Rien |
 
-| Fonction fournie | Effet |
+Fournies, une interface par capacité :
+
+| Fonction | Effet |
 | --- | --- |
-| `http_request(méthode, url, en-têtes, corps)` | Rend le corps. Un statut hors 2xx est une erreur qui commence par `HTTP 404` |
-| `ws_connect(url)` | Ouvre un WebSocket et rend son numéro |
-| `ws_send(socket, message)` | Envoie un texte |
-| `notify(canal, id, titre, texte)` | Envoie une notification, voir plus bas |
-| `withdraw(canal, id)` | La retire |
-| `log(message)` | Écrit dans le journal de l'appareil |
+| `http.request(méthode, url, en-têtes, corps)` | Rend le corps, en texte. Un statut hors 2xx est une erreur qui commence par `HTTP 404` |
+| `http.fetch(méthode, url, en-têtes, corps)` | La même chose en octets, pour une image ou un fichier. Rend le statut, les en-têtes et le corps |
+| `websocket.connect(url)` | Ouvre un WebSocket et rend son numéro |
+| `websocket.send(socket, message)` | Envoie un texte |
+| `notifications.notify(canal, id, titre, texte)` | Envoie une notification, voir plus bas |
+| `notifications.withdraw(canal, id)` | La retire |
+| `database.execute(sql, valeurs)` | Exécute une instruction dans la base du module, voir plus bas |
+| `database.batch(instructions)` | Les exécute toutes, ou aucune |
+| `context.supports(nom)` | Vrai si l'appareil connaît cette interface ou cette sorte de widget |
+| `log.write(message)` | Écrit dans le journal de l'appareil |
 
 Règles à connaître :
 
 - **`configure` ne va pas sur le réseau.** Il peut être absent au démarrage : garde les réglages et connecte-toi au premier besoin, dans `call` ou `refresh`.
 - **`refresh` répare.** C'est le moment de rouvrir une connexion perdue. S'il rend une erreur, il est rappelé après 2 s, puis 4, 8, jusqu'à une minute, sans dépasser `refresh_seconds`.
 - **Une erreur est une phrase**, dans la langue de l'appareil, sans majuscule ni point : le modèle la lit et l'explique. `Err("ville introuvable : Montréa".to_owned())`.
-- **Un module qui panique, boucle ou dépasse sa mémoire est relancé à neuf.** Ne compte pas sur la mémoire pour garder une information précieuse.
+- **Un module qui panique, boucle ou dépasse sa mémoire est relancé à neuf.** Une information à garder va dans [sa base](#la-base-de-données).
 - **Mémoire partagée :** le module n'a qu'un fil. `thread_local!` avec `RefCell` suffit.
 
 ## La description
@@ -198,7 +223,6 @@ Règles à connaître :
   "id": "exemple.horaires-bus",
   "name": "Horaires de bus",
   "version": "1.0.0",
-  "albertos": "0.8.0",
   "description": "Prochains passages à ton arrêt.",
   "hosts": [
     { "host": "api.exemple.ca", "why": "Lire les horaires" }
@@ -212,6 +236,7 @@ Règles à connaître :
         { "value": "clock", "label": "À 14 h 05" }
       ] }
   ],
+  "database": true,
   "refresh_seconds": 60,
   "tools": [{
     "name": "next_buses",
@@ -230,7 +255,7 @@ Règles à connaître :
 
 **`id`** : `auteur.module`, en minuscules sans accent, chiffres et tirets, 30 signes au plus. Choisis ton propre nom d'auteur ; `albertos` est réservé aux modules de ce dépôt. **Ne le change jamais :** c'est à lui qu'AlbertOS reconnaît une nouvelle version, et le module y perdrait ses réglages et ses jetons. AlbertOS lit ce champ depuis la 0.9.0.
 
-**`albertos`** : la première version d'AlbertOS où le module marche entièrement. Un appareil plus ancien le refuse et dit laquelle il faut ; avant la 0.8.0, AlbertOS ne lit pas ce champ. Sans lui, toutes les versions conviennent.
+**`database`** : `true` pour avoir une base de données. La personne le lit avant d'autoriser le module.
 
 **`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse.
 
@@ -286,7 +311,7 @@ Deux petites fonctions suffisent, comme dans les trois modules d'exemple : `tr("
 
 `albertos module fichier.wasm --langue en` essaie une langue. Les trois modules d'exemple parlent les cinq langues. Un service, lui, n'en connaît parfois que deux : le leur donne les noms des jours fériés en français et en anglais, et les autres langues montrent l'anglais.
 
-**Dans ce dépôt**, les textes d'un module sont plutôt dans le dossier `lang/` du module, un fichier `.po` par langue, comme `modules/meteo/lang/en.po`. Avec `build = "../traductions.rs"` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
+**Dans ce dépôt**, les textes d'un module sont plutôt dans le dossier `lang/` du module, un fichier `.po` par langue, comme `modules/meteo/lang/en.po`. Avec le `build.rs` de `modules/meteo` et `rspolib` dans `[build-dependencies]`, le module reçoit `all("Ville")` pour `describe`, `speak(code)` pour `configure` et `tr("Ville")` partout ailleurs, comme dans `modules/meteo`. Ajoute son nom au test `les_textes_des_modules_sont_traduits`.
 
 ## Les widgets
 
@@ -399,8 +424,8 @@ La personne choisit ce que devient chaque canal, à l'écran ou dans l'administr
 Envoie ensuite, d'où tu veux sauf `describe` :
 
 ```rust
-bindings::notify("soon", &event.id, "Dentiste dans 30 minutes", "Pars à 9 h 05.")?;
-bindings::withdraw("soon", &event.id)?; // rendez-vous annulé
+notifications::notify("soon", &event.id, "Dentiste dans 30 minutes", "Pars à 9 h 05.")?;
+notifications::withdraw("soon", &event.id)?; // rendez-vous annulé
 ```
 
 - **`id` désigne la chose signalée**, pas l'envoi : l'identifiant du rendez-vous ou du message. Le même `id` avec un autre texte met la notification à jour, sans sonner de nouveau.
@@ -414,14 +439,37 @@ bindings::withdraw("soon", &event.id)?; // rendez-vous annulé
 
 ```rust
 let headers = [("Authorization".to_owned(), format!("Bearer {token}"))];
-let body = bindings::http_request("GET", "https://api.exemple.ca/stops/52618", &headers, None)?;
+let body = http::request("GET", "https://api.exemple.ca/stops/52618", &headers, None)?;
 ```
 
 - Seuls répondent les hôtes de `hosts` que la personne a approuvés, ceux qu'elle a ajoutés et l'hôte d'un réglage `url` enregistré.
 - Les redirections ne sont pas suivies : donne l'adresse finale.
 - Encode ce que tu mets dans une adresse (voir `encode` dans `modules/meteo`).
+- Pour une image, `http::fetch` donne ses octets : mets-les en base64 dans `data` d'un widget `image`. Tout statut est une réponse : vérifie `status` avant de lire `body`. Une réponse peut faire 16 Mo, une valeur de la base 1 Mo.
 - Garde en mémoire ce qui change peu, plutôt que de redemander à chaque appel.
 - Les secrets déclarés `secret` sont masqués dans le journal. Un jeton que le module fabrique ou reçoit ne l'est pas : ne l'écris jamais avec `log`.
+
+## La base de données
+
+Avec `"database": true`, le module a une base SQLite dans son propre dossier. Aucun autre module ne la lit, et il n'en voit aucune autre.
+
+```rust
+use bindings::albertos::module::database::{self, Statement, Value};
+
+database::execute("CREATE TABLE IF NOT EXISTS stops (id TEXT PRIMARY KEY, name TEXT)", &[])?;
+database::execute("INSERT OR REPLACE INTO stops VALUES (?, ?)", &[Value::Text(id), Value::Text(name)])?;
+let found = database::execute("SELECT name FROM stops WHERE id = ?", &[Value::Text(wanted)])?;
+```
+
+- **Crée tes tables dans `configure`, avec `IF NOT EXISTS`.** La personne peut tout effacer depuis la page d'administration : le module doit repartir de rien. `describe` n'a pas encore de base.
+- **Donne toujours les valeurs à part, avec `?`.** Un texte venu d'Internet ou du modèle, collé dans l'instruction, pourrait effacer la base.
+- **Pour changer tes tables d'une version à l'autre**, lis `PRAGMA user_version`, puis mets l'ajout et le nouveau numéro dans un même `batch`. Ajoute des colonnes sans en retirer : la personne peut revenir à la version précédente.
+- **La place est limitée :** 10 Mo au départ, au choix de la personne. Pleine, la base rend `full` ; lire et effacer marchent encore. Retire toi-même ce qui est vieux.
+- **Un jeton obtenu par le module** se garde avec l'adresse à laquelle il sert. Si la personne change d'adresse, n'envoie pas l'ancien jeton à la nouvelle.
+- **Ce n'est pas un coffre :** la base est sur le disque de l'appareil, protégée comme le reste. Un mot de passe demandé à la personne va dans un réglage `secret`, masqué dans le journal. Le journal garde les instructions, sans leurs valeurs.
+- **Refusés :** `ATTACH`, `VACUUM`, les tables temporaires, `BEGIN` et `COMMIT` (prends `batch`), et la plupart des `PRAGMA`. La recherche `fts5` marche.
+
+Les réglages, eux, sont enregistrés par AlbertOS dans `modules/ID/settings.toml` ; le module les reçoit par `configure` et n'y écrit pas.
 
 ## Boutons et actions sensibles
 
@@ -478,6 +526,12 @@ L'`id` déclaré par `describe` désigne le module : une nouvelle version rempla
 
 Dans l'administration, **Modules > Installer un module**, choisis ton fichier, puis **Autoriser ce module**. Une nouvelle version redemande l'accord. **Retirer ce module** efface aussi ses réglages et ses secrets.
 
+## Signature
+
+AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorité que les mises à jour du système. Un module signé peut se mettre à jour la nuit, si la personne le veut. Le tien n'a pas besoin de signature : il s'installe et se met à jour à la main, après un accord.
+
+**Une version qui demande plus attend toujours un accord**, signée ou non : une adresse, un réglage `url`, la base de données, un canal ou un outil de plus, ou un outil dont `mode` ou `acts` change. Évite d'en ajouter sans raison.
+
 ## Limites
 
 | Limite | Valeur |
@@ -487,6 +541,9 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 | Outils | 32 |
 | Durée d'un appel | 30 s, puis le module est relancé |
 | Requête HTTP | 15 s, réponse de 16 Mo au plus |
+| Base de données | 10 Mo au départ, 1 000 au plus ; 1 Mo par valeur ou par ligne |
+| Une instruction SQL | 2 s, 10 000 lignes et 4 Mo de réponse |
+| Un `batch` | 1 000 instructions |
 | WebSockets ouverts | 4 |
 | Message WebSocket | 16 Mo |
 | Widgets par réponse | 24, de 200 éléments chacun |
@@ -497,9 +554,10 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 ## Liste de contrôle
 
 - [ ] `id` est le même que dans la version précédente.
-- [ ] La version a monté, ses nouveautés sont écrites, et `albertos` dit la version qu'il faut.
+- [ ] La version a monté, ses nouveautés sont écrites, et le module est compilé avec le contrat actuel.
 - [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
 - [ ] `configure` refuse un réglage inutilisable, avec une phrase claire.
+- [ ] Le module repart de rien si sa base est effacée, et aucune valeur n'est collée dans une instruction SQL.
 - [ ] Une panne du service donne une erreur lisible, pas une panique ni un widget vide.
 - [ ] Aucun jeton dans le code, les tests, `log` ou les messages d'erreur.
 - [ ] Une action sensible demande un toucher.

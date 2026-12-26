@@ -1,9 +1,10 @@
 // Jours fériés, module d'AlbertOS en JavaScript.
 //
-// Chaque fonction de wit/module.wit que l'hôte fournit s'importe par son nom ;
-// celles que le module doit écrire s'exportent, en camelCase.
-import httpRequest from "http-request";
-import log from "log";
+// Chaque interface de wit/module.wit que l'hôte fournit s'importe par son nom et la version
+// du contrat ; ce que le module doit écrire s'exporte dans `guest`, en camelCase.
+import { execute } from "albertos:module/database@1.0.0-beta.1";
+import { request } from "albertos:module/http@1.0.0-beta.1";
+import { write as log } from "albertos:module/log@1.0.0-beta.1";
 
 // Chaque texte français, et ses traductions.
 const TEXTS = {
@@ -61,7 +62,7 @@ const tr = (french) => TEXTS[french][language] ?? french;
 /** Texte dans toutes les langues, pour la description. */
 const all = (french) => ({ fr: french, ...TEXTS[french] });
 
-export function describe() {
+function describe() {
   // Un texte montré à la personne peut être donné dans plusieurs langues.
   return JSON.stringify({
     // Le même d'une version à l'autre. Mets ton nom d'auteur à la place d'« exemple ».
@@ -74,6 +75,8 @@ export function describe() {
       key: "province", label: "Province", kind: "choice", default: "QC",
       options: PROVINCES.map(([value, label]) => ({ value, label })),
     }],
+    // Une base SQLite privée, pour retenir la dernière réponse.
+    database: true,
     refresh_seconds: 21600,
     tools: [{
       name: "next_holidays",
@@ -84,7 +87,7 @@ export function describe() {
   });
 }
 
-export function configure(config) {
+function configure(config) {
   const { language: code, province: chosen } = JSON.parse(config);
   // « pt-BR » vaut « pt » ; une langue inconnue s'affiche en français.
   const [base] = code.split("-");
@@ -92,9 +95,11 @@ export function configure(config) {
   // Lancer un texte rend une erreur, que la personne lit.
   if (!PROVINCES.some(([id]) => id === chosen)) throw tr("province inconnue : ") + chosen;
   province = chosen;
+  // La personne peut effacer ces données à tout moment : la table se recrée ici.
+  sql("CREATE TABLE IF NOT EXISTS replies (province TEXT PRIMARY KEY, body TEXT)");
 }
 
-export function call(tool) {
+function call(tool) {
   if (tool !== "next_holidays") throw tr("outil inconnu : ") + tool;
   const days = upcoming();
   return {
@@ -105,32 +110,51 @@ export function call(tool) {
   };
 }
 
-export function refresh() {
+function refresh() {
   const [next] = upcoming();
   return JSON.stringify([{ type: "kpi", id: "next", title: tr("Prochain congé"), value: next.name, detail: next.when }]);
 }
 
-export function onAction(id) {
+function onAction(id) {
   throw tr("bouton inconnu : ") + id;
 }
 
-export function onMessage() {
+function onMessage() {
   return false;
 }
 
-export function onClose() {}
+function onClose() {}
+
+export const guest = { describe, configure, call, refresh, onAction, onMessage, onClose };
+
+/** Exécute une instruction. Les valeurs, ici des textes, se donnent à part, jamais dans `text`. */
+function sql(text, ...values) {
+  try {
+    return execute(text, values.map((val) => ({ tag: "text", val })));
+  } catch ({ payload }) {
+    throw `${tr("jours fériés : ")}${payload.tag} ${payload.val ?? ""}`;
+  }
+}
 
 /** Jours fériés à venir ; l'API dit elle-même lequel est le prochain. */
 function upcoming() {
-  let body;
   try {
-    body = httpRequest("GET", `https://canada-holidays.ca/api/v1/provinces/${province}`, [], undefined);
+    const url = `https://canada-holidays.ca/api/v1/provinces/${province}`;
+    let answer = request("GET", url, [], undefined);
+    const year = JSON.parse(answer).province;
+    // Après le dernier de l'année, ce sont ceux de la suivante.
+    if (!year.nextHoliday) answer = request("GET", `${url}?year=${Number(year.holidays.at(-1).date.slice(0, 4)) + 1}`, [], undefined);
+    sql("INSERT OR REPLACE INTO replies (province, body) VALUES (?, ?)", province, answer);
   } catch (error) {
-    // Le texte de l'erreur rendue par l'hôte est dans `payload`.
-    log(tr("jours fériés : ") + error.payload);
-    throw tr("le service des jours fériés ne répond pas");
+    // Un échec de la base est déjà une phrase ; celui de l'hôte est dans `payload`.
+    if (typeof error === "string") throw error;
+    log(`${tr("jours fériés : ")}${error.payload ?? error}`);
   }
-  const { holidays, nextHoliday } = JSON.parse(body).province;
+  // Sans réseau, la dernière réponse gardée suffit.
+  const [row] = sql("SELECT body FROM replies WHERE province = ?", province).rows;
+  if (!row) throw tr("le service des jours fériés ne répond pas");
+  const body = row[0].val;
+  const { holidays, nextHoliday = holidays[0] } = JSON.parse(body).province;
   // Le service nomme les jours en français et en anglais seulement.
   const name = language === "fr" ? "nameFr" : "nameEn";
   return [nextHoliday, ...holidays.filter((day) => day.date > nextHoliday.date)]

@@ -1,16 +1,65 @@
 #!/bin/sh
-# Crée le squelette d'un module : scripts/nouveau-module.sh NOM ["Nom affiché"]
+# Crée le squelette d'un module, projet à part dans son dossier :
+#   scripts/nouveau-module.sh NOM ["Nom affiché" [rust|javascript|python]]
 # La suite est dans docs/modules.md.
 set -eu
-nom=${1:?usage : scripts/nouveau-module.sh nom-du-module [« Nom affiché »]}
+nom=${1:?usage : scripts/nouveau-module.sh nom-du-module [« Nom affiché » [langage]]}
 affiche=${2:-$nom}
+langage=${3:-rust}
+case $langage in rust|javascript|python) ;; *) echo "Langage : rust, javascript ou python." >&2; exit 1 ;; esac
 racine=$(cd "$(dirname "$0")/.." && pwd)
 echo "$nom" | grep -qE '^[a-z][a-z0-9-]{0,20}$' ||
     { echo "Nom invalide : des minuscules, chiffres et tirets, 21 au plus." >&2; exit 1; }
 case $affiche in *[\"\\\&/]*) echo "Nom affiché : sans guillemet, barre ni « & »." >&2; exit 1 ;; esac
 dossier=$racine/modules/$nom
 [ ! -e "$dossier" ] || { echo "$dossier existe déjà." >&2; exit 1; }
-mkdir -p "$dossier/src"
+mkdir -p "$dossier/wit"
+cp "$racine/wit/module.wit" "$dossier/wit/"
+nouveautes() {
+    cat > "$dossier/nouveautes.json" <<'FIN'
+{
+  "0.1.0": {
+    "fr": ["À écrire."],
+    "en": [],
+    "es": [],
+    "it": [],
+    "pt": []
+  }
+}
+FIN
+}
+fini() { # OUTIL, ARGUMENTS
+    echo "Module créé dans modules/$nom. Écris ce qu'il fait dans son nouveautes.json, puis : scripts/version.py $nom 0.1.0"
+    echo "Compile-le puis essaie-le :"
+    echo "  scripts/essayer-module.sh $nom $1 '$2'"
+}
+
+# JavaScript ou Python : l'exemple du langage, à transformer.
+if [ "$langage" != rust ]; then
+    cp "$racine/exemples/$langage"/* "$dossier/"
+    sed -i "s/exemple\.jours-feries/albertos.$nom/; s/\"jours-feries\"/\"$nom\"/; s/jours-feries\.wasm/module.wasm/; s/\([\" ]version\"\{0,1\}: \)\"1\.0\.0\"/\1\"0.1.0\"/" "$dossier"/*.*
+    if [ "$langage" = javascript ]; then
+        commandes='[ -d node_modules ] || npm ci --silent 2>/dev/null || npm install --silent
+npm run --silent build
+cp module.wasm "$1"'
+        controle='node --check module.js'
+    else
+        commandes='if [ -z "${COMPONENTIZE_PY:-}" ] && [ ! -d .venv ]; then
+    python3 -m venv .venv
+    .venv/bin/pip install --quiet -r requirements.txt
+fi
+"${COMPONENTIZE_PY:-.venv/bin/componentize-py}" -d wit/module.wit -w module \
+    componentize --stub-wasi module -o "$1"'
+        controle='python3 -m py_compile module.py'
+    fi
+    printf '#!/bin/sh\n# Compile ce module : ./compiler.sh FICHIER.wasm (chemin complet)\nset -eu\ncd "$(dirname "$0")"\n%s\n' "$commandes" > "$dossier/compiler.sh"
+    printf '#!/bin/sh\n# Contrôle ce module. Ajoute ici ses essais.\nset -eu\ncd "$(dirname "$0")"\n%s\n' "$controle" > "$dossier/verifier.sh"
+    chmod +x "$dossier/compiler.sh" "$dossier/verifier.sh"
+    nouveautes
+    fini next_holidays '{}'
+    exit
+fi
+mkdir "$dossier/src"
 type=$(echo "$nom" | awk -F- '{ for (i = 1; i <= NF; i++) printf "%s%s", toupper(substr($i, 1, 1)), substr($i, 2) }')
 
 cat > "$dossier/Cargo.toml" <<FIN
@@ -18,33 +67,62 @@ cat > "$dossier/Cargo.toml" <<FIN
 name = "$nom"
 description = "$affiche"
 version = "0.1.0"
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
-publish.workspace = true
+edition = "2024"
+rust-version = "1.98"
+license = "GPL-3.0-only"
+publish = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-serde_json = { workspace = true }
-wit-bindgen = { workspace = true }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+wit-bindgen = { version = "0.64", default-features = false, features = ["macros", "realloc"] }
 
-[lints]
-workspace = true
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+[profile.release]
+# Un module se télécharge et se compile sur l'appareil : la taille compte.
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Projet à part : son verrou, ses dépendances et sa compilation ne regardent que lui.
+[workspace]
 FIN
+cat > "$dossier/compiler.sh" <<FIN
+#!/bin/sh
+# Compile ce module : ./compiler.sh FICHIER.wasm (chemin complet)
+set -eu
+cd "\$(dirname "\$0")"
+cargo build --quiet --release --target wasm32-wasip2
+cp target/wasm32-wasip2/release/$(echo "$nom" | tr - _).wasm "\$1"
+FIN
+cat > "$dossier/verifier.sh" <<'FIN'
+#!/bin/sh
+# Contrôle ce module : mise en forme, règles et essais.
+set -eu
+cd "$(dirname "$0")"
+cargo fmt --check
+cargo clippy --quiet --target wasm32-wasip2 -- -D warnings
+cargo test --quiet
+FIN
+chmod +x "$dossier/compiler.sh" "$dossier/verifier.sh"
 
 sed -e "s/@TYPE@/$type/g" -e "s/@ID@/albertos.$nom/g" -e "s/@NOM@/$affiche/g" > "$dossier/src/lib.rs" <<'FIN'
 //! @NOM@, module d'AlbertOS.
 
 #[allow(clippy::pedantic, reason = "code généré")]
 mod bindings {
-    wit_bindgen::generate!({ path: "../../wit", world: "module" });
+    wit_bindgen::generate!({ path: "wit", world: "module" });
 }
 
 use std::cell::RefCell;
 
-use bindings::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Reply};
 use serde_json::{Value, json};
 
 thread_local! {
@@ -63,8 +141,6 @@ impl Guest for @TYPE@ {
             // { "fr": "Ville", "en": "City" }
             "name": "@NOM@",
             "version": env!("CARGO_PKG_VERSION"),
-            // Première version d'AlbertOS où le module marche.
-            "albertos": "0.8.0",
             "description": "À compléter : une phrase pour la page d'administration.",
             // Hôtes à approuver, chacun avec sa raison :
             // { "host": "api.exemple.ca", "why": "Lire les horaires" }
@@ -154,23 +230,7 @@ mod tests {
     }
 }
 FIN
-# Ajoute le module à l'espace de travail, dans l'ordre alphabétique.
-membres=$(sed -n 's/^members = \[\(.*\)\]$/\1/p' "$racine/modules/Cargo.toml" | tr -d '" ' | tr ',' '\n')
-liste=$(printf '%s\n%s\n' "$membres" "$nom" | sort -u | sed 's/.*/"&"/' | paste -sd, | sed 's/,/, /g')
-sed -i "s/^members = .*/members = [$liste]/" "$racine/modules/Cargo.toml"
-cat > "$dossier/nouveautes.json" <<'FIN'
-{
-  "0.1.0": {
-    "fr": ["À écrire."],
-    "en": [],
-    "es": [],
-    "it": [],
-    "pt": []
-  }
-}
-FIN
+nouveautes
 # La longueur du nom change les retours à la ligne.
-cargo fmt --manifest-path "$racine/modules/Cargo.toml" -p "$nom"
-echo "Écris ce qu'il fait dans modules/$nom/nouveautes.json, puis : scripts/version.py $nom 0.1.0"
-echo "Module créé dans modules/$nom. Compile-le puis essaie-le :"
-echo "  scripts/essayer-module.sh $nom greet '{\"name\":\"Léa\"}'"
+cargo fmt --manifest-path "$dossier/Cargo.toml"
+fini greet '{"name":"Léa"}'

@@ -1,4 +1,6 @@
 /modules/target
 /modules/dist
-/outils/target
+target
+node_modules
+.venv
 __pycache__

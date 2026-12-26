@@ -10,12 +10,13 @@ suite=
 scripts/version.py
 cmp -s wit/module.wit ../AlbertOSCore/wit/module.wit ||
     { echo "Le contrat a changé dans AlbertOSCore : cp ../AlbertOSCore/wit/module.wit wit/" >&2; exit 1; }
-(
-    cd modules
-    cargo fmt --check
-    cargo clippy --target wasm32-wasip2 -- -D warnings
-    cargo test
-)
+for script in modules/*/verifier.sh; do
+    dossier=$(dirname "$script")
+    cmp -s wit/module.wit "$dossier/wit/module.wit" ||
+        { echo "$dossier suit un autre contrat : cp wit/module.wit $dossier/wit/, puis monte sa version" >&2; exit 1; }
+    echo "== $dossier"
+    "$script"
+done
 scripts/build-modules.sh
 cd outils
 cargo fmt --check

@@ -17,7 +17,14 @@ import sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 LANGUES = ("fr", "en", "es", "it", "pt")
-VERSION = re.compile(r'^version = "(\d+\.\d+\.\d+)"$', re.M)
+# Où un module écrit son numéro, selon son langage : la première occurrence compte.
+NUMERO = r'"(\d+\.\d+\.\d+)"'
+ENDROITS = {
+    "Cargo.toml": re.compile(rf"^version = {NUMERO}$", re.M),
+    "package.json": re.compile(rf'^  "version": {NUMERO}', re.M),
+    "module.js": re.compile(rf"^\s*version: {NUMERO}", re.M),
+    "module.py": re.compile(rf'^\s*"version": {NUMERO}', re.M),
+}
 
 
 def git(*arguments):
@@ -29,12 +36,23 @@ def nombres(version):
 
 
 def modules():
-    return sorted(p.parent.name for p in (RACINE / "modules").glob("*/Cargo.toml"))
+    return sorted(p.parent.name for p in (RACINE / "modules").glob("*/compiler.sh"))
+
+
+def endroits(nom):
+    """Chaque fichier du module qui écrit son numéro, son texte et l'endroit trouvé."""
+    for nom_fichier, motif in ENDROITS.items():
+        fichier = RACINE / f"modules/{nom}/{nom_fichier}"
+        texte = fichier.read_text() if fichier.exists() else ""
+        if trouvee := motif.search(texte):
+            yield fichier, texte, trouvee
 
 
 def actuelle(nom):
-    trouvee = VERSION.search((RACINE / f"modules/{nom}/Cargo.toml").read_text())
-    return trouvee[1] if trouvee else sys.exit(f"{nom} : version absente de Cargo.toml")
+    numeros = {trouvee[1] for _, _, trouvee in endroits(nom)}
+    if len(numeros) != 1:
+        sys.exit(f"{nom} : {'versions différentes, ' + ', '.join(sorted(numeros)) if numeros else 'version introuvable'}")
+    return numeros.pop()
 
 
 def nouveautes(nom):
@@ -86,11 +104,12 @@ def changer(nom, version):
     avant = actuelle(nom)
     if nombres(version) < nombres(avant):
         sys.exit(f"{version} est plus ancienne que {avant}")
-    cargo = RACINE / f"modules/{nom}/Cargo.toml"
-    cargo.write_text(VERSION.sub(f'version = "{version}"', cargo.read_text(), count=1))
-    # Le verrou suit, sans toucher aux dépendances.
-    verrou = RACINE / "modules/Cargo.lock"
-    verrou.write_text(re.sub(rf'(name = "{nom}"\nversion = )"[^"]+"', rf'\g<1>"{version}"', verrou.read_text()))
+    for fichier, texte, trouvee in list(endroits(nom)):
+        fichier.write_text(texte[:trouvee.start(1)] + version + texte[trouvee.end(1):])
+    # Le verrou de Cargo suit, sans toucher aux dépendances.
+    verrou = RACINE / f"modules/{nom}/Cargo.lock"
+    if verrou.exists():
+        verrou.write_text(re.sub(rf'(name = "{nom}"\nversion = )"[^"]+"', rf'\g<1>"{version}"', verrou.read_text()))
     (RACINE / f"modules/{nom}/CHANGELOG.md").write_text(journal(nom))
 
 

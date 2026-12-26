@@ -8,6 +8,7 @@ sa fiche dans le dépôt AlbertOSWebsite (dossier magasin/) et pose l'étiquette
 Rien ne part en ligne : commite ensuite dans AlbertOSWebsite et lance son
 scripts/publier.sh. ALBERTOS_SITE désigne ce dépôt s'il n'est pas à côté de celui-ci.
 """
+import base64
 import datetime
 import hashlib
 import json
@@ -15,11 +16,32 @@ import os
 import pathlib
 import subprocess
 import sys
+import tempfile
 
 import version as versions
 
 RACINE = versions.RACINE
 MAGASIN = pathlib.Path(os.environ.get("ALBERTOS_SITE", RACINE.parent / "AlbertOSWebsite")) / "magasin"
+
+
+# Clé des modules et son certificat, créés par « scripts/gen-keys.sh modules » d'AlbertOSCore.
+CLES = pathlib.Path(os.environ.get("ALBERTOS_KEYS", pathlib.Path.home() / ".config/albertos/ota"))
+
+
+def signer(fiche):
+    """Certificat et signature de la fiche, en base64 ; vides sans clé. Mêmes lignes que `signature.rs` d'AlbertOSCore."""
+    cle, certificat = CLES / "modules.key.pem", CLES / "modules.cert.pem"
+    if not cle.exists():
+        return {"certificat": "", "signature": ""}
+    message = "".join(f"{ligne}\n" for ligne in ("albertos-module-1", fiche["id"], fiche["version"], fiche["contrat"], fiche["sha256"]))
+    # openssl veut un vrai fichier pour signer en Ed25519.
+    with tempfile.NamedTemporaryFile() as texte:
+        texte.write(message.encode())
+        texte.flush()
+        commande = ["openssl", "pkeyutl", "-sign", "-rawin", "-inkey", str(cle), "-in", texte.name]
+        signature = subprocess.run(commande, check=True, stdout=subprocess.PIPE).stdout
+    der = subprocess.run(["openssl", "x509", "-in", str(certificat), "-outform", "DER"], check=True, stdout=subprocess.PIPE).stdout
+    return {"certificat": base64.b64encode(der).decode(), "signature": base64.b64encode(signature).decode()}
 
 
 def lancer(*commande, **options):
@@ -39,7 +61,7 @@ if deja:
     sys.exit(f"Déjà publié : {', '.join(deja)}")
 if not MAGASIN.is_dir():
     sys.exit(f"Dossier introuvable : {MAGASIN}")
-lancer("scripts/build-modules.sh", stdout=subprocess.DEVNULL)
+lancer("scripts/build-modules.sh", *noms, stdout=subprocess.DEVNULL)
 if versions.git("status", "--porcelain"):
     sys.exit("La compilation a changé des fichiers, comme Cargo.lock : commite-les.")
 liste = MAGASIN / "modules.json"
@@ -67,6 +89,9 @@ for nom in noms:
         "date": datetime.date.today().isoformat(),
         "nouveautes": versions.nouveautes(nom),
     }
+    fiche |= signer(fiche)
+    if not fiche["signature"]:
+        print(f"{nom} : non signé, faute de clé ; il ne se mettra pas à jour seul (scripts/gen-keys.sh modules, dans AlbertOSCore)")
     (MAGASIN / fiche["fichier"]).write_bytes(contenu)
     catalogue[identifiant] = fiche
 liste.write_text(json.dumps(dict(sorted(catalogue.items())), ensure_ascii=False, indent=2) + "\n")

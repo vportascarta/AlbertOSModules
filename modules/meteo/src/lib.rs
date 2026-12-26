@@ -2,7 +2,7 @@
 
 #[allow(clippy::pedantic, reason = "code généré")]
 mod bindings {
-    wit_bindgen::generate!({ path: "../../wit", world: "module" });
+    wit_bindgen::generate!({ path: "wit", world: "module" });
 }
 
 mod traductions {
@@ -12,7 +12,8 @@ mod traductions {
 use std::cell::RefCell;
 use std::fmt::Write;
 
-use bindings::{Guest, Reply};
+use bindings::albertos::module::http;
+use bindings::exports::albertos::module::guest::{Guest, Reply};
 use serde_json::{Value, json};
 use traductions::{all, speak, tr};
 
@@ -40,7 +41,6 @@ impl Guest for Meteo {
             "id": "albertos.meteo",
             "name": all("Météo"),
             "version": env!("CARGO_PKG_VERSION"),
-            "albertos": "0.5.1",
             "description": all("Conditions actuelles et prévisions d'Open-Meteo."),
             "hosts": [
                 { "host": "api.open-meteo.com", "why": all("Prévisions") },
@@ -129,7 +129,7 @@ fn parse(json: &str) -> Result<Value, String> {
 }
 
 fn get(url: &str) -> Result<Value, String> {
-    parse(&bindings::http_request("GET", url, &[], None)?)
+    parse(&http::request("GET", url, &[], None)?)
 }
 
 fn home() -> Result<Place, String> {

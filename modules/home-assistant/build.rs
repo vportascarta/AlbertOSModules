@@ -1,4 +1,4 @@
-//! Script de compilation des modules traduits : écrit `tr`, `all` et `speak` d'après
+//! Script de compilation : écrit `tr`, `all` et `speak` d'après
 //! `lang/<langue>.po`, dans le dossier du module. Un fichier de plus est une langue de plus.
 
 use std::fmt::Write as _;

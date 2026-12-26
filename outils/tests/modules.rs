@@ -22,13 +22,8 @@ use tokio::sync::mpsc;
 use tokio::time::{sleep, timeout};
 
 fn wasm(name: &str) -> PathBuf {
-    let folder = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../modules/target/wasm32-wasip2/release"
-    );
-    let path = Path::new(folder)
-        .join(name.replace('-', "_"))
-        .with_extension("wasm");
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../modules/dist");
+    let path = Path::new(folder).join(name).with_extension("wasm");
     assert!(path.exists(), "lance scripts/build-modules.sh");
     path
 }

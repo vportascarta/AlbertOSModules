@@ -8,7 +8,6 @@ set -eu
 nom=${1:?usage : scripts/essayer-module.sh nom [options] [outil json]}
 shift
 racine=$(cd "$(dirname "$0")/.." && pwd)
-cargo build --quiet --manifest-path "$racine/modules/Cargo.toml" -p "$nom" --release --target wasm32-wasip2
+"$racine/scripts/build-modules.sh" "$nom"
 . "$racine/scripts/programme.sh"
-fichier=$racine/modules/target/wasm32-wasip2/release/$(echo "$nom" | tr - _).wasm
-exec "$albertos" module "$fichier" "$@"
+exec "$albertos" module "$racine/modules/dist/$nom.wasm" "$@"

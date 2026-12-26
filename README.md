@@ -9,6 +9,8 @@ https://albertos.nivtech.app
 | [Météo](modules/meteo) | Conditions et prévisions d'Open-Meteo | [CHANGELOG](modules/meteo/CHANGELOG.md) |
 | [Home Assistant](modules/home-assistant) | Lumières, capteurs, chauffage, serrures et autres appareils | [CHANGELOG](modules/home-assistant/CHANGELOG.md) |
 
+Chaque dossier de `modules/` est un projet indépendant, dans le langage de son choix : il se compile et se contrôle seul, par son `compiler.sh` et son `verifier.sh`.
+
 ## Deux dépôts, côte à côte
 
 | Dépôt | Contient |
@@ -25,7 +27,7 @@ Il faut Rust, un compilateur C, CMake et la cible des modules : `rustup target a
 
 | Pour… | Lance |
 | --- | --- |
-| Créer un module dans ce dépôt, en Rust | `scripts/nouveau-module.sh horaires "Horaires de bus"` |
+| Créer un module dans ce dépôt | `scripts/nouveau-module.sh horaires "Horaires de bus"`, puis `python` ou `javascript` pour un autre langage que Rust |
 | Créer un module à part, en Rust, JavaScript ou Python | `scripts/nouveau-projet.sh python ~/mon-module` |
 | L'essayer, sans appareil | `scripts/essayer-module.sh horaires greet '{"name":"Léa"}'` |
 | Changer sa version | `scripts/version.py horaires 0.2.0` |
