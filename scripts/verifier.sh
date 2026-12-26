@@ -8,12 +8,13 @@ cd "$(dirname "$0")/.."
 suite=
 [ "${1:-}" != --internet ] || suite="-- --include-ignored"
 scripts/version.py
-cmp -s wit/module.wit ../AlbertOSCore/wit/module.wit ||
-    { echo "Le contrat a changé dans AlbertOSCore : cp ../AlbertOSCore/wit/module.wit wit/" >&2; exit 1; }
+diff -rq wit ../AlbertOSCore/wit >/dev/null &&
+    [ "$(readlink wit/module.wit)" = "$(readlink ../AlbertOSCore/wit/module.wit)" ] ||
+    { echo "L'API des modules a changé dans AlbertOSCore : cp -a ../AlbertOSCore/wit/. wit/" >&2; exit 1; }
 for script in modules/*/verifier.sh; do
     dossier=$(dirname "$script")
     cmp -s wit/module.wit "$dossier/wit/module.wit" ||
-        { echo "$dossier suit un autre contrat : cp wit/module.wit $dossier/wit/, puis monte sa version" >&2; exit 1; }
+        { echo "$dossier suit une autre API : cp wit/module.wit $dossier/wit/, puis monte sa version" >&2; exit 1; }
     echo "== $dossier"
     "$script"
 done
