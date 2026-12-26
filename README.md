@@ -2,6 +2,8 @@
 
 Les modules donnent des outils à l'assistant d'AlbertOS et des widgets à son écran. Chacun est un fichier `.wasm` isolé, avec sa propre version, offert dans le magasin du site.
 
+https://albertos.nivtech.app
+
 | Module | Ce qu'il fait | Nouveautés |
 | --- | --- | --- |
 | [Météo](modules/meteo) | Conditions et prévisions d'Open-Meteo | [CHANGELOG](modules/meteo/CHANGELOG.md) |

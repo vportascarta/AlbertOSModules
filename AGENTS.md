@@ -38,4 +38,4 @@ scripts/essayer-exemples.sh     # après un changement de exemples/ ou de wit/ ;
 
 ## Publier
 
-Seulement quand on le demande. `scripts/publier.py NOM` range le module dans `../AlbertOSWebsite/magasin` et pose l'étiquette `NOM-vX.Y.Z`. Commite ensuite dans ce dépôt-là et suis son `AGENTS.md` pour la mise en ligne. L'adresse du site et la destination restent hors de Git.
+Seulement quand on le demande. `scripts/publier.py NOM` range le module dans `../AlbertOSWebsite/magasin` et pose l'étiquette `NOM-vX.Y.Z`. Commite ensuite dans ce dépôt-là et suis son `AGENTS.md` pour la mise en ligne. La destination reste hors de Git ; l'adresse du site n'est écrite que dans le README.
