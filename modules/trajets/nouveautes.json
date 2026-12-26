@@ -1,0 +1,9 @@
+{
+  "0.1.0": {
+    "fr": ["Cherche un lieu, donne la durée d'un trajet avec le trafic et sa carte, et suit tes trajets réguliers : une notification te dit quand partir. Demande une clé Google Maps."],
+    "en": ["Finds a place, gives the travel time with traffic and its map, and follows your regular routes: a notification tells you when to leave. Needs a Google Maps key."],
+    "es": ["Busca un lugar, da la duración de un trayecto con el tráfico y su mapa, y sigue tus trayectos habituales: una notificación te dice cuándo salir. Necesita una clave de Google Maps."],
+    "it": ["Cerca un luogo, dà la durata di un tragitto con il traffico e la sua mappa, e segue i tuoi tragitti abituali: una notifica ti dice quando partire. Richiede una chiave Google Maps."],
+    "pt": ["Busca um lugar, informa a duração de um trajeto com o trânsito e o mapa, e acompanha seus trajetos regulares: uma notificação avisa quando sair. Exige uma chave do Google Maps."]
+  }
+}

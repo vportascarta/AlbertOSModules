@@ -1,0 +1,368 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid ","
+msgstr ","
+
+msgid "Adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
+msgstr "Dirección completa, con la ciudad. Sirve de salida y da la zona horaria."
+
+msgid "Adresse de la maison"
+msgstr "Dirección de casa"
+
+msgid "Ajoute un trajet régulier, ou change celui du même nom. La personne est ensuite prévenue quand partir, selon le trafic."
+msgstr "Añade un trayecto habitual, o cambia el del mismo nombre. Luego se avisa a la persona de cuándo salir, según el tráfico."
+
+msgid "Arrivée"
+msgstr "Llegada"
+
+msgid "Aucun trajet régulier."
+msgstr "Ningún trayecto habitual."
+
+msgid "Aucune"
+msgstr "Ninguna"
+
+msgid "Aucune note"
+msgstr "Sin valoración"
+
+msgid "Autres réponses possibles"
+msgstr "Otros resultados posibles"
+
+msgid "Avance"
+msgstr "Margen"
+
+msgid "C'est parti"
+msgstr "Ya salgo"
+
+msgid "Calculer un trajet et son trafic"
+msgstr "Calcular un trayecto y su tráfico"
+
+msgid "Carte"
+msgstr "Mapa"
+
+msgid "Carte du trajet vers {place}"
+msgstr "Mapa del trayecto a {place}"
+
+msgid "Chercher un lieu"
+msgstr "Buscar un lugar"
+
+msgid "Chercher un lieu ; reçoit l'adresse de la maison et les lieux demandés"
+msgstr "Buscar un lugar; recibe la dirección de casa y los lugares pedidos"
+
+msgid "Clé Google Maps"
+msgstr "Clave de Google Maps"
+
+msgid "Coordonnées"
+msgstr "Datos de contacto"
+
+msgid "De {from} à {to} ({address}), en voiture : {traffic}, {distance}. En partant maintenant, arrivée vers {arrival}."
+msgstr "De {from} a {to} ({address}), en coche: {traffic}, {distance}. Saliendo ahora, llegada hacia las {arrival}."
+
+msgid "Dessiner la carte"
+msgstr "Dibujar el mapa"
+
+msgid "Dis par exemple : « Ajoute un trajet Travail vers le bureau, arrivée à 9 h en semaine »."
+msgstr "Di por ejemplo: «Añade un trayecto Trabajo a la oficina, llegada a las 9 entre semana»."
+
+msgid "Donne la durée en voiture avec le trafic de maintenant, la distance et l'heure d'arrivée."
+msgstr "Da la duración en coche con el tráfico actual, la distancia y la hora de llegada."
+
+msgid "Donne les trajets réguliers et l'heure du prochain départ."
+msgstr "Da los trayectos habituales y la hora de la próxima salida."
+
+msgid "Durée d'un trajet"
+msgstr "Duración de un trayecto"
+
+msgid "Départ"
+msgstr "Salida"
+
+msgid "Départ {day} : {traffic}. {credit}"
+msgstr "Salida {day}: {traffic}. {credit}"
+
+msgid "Départ, seulement si la personne en donne un autre que la maison"
+msgstr "Salida, solo si la persona da una que no sea la casa"
+
+msgid "Fermé"
+msgstr "Cerrado"
+
+msgid "Fermé pour de bon"
+msgstr "Cerrado definitivamente"
+
+msgid "Fermé temporairement"
+msgstr "Cerrado temporalmente"
+
+msgid "Fermé, ouvre à {time}"
+msgstr "Cerrado, abre a las {time}"
+
+msgid "Fermé, ouvre à {time}, {day}"
+msgstr "Cerrado, abre a las {time}, {day}"
+
+msgid "Garder un trajet"
+msgstr "Guardar un trayecto"
+
+msgid "Google Maps ne répond pas"
+msgstr "Google Maps no responde"
+
+msgid "Google Maps refuse la clé : vérifie-la, et les services qu'elle permet"
+msgstr "Google Maps rechaza la clave: compruébala, y los servicios que permite"
+
+msgid "Google Maps répond par l'erreur {code}"
+msgstr "Google Maps responde con el error {code}"
+
+msgid "Heure d'arrivée voulue, HH:MM sur 24 heures ; demande-la si elle manque"
+msgstr "Hora de llegada deseada, HH:MM en 24 horas; pregúntala si falta"
+
+msgid "Heure d'arrivée, {day}"
+msgstr "Hora de llegada, {day}"
+
+msgid "Heure d'arrivée, {day} ; trafic inconnu"
+msgstr "Hora de llegada, {day}; tráfico desconocido"
+
+msgid "Heure de départ"
+msgstr "Hora de salir"
+
+msgid "Heures"
+msgstr "Horario"
+
+msgid "Jour"
+msgstr "Día"
+
+msgid "Jours"
+msgstr "Días"
+
+msgid "Jours du trajet ; du lundi au vendredi si la personne n'en dit rien"
+msgstr "Días del trayecto; de lunes a viernes si la persona no dice nada"
+
+msgid "Lieu ou adresse d'arrivée ; facultatif pour changer un trajet existant"
+msgstr "Lugar o dirección de llegada; opcional para cambiar un trayecto existente"
+
+msgid "Lieu ou adresse, nom d'un trajet régulier, ou « home » pour la maison"
+msgstr "Lugar o dirección, nombre de un trayecto habitual, o «home» para la casa"
+
+msgid "Lieu trouvé : {name}, {address}."
+msgstr "Lugar encontrado: {name}, {address}."
+
+msgid "Lieux, durées de trajet avec le trafic et heure de départ de tes trajets réguliers, par Google Maps."
+msgstr "Lugares, duración de los trayectos con tráfico y hora de salir para tus trayectos habituales, con Google Maps."
+
+msgid "Nom court, comme « Travail »"
+msgstr "Nombre corto, como «Trabajo»"
+
+msgid "Nom du trajet à retirer"
+msgstr "Nombre del trayecto que se quita"
+
+msgid "Nom ou genre de lieu, avec la ville si la personne la donne"
+msgstr "Nombre o tipo de lugar, con la ciudad si la persona la da"
+
+msgid "Note : {rating}"
+msgstr "Valoración: {rating}"
+
+msgid "Ouvert"
+msgstr "Abierto"
+
+msgid "Ouvert jusqu'à {time}"
+msgstr "Abierto hasta las {time}"
+
+msgid "Ouvert jusqu'à {time}, {day}"
+msgstr "Abierto hasta las {time}, {day}"
+
+msgid "Ouverture"
+msgstr "Apertura"
+
+msgid "Par {road}."
+msgstr "Por {road}."
+
+msgid "Pars maintenant : {name}"
+msgstr "Sal ahora: {name}"
+
+msgid "Pars maintenant : {traffic}. {credit}"
+msgstr "Sal ahora: {traffic}. {credit}"
+
+msgid "Pas cette fois"
+msgstr "Esta vez no"
+
+msgid "Prochain départ : {name}, à {time}"
+msgstr "Próxima salida: {name}, a las {time}"
+
+msgid "Quand il faut partir pour un trajet régulier."
+msgstr "Cuando hay que salir para un trayecto habitual."
+
+msgid "Quand un trajet régulier sera plus long, avant l'heure de départ."
+msgstr "Cuando un trayecto habitual será más largo, antes de la hora de salir."
+
+msgid "Renseigne sur un lieu ou un commerce : ouvert ou fermé, heures, adresse, téléphone, site et note."
+msgstr "Informa sobre un lugar o comercio: abierto o cerrado, horario, dirección, teléfono, sitio web y valoración."
+
+msgid "Retire un trajet régulier et ses rappels."
+msgstr "Quita un trayecto habitual y sus avisos."
+
+msgid "Retirer un trajet"
+msgstr "Quitar un trayecto"
+
+msgid "Site"
+msgstr "Sitio web"
+
+msgid "Temps gardé en plus du trajet, pour sortir et se garer."
+msgstr "Tiempo añadido al trayecto, para salir y aparcar."
+
+msgid "Trafic : {name}"
+msgstr "Tráfico: {name}"
+
+msgid "Trafic inhabituel"
+msgstr "Tráfico inusual"
+
+msgid "Trajet"
+msgstr "Trayecto"
+
+msgid "Trajet gardé. {route}."
+msgstr "Trayecto guardado. {route}."
+
+msgid "Trajet retiré : {name}."
+msgstr "Trayecto quitado: {name}."
+
+msgid "Trajets"
+msgstr "Trayectos"
+
+msgid "Trajets du jour"
+msgstr "Trayectos de hoy"
+
+msgid "Trajets réguliers"
+msgstr "Trayectos habituales"
+
+msgid "Téléphone"
+msgstr "Teléfono"
+
+msgid "Une clé de Google Cloud qui permet Places API (New), Routes API et Maps Static API. Mets-y une limite d'appels par jour : une alerte de budget n'arrête pas la dépense."
+msgstr "Una clave de Google Cloud que permita Places API (New), Routes API y Maps Static API. Ponle un límite de llamadas al día: una alerta de presupuesto no detiene el gasto."
+
+msgid "aucun trajet ne s'appelle « {name} »"
+msgstr "ningún trayecto se llama «{name}»"
+
+msgid "aucune route en voiture vers ce lieu"
+msgstr "ninguna ruta en coche a este lugar"
+
+msgid "aujourd'hui"
+msgstr "hoy"
+
+msgid "bouton inconnu : {name}"
+msgstr "botón desconocido: {name}"
+
+msgid "ce nom désigne déjà la maison : choisis-en un autre"
+msgstr "este nombre ya designa la casa: elige otro"
+
+msgid "demain"
+msgstr "mañana"
+
+msgid "demande illisible : {error}"
+msgstr "petición ilegible: {error}"
+
+msgid "dimanche"
+msgstr "domingo"
+
+msgid "du lundi au vendredi"
+msgstr "de lunes a viernes"
+
+msgid "fuseau horaire de la maison inconnu"
+msgstr "zona horaria de la casa desconocida"
+
+msgid "heure illisible : {time}"
+msgstr "hora ilegible: {time}"
+
+msgid "il manque l'heure d'arrivée"
+msgstr "falta la hora de llegada"
+
+msgid "il manque la destination"
+msgstr "falta el destino"
+
+msgid "il manque « {name} »"
+msgstr "falta «{name}»"
+
+msgid "indique l'adresse de la maison"
+msgstr "indica la dirección de casa"
+
+msgid "indique la clé Google Maps"
+msgstr "indica la clave de Google Maps"
+
+msgid "jeudi"
+msgstr "jueves"
+
+msgid "jours illisibles"
+msgstr "días ilegibles"
+
+msgid "la base du module refuse : {reason}"
+msgstr "la base del módulo rechaza: {reason}"
+
+msgid "la limite d'appels à Google Maps est atteinte"
+msgstr "se ha alcanzado el límite de llamadas a Google Maps"
+
+msgid "la maison"
+msgstr "casa"
+
+msgid "la place accordée au module est pleine"
+msgstr "el espacio concedido al módulo está lleno"
+
+msgid "le départ et l'arrivée sont au même endroit"
+msgstr "la salida y la llegada son el mismo lugar"
+
+msgid "lieu introuvable : {place}"
+msgstr "lugar no encontrado: {place}"
+
+msgid "lundi"
+msgstr "lunes"
+
+msgid "mardi"
+msgstr "martes"
+
+msgid "mercredi"
+msgstr "miércoles"
+
+msgid "outil inconnu : {name}"
+msgstr "herramienta desconocida: {name}"
+
+msgid "samedi"
+msgstr "sábado"
+
+msgid "samedi et dimanche"
+msgstr "sábado y domingo"
+
+msgid "texte trop long : {name}"
+msgstr "texto demasiado largo: {name}"
+
+msgid "tous les jours"
+msgstr "todos los días"
+
+msgid "vendredi"
+msgstr "viernes"
+
+msgid "{hour} h"
+msgstr "{hour}:00"
+
+msgid "{hour} h {minute}"
+msgstr "{hour}:{minute}"
+
+msgid "{max} trajets au plus : retires-en un"
+msgstr "{max} trayectos como máximo: quita uno"
+
+msgid "{name} : de {from} à {to}, {days}, arrivée à {time}"
+msgstr "{name}: de {from} a {to}, {days}, llegada a las {time}"
+
+msgid "{rating} sur 5 ({votes} avis)"
+msgstr "{rating} de 5 ({votes} opiniones)"
+
+msgid "{total}, dont {delay} de trafic"
+msgstr "{total}, con {delay} de tráfico"
+
+msgid "{traffic} ; {distance}. Arrivée vers {arrival}. {credit}"
+msgstr "{traffic}; {distance}. Llegada hacia las {arrival}. {credit}"
+
+msgid "{traffic}, pour arriver à {arrive}."
+msgstr "{traffic}, para llegar a las {arrive}."
+
+msgid "{traffic}. Pars à {leave}."
+msgstr "{traffic}. Sal a las {leave}."

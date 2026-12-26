@@ -8,6 +8,7 @@ https://albertos.nivtech.app
 | --- | --- | --- |
 | [Météo](modules/meteo) | Conditions et prévisions d'Open-Meteo | [CHANGELOG](modules/meteo/CHANGELOG.md) |
 | [Home Assistant](modules/home-assistant) | Lumières, capteurs, chauffage, serrures et autres appareils | [CHANGELOG](modules/home-assistant/CHANGELOG.md) |
+| [Trajets](modules/trajets) | Lieux, durées de trajet avec le trafic et heure de départ, par Google Maps | [CHANGELOG](modules/trajets/CHANGELOG.md) |
 
 Chaque dossier de `modules/` est un projet indépendant, dans le langage de son choix : il se compile et se contrôle seul, par son `compiler.sh` et son `verifier.sh`.
 
@@ -38,6 +39,6 @@ Le [guide](docs/modules.md) explique le contrat, les widgets et les limites. Un 
 
 ## Licence
 
-[GPLv3 seulement](LICENSE). Les modules utilisent [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) (Apache-2.0 avec exception LLVM, Apache-2.0 ou MIT) et [serde_json](https://github.com/serde-rs/json) (MIT ou Apache-2.0) ; [rspolib](https://github.com/mondeja/rspolib) lit leurs traductions à la compilation (MIT). La météo vient d'[Open-Meteo](https://open-meteo.com), CC BY 4.0.
+[GPLv3 seulement](LICENSE). Les modules utilisent [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) (Apache-2.0 avec exception LLVM, Apache-2.0 ou MIT) et [serde_json](https://github.com/serde-rs/json) (MIT ou Apache-2.0) ; Trajets ajoute [jiff](https://github.com/BurntSushi/jiff) (Unlicense ou MIT) et interroge Google Maps ; [rspolib](https://github.com/mondeja/rspolib) lit leurs traductions à la compilation (MIT). La météo vient d'[Open-Meteo](https://open-meteo.com), CC BY 4.0.
 
 `exemples/` s'appuie sur [jco et ComponentizeJS](https://github.com/bytecodealliance/jco) (JavaScript, TypeScript) et [componentize-py](https://github.com/bytecodealliance/componentize-py) (Python), Apache-2.0 avec exception LLVM ; un module compilé contient leur moteur. Les jours fériés viennent de [Canada Holidays](https://canada-holidays.ca), MIT.
