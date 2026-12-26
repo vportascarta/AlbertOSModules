@@ -1,6 +1,6 @@
 # Consignes pour les agents et les contributeurs
 
-Modules d'AlbertOS. Le programme est dans le dépôt voisin `AlbertOSCore`, le site et le magasin dans `AlbertOSWebsite`.
+Modules d'AlbertOS. Le programme est dans le dépôt voisin `AlbertOSCore`, le site et le magasin dans un troisième dépôt, privé.
 
 ## Avant de commencer
 
@@ -41,4 +41,4 @@ scripts/essayer-exemples.sh     # après un changement de exemples/ ou de wit/ ;
 
 ## Publier
 
-Seulement quand on le demande. `scripts/publier.py NOM` range le module dans `../AlbertOSWebsite/magasin` et pose l'étiquette `NOM-vX.Y.Z`. Commite ensuite dans ce dépôt-là et suis son `AGENTS.md` pour la mise en ligne. La destination reste hors de Git ; l'adresse du site n'est écrite que dans le README.
+Seulement quand on le demande. Suis le skill `publier-module` : `scripts/publier.py NOM` signe le module, le range dans le magasin et pose l'étiquette `NOM-vX.Y.Z`. La mise en ligne se fait depuis le dépôt du site, que seuls les scripts nomment. La destination reste hors de Git ; l'adresse du site n'est écrite que dans le README.

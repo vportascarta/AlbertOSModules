@@ -4,8 +4,8 @@
     scripts/publier.py NOM...
 
 Contrôle les versions, compile, relit le module avec le vrai hôte, puis range le fichier et
-sa fiche dans le dépôt AlbertOSWebsite (dossier magasin/) et pose l'étiquette NOM-vX.Y.Z.
-Rien ne part en ligne : commite ensuite dans AlbertOSWebsite et lance son
+sa fiche, signée, dans le magasin du site et pose l'étiquette NOM-vX.Y.Z.
+Rien ne part en ligne : commite ensuite dans le dépôt du site et lance son
 scripts/publier.sh. ALBERTOS_SITE désigne ce dépôt s'il n'est pas à côté de celui-ci.
 """
 import base64
