@@ -51,9 +51,14 @@ for nom in noms:
     fiche = json.loads(decrit.stdout)
     if fiche["version"] != numero:
         sys.exit(f"{nom} : le fichier annonce {fiche['version']} et non {numero}")
+    # Le magasin range par identifiant : deux auteurs peuvent choisir le même nom.
+    identifiant = fiche.get("id")
+    if not identifiant:
+        sys.exit(f"{nom} : le module ne déclare pas d'identifiant")
+    ancienne = catalogue.get(identifiant, {})
     contenu = compile_.read_bytes()
     for ancien in MAGASIN.glob("*.wasm"):
-        if ancien.name.startswith(f"{nom}-") and ancien.name == catalogue.get(nom, {}).get("fichier"):
+        if ancien.name.startswith(f"{nom}-") and ancien.name == ancienne.get("fichier"):
             ancien.unlink()
     fiche |= {
         "fichier": f"{nom}-{numero}.wasm",
@@ -63,7 +68,7 @@ for nom in noms:
         "nouveautes": versions.nouveautes(nom),
     }
     (MAGASIN / fiche["fichier"]).write_bytes(contenu)
-    catalogue[nom] = fiche
+    catalogue[identifiant] = fiche
 liste.write_text(json.dumps(dict(sorted(catalogue.items())), ensure_ascii=False, indent=2) + "\n")
 # En dernier : une étiquette posée empêche de republier le même numéro.
 for nom in noms:
