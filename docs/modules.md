@@ -149,6 +149,7 @@ Les modules d'AlbertOS sont dans `modules/`. **Chaque dossier est un projet à p
 | `verifier.sh` | Contrôle et essaie le module seul |
 | `wit/module.wit` | Le contrat qu'il suit |
 | `nouveautes.json` | Ce que change chaque version, en cinq langues |
+| `README.md`, `README.en.md`, `.es`, `.it`, `.pt` | Son mode d'emploi, où mène le magasin |
 | `Cargo.toml`, `package.json`, `module.js` ou `module.py` | Son numéro de version ; pour un autre langage, ajoute l'endroit à `ENDROITS`, dans `scripts/version.py` |
 
 Pour en ajouter un, avec un nom en minuscules, chiffres et tirets, 21 au plus. Le langage est Rust, sauf si tu en nommes un autre :

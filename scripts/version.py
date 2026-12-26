@@ -6,6 +6,7 @@
 
 Les nouveautés s'écrivent dans modules/NOM/nouveautes.json, dans les cinq langues.
 CHANGELOG.md et la page du magasin en sont tirés : ne les modifie pas à la main.
+Chaque module a aussi son mode d'emploi, README.md et README.en.md, .es, .it et .pt.
 Un module changé depuis sa dernière publication (étiquette NOM-vX.Y.Z) doit avoir une
 nouvelle version. La règle des numéros est dans AGENTS.md.
 """
@@ -60,6 +61,10 @@ def nouveautes(nom):
     return json.loads(fichier.read_text()) if fichier.exists() else {}
 
 
+def lisezmoi(langue):
+    return "README.md" if langue == "fr" else f"README.{langue}.md"
+
+
 def journal(nom):
     """CHANGELOG.md, tiré des nouveautés."""
     page = [f"# Nouveautés de {nom}\n\nÉcrit par `scripts/version.py` d'après `nouveautes.json`.\n"]
@@ -88,11 +93,16 @@ def controler(nom):
     fichier = RACINE / f"modules/{nom}/CHANGELOG.md"
     if not erreurs and (not fichier.exists() or fichier.read_text() != journal(nom)):
         erreurs.append(f"CHANGELOG.md n'est pas à jour : scripts/version.py {nom} {version}")
+    # Le magasin mène à celui de la langue de la personne.
+    manque = [n for l in LANGUES if not (RACINE / f"modules/{nom}/{(n := lisezmoi(l))}").exists()]
+    if manque:
+        erreurs.append(f"mode d'emploi à écrire : {', '.join(manque)}")
     derniere = publiee(nom)
     if derniere and nombres(version) <= nombres(derniere):
         etiquette = f"{nom}-v{derniere}"
-        chemins = [f"modules/{nom}", ":!*/CHANGELOG.md", ":!*/nouveautes.json"]
-        change = git("diff", "--name-only", etiquette, "--", *chemins) + git("ls-files", "-o", "--exclude-standard", f"modules/{nom}")
+        # Rien de ceci n'est dans le module compilé.
+        chemins = [f"modules/{nom}", ":!*/CHANGELOG.md", ":!*/nouveautes.json", ":!*/README*.md"]
+        change = git("diff", "--name-only", etiquette, "--", *chemins) + git("ls-files", "-o", "--exclude-standard", "--", *chemins)
         if change or version != derniere:
             erreurs.append(f"la {derniere} est publiée : monte la version\n    " + "\n    ".join(change.split()))
     return [f"{nom} : {e}" for e in erreurs]

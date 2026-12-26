@@ -19,6 +19,8 @@ Chaque module a son numéro, dans son `Cargo.toml` ou l'équivalent de son langa
 
 `scripts/version.py`, sans argument, refuse un module changé depuis sa publication sans nouveau numéro, ou une nouveauté non traduite.
 
+Le mode d'emploi, `README.md` et ses traductions (`README.en.md`, `.es`, `.it`, `.pt`), dit à la personne comment régler et utiliser le module : tiens-le à jour dans les cinq langues, avec les noms exacts des réglages. Le magasin y mène. Le changer seul ne monte pas la version.
+
 ## Un dossier, un projet
 
 Chaque dossier de `modules/` est indépendant et peut avoir son langage. Ne partage ni code, ni dépendances, ni réglages de compilation entre eux : les scripts ne connaissent que `compiler.sh`, `verifier.sh`, `wit/` et `nouveautes.json`.

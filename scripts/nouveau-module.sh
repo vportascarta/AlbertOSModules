@@ -15,6 +15,9 @@ dossier=$racine/modules/$nom
 [ ! -e "$dossier" ] || { echo "$dossier existe déjà." >&2; exit 1; }
 mkdir -p "$dossier/wit"
 cp "$racine/wit/module.wit" "$dossier/wit/"
+modes() { # Mode d'emploi, une page par langue : le magasin y mène.
+    for langue in "" .en .es .it .pt; do printf '# %s\n' "$affiche" > "$dossier/README$langue.md"; done
+}
 nouveautes() {
     cat > "$dossier/nouveautes.json" <<'FIN'
 {
@@ -29,7 +32,7 @@ nouveautes() {
 FIN
 }
 fini() { # OUTIL, ARGUMENTS
-    echo "Module créé dans modules/$nom. Écris ce qu'il fait dans son nouveautes.json, puis : scripts/version.py $nom 0.1.0"
+    echo "Module créé dans modules/$nom. Écris son mode d'emploi dans README.md et ses traductions, ce qu'il fait dans son nouveautes.json, puis : scripts/version.py $nom 0.1.0"
     echo "Compile-le puis essaie-le :"
     echo "  scripts/essayer-module.sh $nom $1 '$2'"
 }
@@ -56,6 +59,7 @@ fi
     printf '#!/bin/sh\n# Contrôle ce module. Ajoute ici ses essais.\nset -eu\ncd "$(dirname "$0")"\n%s\n' "$controle" > "$dossier/verifier.sh"
     chmod +x "$dossier/compiler.sh" "$dossier/verifier.sh"
     nouveautes
+    modes
     fini next_holidays '{}'
     exit
 fi
@@ -231,6 +235,7 @@ mod tests {
 }
 FIN
 nouveautes
+modes
 # La longueur du nom change les retours à la ligne.
 cargo fmt --manifest-path "$dossier/Cargo.toml"
 fini greet '{"name":"Léa"}'
