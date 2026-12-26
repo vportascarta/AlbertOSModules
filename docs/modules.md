@@ -10,7 +10,7 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Démarrer](#démarrer)
 - [Choisir un langage](#choisir-un-langage)
 - [Dans ce dépôt](#dans-ce-dépôt)
-- [Le contrat](#le-contrat)
+- [L'API des modules](#lapi-des-modules)
 - [La description](#la-description)
 - [Les widgets](#les-widgets), avec les [icônes](icones.md)
 - [Les notifications](#les-notifications)
@@ -57,7 +57,7 @@ cargo build --release -p albertos
 install -D target/release/albertos ~/.local/bin/albertos
 ```
 
-Il contient le contrat et le banc d'essai : tu n'as plus besoin de ce dépôt-là ensuite.
+Il contient l'API et le banc d'essai : tu n'as plus besoin de ce dépôt-là ensuite.
 
 Crée un projet, depuis une copie du dépôt `AlbertOSModules`, dans un dossier qui n'existe pas encore :
 
@@ -67,7 +67,7 @@ scripts/nouveau-projet.sh python ~/mon-module
 
 Remplace `python` par `rust` ou `javascript` au besoin. Tu obtiens un module complet, qui donne les prochains jours fériés d'une province, et les commandes pour le compiler et l'essayer. Change ensuite l'outil, les réglages et la tuile. Le dossier peut devenir un dépôt Git tel quel.
 
-**Quand AlbertOS évolue**, reprends le contrat puis recompile. Un module fait pour un ancien contrat peut être refusé :
+**Quand AlbertOS évolue**, reprends l'API puis recompile. Un module fait pour une ancienne API peut être refusé :
 
 ```sh
 albertos module contrat > wit/module.wit
@@ -133,21 +133,21 @@ albertos module jours-feries.wasm next_holidays
 
 Tout outil qui produit un **composant** WebAssembly (et non un simple module) à partir de `wit/module.wit` convient : C, C++, C#, Go avec TinyGo, MoonBit. Trois règles :
 
-- Le composant cible le monde `module` du contrat et écrit toutes ses fonctions `export`.
-- En dehors du contrat, il ne demande que WASI 0.2. L'heure et le hasard répondent ; fichiers, variables et réseau de WASI sont vides ou refusés, et `wasi:http` manque.
+- Le composant cible le monde `module` de l'API et écrit toutes ses fonctions `export`.
+- En dehors de l'API, il ne demande que WASI 0.2. L'heure et le hasard répondent ; fichiers, variables et réseau de WASI sont vides ou refusés, et `wasi:http` manque.
 - `describe` tient dans 64 Mo de mémoire, moteur du langage compris.
 
 `albertos module fichier.wasm` dit tout de suite si le résultat convient.
 
 ## Dans ce dépôt
 
-Les modules d'AlbertOS sont dans `modules/`. **Chaque dossier est un projet à part**, dans le langage qu'il veut : ses dépendances, son verrou et sa copie du contrat ne regardent que lui. Il doit seulement avoir :
+Les modules d'AlbertOS sont dans `modules/`. **Chaque dossier est un projet à part**, dans le langage qu'il veut : ses dépendances, son verrou et sa copie de l'API ne regardent que lui. Il doit seulement avoir :
 
 | Fichier | Rôle |
 | --- | --- |
 | `compiler.sh FICHIER.wasm` | Compile le module et écrit ce fichier |
 | `verifier.sh` | Contrôle et essaie le module seul |
-| `wit/module.wit` | Le contrat qu'il suit |
+| `wit/module.wit` | L'API qu'il suit |
 | `nouveautes.json` | Ce que change chaque version, en cinq langues |
 | `README.md`, `README.en.md`, `.es`, `.it`, `.pt` | Son mode d'emploi, où mène le magasin |
 | `Cargo.toml`, `package.json`, `module.js` ou `module.py` | Son numéro de version ; pour un autre langage, ajoute l'endroit à `ENDROITS`, dans `scripts/version.py` |
@@ -172,11 +172,11 @@ scripts/verifier.sh
 
 **Versions et nouveautés :** chaque module a son numéro, et ses nouveautés dans `modules/NOM/nouveautes.json`, en cinq langues. `scripts/version.py horaires 0.2.0` change le numéro et refait `CHANGELOG.md`. `scripts/preparer.py horaires` le prépare pour le magasin du site, dans `modules/dist/prets` ; il refuse un module changé sans nouvelle version. Avec la clé des modules sur la machine, il signe aussi la fiche. La règle des numéros est dans [AGENTS.md](../AGENTS.md).
 
-## Le contrat
+## L'API des modules
 
-Il est dans `wit/module.wit`, écrit par `albertos module contrat`, et porte un numéro : c'est la **v1.beta1** (`1.0.0-beta.1`). Le module n'a rien à déclarer : son contrat est inscrit dans le fichier compilé.
+Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta1** (`1.0.0-beta.1`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
 
-**Tant que le contrat est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre le contrat de chaque module, dans l'administration, le magasin et **Réglages > Modules**. Il refuse celui qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
+**Tant que l'API est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre l'API de chaque module, dans l'administration, le magasin et **Réglages > Modules**. Il refuse celle qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
 
 Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
 
@@ -555,7 +555,7 @@ AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorit
 ## Liste de contrôle
 
 - [ ] `id` est le même que dans la version précédente.
-- [ ] La version a monté, ses nouveautés sont écrites, et le module est compilé avec le contrat actuel.
+- [ ] La version a monté, ses nouveautés sont écrites, et le module est compilé avec l'API actuelle.
 - [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
 - [ ] `configure` refuse un réglage inutilisable, avec une phrase claire.
 - [ ] Le module repart de rien si sa base est effacée, et aucune valeur n'est collée dans une instruction SQL.

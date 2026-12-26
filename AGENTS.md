@@ -25,9 +25,9 @@ Le mode d'emploi, `README.md` et ses traductions (`README.en.md`, `.es`, `.it`, 
 
 Chaque dossier de `modules/` est indépendant et peut avoir son langage. Ne partage ni code, ni dépendances, ni réglages de compilation entre eux : les scripts ne connaissent que `compiler.sh`, `verifier.sh`, `wit/` et `nouveautes.json`.
 
-## Contrat
+## API des modules
 
-`wit/module.wit` est une copie de celui du dépôt `AlbertOSCore`, qui fait foi. S'il manque une capacité à l'hôte, elle s'ajoute d'abord là-bas. Le contrat est en bêta (v1.beta1) : à chaque nouvelle bêta, copie-le dans chaque `modules/NOM/wit/`, recompile tous les modules et monte leur version. Rien d'autre ne dit quel AlbertOS il leur faut.
+`wit/module.wit` est une copie de celui du dépôt `AlbertOSCore`, qui fait foi. S'il manque une capacité à l'hôte, elle s'ajoute d'abord là-bas. L'API est en bêta (v1.beta1) : à chaque nouvelle bêta, copie-le dans chaque `modules/NOM/wit/`, recompile tous les modules et monte leur version. Rien d'autre ne dit quel AlbertOS il leur faut.
 
 ## Git
 

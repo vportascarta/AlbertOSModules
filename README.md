@@ -16,7 +16,7 @@ Chaque dossier de `modules/` est un projet indépendant, dans le langage de son 
 
 | Dépôt | Contient |
 | --- | --- |
-| [AlbertOSCore](https://github.com/vportascarta/AlbertOSCore) | Le programme, l'image et le contrat des modules |
+| [AlbertOSCore](https://github.com/vportascarta/AlbertOSCore) | Le programme, l'image et l'API des modules |
 | `AlbertOSModules` | Celui-ci : les modules, leur guide et un exemple par langage |
 | https://albertos.nivtech.app | Le site, le guide d'utilisation et le magasin de modules |
 
@@ -35,7 +35,7 @@ Il faut Rust, un compilateur C, CMake et la cible des modules : `rustup target a
 | Tout contrôler | `scripts/verifier.sh` |
 | Le préparer pour le magasin, signé | `scripts/preparer.py horaires` |
 
-Le [guide](docs/modules.md) explique le contrat, les widgets et les limites. Un module peut aussi vivre dans son propre dépôt, en Rust, JavaScript, TypeScript ou Python.
+Le [guide](docs/modules.md) explique l'API, les widgets et les limites. Un module peut aussi vivre dans son propre dépôt, en Rust, JavaScript, TypeScript ou Python.
 
 ## Licence
 

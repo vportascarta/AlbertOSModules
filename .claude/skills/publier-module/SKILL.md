@@ -7,7 +7,7 @@ description: Publier un ou plusieurs modules d'AlbertOS dans le magasin (version
 
 **Reste privé, jamais dans Git :** la clé des modules et la destination, dans `~/.config/albertos/`.
 
-1. **Contrat.** `wit/module.wit` doit être celui de la version d'AlbertOS que les gens ont, ou vont avoir en même temps. Un module compilé pour une autre bêta serait refusé : dis-le avant de publier.
+1. **API des modules.** `wit/module.wit` doit être celui de la version d'AlbertOS que les gens ont, ou vont avoir en même temps. Un module compilé pour une autre bêta serait refusé : dis-le avant de publier.
 2. **Version.** Écris ce qui change pour la personne dans `modules/NOM/nouveautes.json`, dans les cinq langues, puis `scripts/version.py NOM X.Y.Z`. La règle des numéros est dans `AGENTS.md`.
 3. **Permissions.** Compare `describe` avec la version publiée. Une adresse, un réglage `url`, la base de données, un canal ou un outil de plus empêche la mise à jour de la nuit et demande un accord : dis-le dans les nouveautés.
 4. **Contrôles.** `scripts/verifier.sh`, en basse priorité, puis chaque outil changé avec `scripts/essayer-module.sh`. Commite.

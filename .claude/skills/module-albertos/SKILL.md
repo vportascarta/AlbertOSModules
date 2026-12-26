@@ -5,7 +5,7 @@ description: Créer ou modifier un module d'AlbertOS (outil de l'assistant et wi
 
 # Créer un module d'AlbertOS
 
-1. Lis `docs/modules.md` en entier : contrat, description, widgets, réseau, base de données, sécurité, limites.
+1. Lis `docs/modules.md` en entier : API, description, widgets, réseau, base de données, sécurité, limites.
 2. Un module d'AlbertOS va dans `modules/`, en Rust sauf demande contraire ; chaque dossier est un projet à part. Pour un module à part ou dans un autre langage, pars de `scripts/nouveau-projet.sh` et saute les étapes 3 et 5.
 3. Lis `modules/meteo/src/lib.rs`. Pour un WebSocket, un jeton ou des confirmations, lis aussi `modules/home-assistant/src/lib.rs`.
 4. Lis la documentation de l'API visée avant d'écrire. Ne devine ni adresse ni champ. Si elle manque, demande-la.
