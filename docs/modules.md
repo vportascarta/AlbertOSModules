@@ -141,13 +141,13 @@ Tout outil qui produit un **composant** WebAssembly (et non un simple module) à
 
 ## Dans ce dépôt
 
-Les modules d'AlbertOS sont dans `modules/`. **Chaque dossier est un projet à part**, dans le langage qu'il veut : ses dépendances, son verrou et sa copie de l'API ne regardent que lui. Il doit seulement avoir :
+Les modules d'AlbertOS sont dans `modules/`. **Chaque dossier est un projet à part**, dans le langage qu'il veut : ses dépendances et son verrou ne regardent que lui. Il doit seulement avoir :
 
 | Fichier | Rôle |
 | --- | --- |
 | `compiler.sh FICHIER.wasm` | Compile le module et écrit ce fichier |
 | `verifier.sh` | Contrôle et essaie le module seul |
-| `wit/module.wit` | L'API qu'il suit |
+| `wit/module.wit` | L'API qu'il suit : un lien vers sa version dans `wit/versions/`, à la racine |
 | `nouveautes.json` | Ce que change chaque version, en cinq langues |
 | `README.md`, `README.en.md`, `.es`, `.it`, `.pt` | Son mode d'emploi, où mène le magasin |
 | `Cargo.toml`, `package.json`, `module.js` ou `module.py` | Son numéro de version ; pour un autre langage, ajoute l'endroit à `ENDROITS`, dans `scripts/version.py` |

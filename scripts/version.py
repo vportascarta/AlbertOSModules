@@ -12,6 +12,7 @@ nouvelle version. La règle des numéros est dans AGENTS.md.
 """
 import json
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -84,7 +85,7 @@ def api(nom, etiquette):
     """L'API que suivait le module à cette étiquette ; wit/module.wit peut y être un lien."""
     dossier = f"modules/{nom}/wit"
     texte = git("show", f"{etiquette}:{dossier}/module.wit")
-    return texte if "\n" in texte else git("show", f"{etiquette}:{dossier}/{texte}")
+    return texte if "\n" in texte else git("show", f"{etiquette}:{posixpath.normpath(f'{dossier}/{texte}')}")
 
 
 def controler(nom):
