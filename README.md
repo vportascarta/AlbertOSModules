@@ -9,15 +9,14 @@ https://albertos.nivtech.app
 | [Météo](modules/meteo) | Conditions et prévisions d'Open-Meteo | [CHANGELOG](modules/meteo/CHANGELOG.md) |
 | [Home Assistant](modules/home-assistant) | Lumières, capteurs, chauffage, serrures et autres appareils | [CHANGELOG](modules/home-assistant/CHANGELOG.md) |
 
-## Trois dépôts, côte à côte
+## Deux dépôts, côte à côte
 
 | Dépôt | Contient |
 | --- | --- |
 | [AlbertOSCore](https://github.com/vportascarta/AlbertOSCore) | Le programme, l'image et le contrat des modules |
 | `AlbertOSModules` | Celui-ci : les modules, leur guide et un exemple par langage |
-| `AlbertOSWebsite`, privé | Le site, le guide d'utilisation et le magasin de modules |
 
-Garde les deux premiers dans le même dossier : les essais utilisent le vrai hôte du dépôt `AlbertOSCore`. Le troisième ne sert qu'à publier dans le magasin.
+Garde-les dans le même dossier : les essais utilisent le vrai hôte du dépôt `AlbertOSCore`.
 
 ## Commencer
 
