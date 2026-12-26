@@ -102,13 +102,14 @@ impl Google {
         place(&places[0]).ok_or_else(|| tr("lieu introuvable : {place}").replace("{place}", query))
     }
 
-    /// Trajet entre deux lieux, par leur identifiant. Sans `departure`, part maintenant.
+    /// Trajet entre deux lieux, par leur identifiant ; rien si aucune route n'y mène. Sans
+    /// `departure`, part maintenant.
     pub fn drive(
         &self,
         origin: &str,
         destination: &str,
         departure: Option<Timestamp>,
-    ) -> Result<Drive, String> {
+    ) -> Result<Option<Drive>, String> {
         let mut body = json!({
             "origin": { "placeId": origin },
             "destination": { "placeId": destination },
@@ -123,7 +124,7 @@ impl Google {
         let mask = "routes.duration,routes.staticDuration,routes.distanceMeters,\
              routes.description,routes.polyline.encodedPolyline";
         let answer = self.post(ROUTES, "/directions/v2:computeRoutes", mask, &body)?;
-        drive(&answer).ok_or_else(|| tr("aucune route en voiture vers ce lieu").to_owned())
+        Ok(drive(&answer))
     }
 
     /// Carte du tracé `line`, ou d'un seul point, en base64. Une carte manquante n'empêche

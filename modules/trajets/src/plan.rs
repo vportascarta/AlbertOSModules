@@ -12,8 +12,24 @@ const WATCH: SignedDuration = SignedDuration::from_mins(90);
 const LINGER: SignedDuration = SignedDuration::from_mins(15);
 /// Écart entre deux regards au trafic ; un peu moins que cinq tours d'une minute.
 const PERIOD: SignedDuration = SignedDuration::from_secs(290);
-/// Attente après un échec.
-const RETRY: SignedDuration = SignedDuration::from_secs(110);
+/// Attente après un, deux, trois échecs d'affilée, puis davantage : un appel raté compte
+/// souvent dans la limite de Google.
+const RETRIES: [SignedDuration; 4] = [
+    SignedDuration::from_secs(110),
+    SignedDuration::from_mins(5),
+    SignedDuration::from_mins(15),
+    SignedDuration::from_mins(60),
+];
+/// Attente la plus longue quand l'arrivée approche.
+const PRESSED: SignedDuration = SignedDuration::from_mins(15);
+/// Délai avant l'arrivée où elle approche.
+const NEAR: SignedDuration = SignedDuration::from_hours(3);
+/// Appels de trajet par jour où le module se met à économiser, puis s'arrête de lui-même.
+/// Le mode d'emploi conseille une limite de 160 chez Google : le reste va aux questions.
+const SPARING: i64 = 100;
+pub const MOST: i64 = 150;
+/// Avance du suivi quand le module économise.
+const SHORT: SignedDuration = SignedDuration::from_mins(30);
 /// Délai avant l'arrivée où une première estimation devient utile.
 const AHEAD: SignedDuration = SignedDuration::from_hours(12);
 /// Durée supposée avant la première réponse.
@@ -156,9 +172,15 @@ pub struct Watch {
     pub drive: Option<(Drive, Timestamp)>,
     /// Dernier essai, réussi ou non.
     pub tried: Option<Timestamp>,
+    /// Échecs d'affilée.
+    pub failures: usize,
+    /// Vrai si aucune route n'y mène : redemander ne changerait rien.
+    pub unreachable: bool,
     /// Carte, et la route qu'elle montre.
     pub map: Option<String>,
     pub mapped: Option<String>,
+    /// Cartes demandées.
+    pub maps: u8,
     /// Vrai une fois la notification de départ envoyée.
     pub told: bool,
     /// Heure de départ annoncée par la notification de trafic.
@@ -181,22 +203,51 @@ impl Watch {
             .is_some_and(|leave| now >= leave - WATCH)
     }
 
-    /// Vrai s'il faut redemander le trafic à Google.
-    pub fn is_due(&self, trip: &Trip, margin: i64, now: Timestamp) -> bool {
+    /// Vrai s'il faut redemander le trafic à Google, après `calls` appels aujourd'hui.
+    pub fn is_due(&self, trip: &Trip, margin: i64, now: Timestamp, calls: i64) -> bool {
+        if self.unreachable || calls >= MOST {
+            return false;
+        }
+        let sparing = calls >= SPARING;
+        let left = trip.arrival.duration_since(now);
+        let rested = self
+            .tried
+            .is_none_or(|tried| now.duration_since(tried) >= self.wait(left));
         let Some((_, asked)) = &self.drive else {
-            return trip.arrival.duration_since(now) <= AHEAD
-                && self
-                    .tried
-                    .is_none_or(|tried| now.duration_since(tried) >= RETRY);
+            return rested && left <= if sparing { NEAR } else { AHEAD };
         };
+        let ahead = if sparing { SHORT } else { WATCH };
         let watched = self
             .leave(trip, margin)
-            .is_some_and(|leave| (leave - WATCH..=leave + LINGER).contains(&now));
-        watched
-            && now.duration_since(*asked) >= PERIOD
-            && self
-                .tried
-                .is_none_or(|tried| now.duration_since(tried) >= RETRY)
+            .is_some_and(|leave| (leave - ahead..=leave + LINGER).contains(&now));
+        watched && rested && now.duration_since(*asked) >= PERIOD
+    }
+
+    /// Retient une réponse de Google, ou son échec.
+    pub fn note<E>(&mut self, answer: Result<Option<Drive>, E>, now: Timestamp) {
+        self.tried = Some(now);
+        match answer {
+            Ok(Some(drive)) => {
+                self.drive = Some((drive, now));
+                self.failures = 0;
+            }
+            Ok(None) => self.unreachable = true,
+            // La dernière durée connue reste bonne à prendre.
+            Err(_) => self.failures += 1,
+        }
+    }
+
+    /// Attente depuis le dernier essai, à `left` de l'arrivée.
+    fn wait(&self, left: SignedDuration) -> SignedDuration {
+        let Some(rank) = self.failures.checked_sub(1) else {
+            return SignedDuration::ZERO;
+        };
+        let wait = RETRIES[rank.min(RETRIES.len() - 1)];
+        if left <= NEAR {
+            wait.min(PRESSED)
+        } else {
+            wait
+        }
     }
 
     /// Heure de départ à donner à Google, ou rien pour « maintenant ».
@@ -298,20 +349,22 @@ mod tests {
         let trip = trips(&[route(1, Days::WEEK, 540)], now, &toronto(), |_, _| false).remove(0);
         // Arrivée à 14 h UTC : rien à demander douze heures d'avance.
         let mut watch = Watch::default();
-        assert!(!watch.is_due(&trip, 10, at("2027-01-08T01:00:00Z")));
-        assert!(watch.is_due(&trip, 10, now));
+        assert!(!watch.is_due(&trip, 10, at("2027-01-08T01:00:00Z"), 0));
+        assert!(watch.is_due(&trip, 10, now, 0));
         watch.tried = Some(now);
-        assert!(!watch.is_due(&trip, 10, at("2027-01-08T06:01:00Z")));
-        assert!(watch.is_due(&trip, 10, at("2027-01-08T06:02:00Z")));
+        watch.failures = 1;
+        assert!(!watch.is_due(&trip, 10, at("2027-01-08T06:01:00Z"), 0));
+        assert!(watch.is_due(&trip, 10, at("2027-01-08T06:02:00Z"), 0));
+        watch.failures = 0;
         // 30 minutes et 10 de marge : départ à 13 h 20, suivi dès 11 h 50.
         watch.drive = drive(30, "2027-01-08T06:02:00Z");
         assert_eq!(watch.leave(&trip, 10), Some(at("2027-01-08T13:20:00Z")));
-        assert!(!watch.is_due(&trip, 10, at("2027-01-08T11:49:00Z")));
-        assert!(watch.is_due(&trip, 10, at("2027-01-08T11:50:00Z")));
+        assert!(!watch.is_due(&trip, 10, at("2027-01-08T11:49:00Z"), 0));
+        assert!(watch.is_due(&trip, 10, at("2027-01-08T11:50:00Z"), 0));
         watch.drive = drive(30, "2027-01-08T13:18:00Z");
-        assert!(!watch.is_due(&trip, 10, at("2027-01-08T13:21:00Z")));
-        assert!(watch.is_due(&trip, 10, at("2027-01-08T13:23:00Z")));
-        assert!(!watch.is_due(&trip, 10, at("2027-01-08T13:36:00Z")));
+        assert!(!watch.is_due(&trip, 10, at("2027-01-08T13:21:00Z"), 0));
+        assert!(watch.is_due(&trip, 10, at("2027-01-08T13:23:00Z"), 0));
+        assert!(!watch.is_due(&trip, 10, at("2027-01-08T13:36:00Z"), 0));
         assert!(watch.is_active(&trip, 10, at("2027-01-08T13:36:00Z")));
     }
 
@@ -325,5 +378,53 @@ mod tests {
             Some(at("2027-01-08T13:05:00Z"))
         );
         assert_eq!(watch.departure(&trip, 10, at("2027-01-08T13:04:00Z")), None);
+    }
+
+    /// Appels faits en suivant un trajet minute par minute, de 24 h avant l'arrivée à celle-ci.
+    fn count(answer: Option<i64>, before: i64) -> (i64, Option<Timestamp>) {
+        let start = at("2027-01-07T14:00:00Z");
+        let trip = trips(&[route(1, Days(1 << 4), 540)], start, &toronto(), |_, _| {
+            false
+        })
+        .remove(0);
+        let (mut watch, mut calls, mut last) = (Watch::default(), before, None);
+        for minute in 0..24 * 60 {
+            let now = start + SignedDuration::from_mins(minute);
+            if watch.is_due(&trip, 10, now, calls) {
+                calls += 1;
+                last = Some(now);
+                let found = answer.map(|minutes| Drive {
+                    seconds: minutes * 60,
+                    usual: minutes * 60,
+                    ..Drive::default()
+                });
+                watch.note(found.map(Some).ok_or(()), now);
+            }
+        }
+        (calls - before, last)
+    }
+
+    #[test]
+    fn menage_les_appels_a_google() {
+        // Un trajet ordinaire : une estimation, puis le suivi avant le départ.
+        assert_eq!(count(Some(30), 0).0, 23);
+        // En panne toute la journée, au lieu de 360.
+        let (calls, last) = count(None, 0);
+        assert!(calls <= 25, "{calls}");
+        // Il essaie encore à l'approche du départ.
+        assert!(last > Some(at("2027-01-08T13:30:00Z")));
+        // Passé cent appels, il ne suit plus que la dernière demi-heure ; puis plus rien.
+        assert!((8..=12).contains(&count(Some(30), SPARING).0));
+        assert_eq!(count(Some(30), MOST).0, 0);
+        assert_eq!(count(None, MOST - 3).0, 3);
+    }
+
+    #[test]
+    fn ne_redemande_pas_un_lieu_sans_route() {
+        let now = at("2027-01-08T06:00:00Z");
+        let trip = trips(&[route(1, Days::WEEK, 540)], now, &toronto(), |_, _| false).remove(0);
+        let mut watch = Watch::default();
+        watch.note(Ok::<_, ()>(None), now);
+        assert!(!watch.is_due(&trip, 10, at("2027-01-08T13:00:00Z"), 0));
     }
 }

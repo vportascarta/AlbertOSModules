@@ -158,7 +158,9 @@ pub fn next(trip: &Trip, watch: &Watch, moment: &Moment) -> Vec<Value> {
             "id": "next",
             "title": trip.route.name,
             "value": time(trip.arrival, zone),
-            "detail": if watch.tried.is_some() {
+            "detail": if watch.unreachable {
+                fill(tr("Heure d'arrivée, {day} ; aucune route en voiture"), &[("day", day)])
+            } else if watch.tried.is_some() {
                 fill(tr("Heure d'arrivée, {day} ; trafic inconnu"), &[("day", day)])
             } else {
                 fill(tr("Heure d'arrivée, {day}"), &[("day", day)])

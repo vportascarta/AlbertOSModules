@@ -39,8 +39,16 @@ const MAX_TEXT: usize = 200;
 /// Âge où redemander le lieu de la maison : Google ne permet pas de garder une position
 /// plus de trente jours.
 const HOME_AGE: SignedDuration = SignedDuration::from_hours(29 * 24);
-/// Attente de la tuile après une maison introuvable ou une clé refusée.
-const HOME_RETRY: SignedDuration = SignedDuration::from_mins(10);
+/// Attente de la tuile après un, deux, puis davantage d'échecs à situer la maison.
+const HOME_RETRIES: [SignedDuration; 3] = [
+    SignedDuration::from_mins(10),
+    SignedDuration::from_hours(1),
+    SignedDuration::from_hours(6),
+];
+/// Cartes d'un même départ : Google hésite parfois entre deux routes.
+const MAX_MAPS: u8 = 3;
+/// Fuseau de Google, dont les limites repartent à minuit.
+const GOOGLE_ZONE: &str = "America/Los_Angeles";
 /// Changement de l'heure de départ qui mérite de récrire la notification de trafic.
 const SHIFT: SignedDuration = SignedDuration::from_mins(5);
 
@@ -54,8 +62,8 @@ struct Settings {
 thread_local! {
     static SETTINGS: RefCell<Settings> = RefCell::default();
     static HOME: RefCell<Option<Place>> = const { RefCell::new(None) };
-    /// Dernier échec à situer la maison.
-    static LOST: RefCell<Option<(Timestamp, String)>> = const { RefCell::new(None) };
+    /// Dernier échec à situer la maison, et combien d'affilée.
+    static LOST: RefCell<Option<(Timestamp, String, usize)>> = const { RefCell::new(None) };
     static WATCHES: RefCell<BTreeMap<(i64, Date), Watch>> = const { RefCell::new(BTreeMap::new()) };
 }
 
@@ -295,10 +303,12 @@ fn home(insist: bool) -> Result<Place, String> {
     let home = if let Some(home) = store::home(&address, since)? {
         home
     } else {
-        if let Some((_, error)) =
-            recent.filter(|(when, _)| !insist && now.duration_since(*when) < HOME_RETRY)
-        {
-            return Err(error);
+        let failures = recent.as_ref().map_or(0, |(_, _, failures)| *failures);
+        if let Some((when, error, _)) = recent.filter(|_| !insist) {
+            let wait = HOME_RETRIES[failures.clamp(1, HOME_RETRIES.len()) - 1];
+            if now.duration_since(when) < wait {
+                return Err(error);
+            }
         }
         let found = google.locate(&address, None).and_then(|home| {
             if TimeZone::get(&home.zone).is_ok() {
@@ -313,7 +323,7 @@ fn home(insist: bool) -> Result<Place, String> {
                 home
             }
             Err(error) => {
-                LOST.set(Some((now, error.clone())));
+                LOST.set(Some((now, error.clone(), failures + 1)));
                 return Err(error);
             }
         }
@@ -326,6 +336,12 @@ fn home(insist: bool) -> Result<Place, String> {
 fn zone(home: &Place) -> TimeZone {
     // Vérifié quand la maison est trouvée.
     TimeZone::get(&home.zone).unwrap_or(TimeZone::UTC)
+}
+
+/// Jour de Google, sur lequel se comptent ses limites.
+fn today_at_google() -> Date {
+    let zone = TimeZone::get(GOOGLE_ZONE).unwrap_or(TimeZone::UTC);
+    Timestamp::now().to_zoned_datetime(zone).date()
 }
 
 fn is_home(text: &str) -> bool {
@@ -377,7 +393,11 @@ fn travel_time(args: &Value) -> Result<Reply, String> {
     };
     let from = resolve(origin.unwrap_or("home"))?;
     let to = resolve(destination)?;
-    let drive = google.drive(&from.id, &to.id, None)?;
+    // Une question passe toujours, mais compte dans la journée.
+    store::count_call(today_at_google())?;
+    let drive = google
+        .drive(&from.id, &to.id, None)?
+        .ok_or_else(|| tr("aucune route en voiture vers ce lieu").to_owned())?;
     let map = google.map(&drive.line, &google::ends(&drive.line));
     let zone = zone(&home);
     let moment = Moment {
@@ -566,23 +586,31 @@ fn tile(routes: &[Route], home: &Place) -> Result<Vec<Value>, String> {
     let zone = zone(home);
     let Settings { google, margin, .. } = settings();
     let trips = trips(routes, now, &zone)?;
+    let today = today_at_google();
+    let calls = store::calls(today)?;
     // Une fois passée, une notification de départ n'a plus lieu d'être.
     forget(|key| !trips.iter().any(|trip| trip.key() == *key));
     let mut watches = WATCHES.take();
     // Un seul trajet par tour : le module ne répond à personne pendant qu'il attend Google.
     let due = trips.iter().find(|trip| {
         let watch = watches.entry(trip.key()).or_default();
-        watch.is_due(trip, margin, now)
+        watch.is_due(trip, margin, now, calls)
     });
     if let Some(trip) = due {
-        look(
-            trip,
-            watches.entry(trip.key()).or_default(),
-            &google,
-            home,
-            margin,
-            now,
-        );
+        match store::count_call(today) {
+            Ok(()) => {
+                look(
+                    trip,
+                    watches.entry(trip.key()).or_default(),
+                    &google,
+                    home,
+                    margin,
+                    now,
+                );
+            }
+            // Sans compte, pas d'appel : la limite ne tiendrait plus.
+            Err(error) => log::write(&error),
+        }
     }
     for trip in &trips {
         if let Some(watch) = watches.get_mut(&trip.key()) {
@@ -626,11 +654,10 @@ fn look(
     let origin = trip.route.origin.as_ref();
     let origin = origin.map_or(&home.id, |origin| &origin.id);
     let departure = watch.departure(trip, margin, now);
-    watch.tried = Some(now);
-    // Un échec est au journal, et la dernière durée connue reste bonne à prendre.
-    if let Ok(drive) = google.drive(origin, &trip.route.destination.id, departure) {
-        watch.drive = Some((drive, now));
-    }
+    watch.note(
+        google.drive(origin, &trip.route.destination.id, departure),
+        now,
+    );
 }
 
 /// Dessine la carte une fois, puis seulement si Google propose une autre route.
@@ -638,7 +665,8 @@ fn draw(watch: &mut Watch, google: &Google) {
     let Some(drive) = watch.known().cloned() else {
         return;
     };
-    if watch.mapped.as_ref() != Some(&drive.road) {
+    if watch.maps < MAX_MAPS && watch.mapped.as_ref() != Some(&drive.road) {
+        watch.maps += 1;
         watch.map = google.map(&drive.line, &google::ends(&drive.line));
         watch.mapped = Some(drive.road);
     }

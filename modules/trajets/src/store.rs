@@ -21,6 +21,7 @@ pub fn open() -> Result<(), String> {
         "CREATE TABLE IF NOT EXISTS home (address TEXT PRIMARY KEY, place TEXT NOT NULL,
             latitude REAL NOT NULL, longitude REAL NOT NULL, zone TEXT NOT NULL,
             found INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS calls (day TEXT PRIMARY KEY, count INTEGER NOT NULL)",
     ] {
         run(sql, &[])?;
     }
@@ -160,6 +161,30 @@ pub fn finish(route: i64, date: Date) -> Result<(), String> {
     run(
         "INSERT OR IGNORE INTO done VALUES (?, ?)",
         &[Value::Integer(route), Value::Text(date.to_string())],
+    )
+    .map(drop)
+}
+
+/// Appels de trajet faits le jour `day`.
+pub fn calls(day: Date) -> Result<i64, String> {
+    let answer = run(
+        "SELECT count FROM calls WHERE day = ?",
+        &[Value::Text(day.to_string())],
+    )?;
+    let count = answer.rows.first().and_then(|row| integer(row.first()?));
+    Ok(count.unwrap_or(0))
+}
+
+/// Compte un appel de plus, et oublie les autres jours.
+pub fn count_call(day: Date) -> Result<(), String> {
+    let day = Value::Text(day.to_string());
+    run(
+        "DELETE FROM calls WHERE day <> ?",
+        std::slice::from_ref(&day),
+    )?;
+    run(
+        "INSERT INTO calls VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET count = count + 1",
+        &[day],
     )
     .map(drop)
 }

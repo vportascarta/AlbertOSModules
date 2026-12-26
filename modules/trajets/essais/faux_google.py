@@ -6,7 +6,8 @@
     albertos module /tmp/trajets.wasm --hote 127.0.0.1:8099 --reglage key=essai \
         --reglage home="12 rue Exemple" travel_time '{"destination":"bureau"}'
 
-Avec la clé « refus », Google refuse tout ; avec « sanscarte », il refuse la carte.
+Avec la clé « refus », Google refuse tout ; avec « sanscarte », il refuse la carte ; avec
+« sansroute », aucune route ne mène au lieu ; avec « panne », les trajets échouent.
 Un `save_route` suivi de `--geste skip:99:2026-01-01` rafraîchit la tuile tout de suite.
 Ne livre jamais un module compilé avec TRAJETS_ESSAI.
 """
@@ -96,8 +97,11 @@ class Google(BaseHTTPRequestHandler):
             self.answer(400, json.dumps({"error": error}).encode())
         elif self.path.endswith(":searchText"):
             self.answer(200, json.dumps(search(body)).encode())
+        elif self.headers["X-Goog-Api-Key"] == "panne":
+            self.answer(500, b"{}")
         else:
-            self.answer(200, json.dumps({"routes": [ROUTE]}).encode())
+            routes = [] if self.headers["X-Goog-Api-Key"] == "sansroute" else [ROUTE]
+            self.answer(200, json.dumps({"routes": routes} if routes else {}).encode())
 
 
 ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), Google).serve_forever()

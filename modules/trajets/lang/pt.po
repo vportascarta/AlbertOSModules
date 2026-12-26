@@ -121,6 +121,9 @@ msgstr "Hora de chegada desejada, HH:MM em 24 horas; pergunte se faltar"
 msgid "Heure d'arrivée, {day}"
 msgstr "Hora de chegada, {day}"
 
+msgid "Heure d'arrivée, {day} ; aucune route en voiture"
+msgstr "Hora de chegada, {day}; nenhuma rota de carro"
+
 msgid "Heure d'arrivée, {day} ; trafic inconnu"
 msgstr "Hora de chegada, {day}; trânsito desconhecido"
 
