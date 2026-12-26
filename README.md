@@ -15,8 +15,9 @@ https://albertos.nivtech.app
 | --- | --- |
 | [AlbertOSCore](https://github.com/vportascarta/AlbertOSCore) | Le programme, l'image et le contrat des modules |
 | `AlbertOSModules` | Celui-ci : les modules, leur guide et un exemple par langage |
+| https://albertos.nivtech.app | Le site, le guide d'utilisation et le magasin de modules |
 
-Garde-les dans le même dossier : les essais utilisent le vrai hôte du dépôt `AlbertOSCore`.
+Garde les deux dépôts dans le même dossier : les essais utilisent le vrai hôte du dépôt `AlbertOSCore`.
 
 ## Commencer
 
