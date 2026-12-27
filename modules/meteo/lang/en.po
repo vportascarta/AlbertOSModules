@@ -10,6 +10,9 @@ msgstr "% chance of precipitation."
 msgid " : "
 msgstr ": "
 
+msgid "Aucun radar météo ne couvre {place}."
+msgstr "No weather radar covers {place}."
+
 msgid "Aujourd'hui"
 msgstr "Today"
 
@@ -28,14 +31,17 @@ msgstr "Drizzle"
 msgid "Bruine verglaçante"
 msgstr "Freezing drizzle"
 
+msgid "Carte sous l'image radar"
+msgstr "Map under the radar image"
+
 msgid "Ciel"
 msgstr "Sky"
 
 msgid "Ciel dégagé"
 msgstr "Clear sky"
 
-msgid "Conditions actuelles et prévisions d'Open-Meteo."
-msgstr "Current conditions and forecasts from Open-Meteo."
+msgid "Conditions actuelles, prévisions et image radar."
+msgstr "Current conditions, forecasts and radar image."
 
 msgid "Conditions inconnues"
 msgstr "Unknown conditions"
@@ -52,11 +58,23 @@ msgstr "Sunday"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Gives the current weather and the forecast for the coming days. Without a city, uses the one of the home."
 
+msgid "Image radar"
+msgstr "Radar image"
+
 msgid "Jeudi"
 msgstr "Thursday"
 
 msgid "Jour"
 msgstr "Day"
+
+msgid "Le radar montre des précipitations à {km} km de {place}, rien plus près."
+msgstr "The radar shows precipitation {km} km from {place}, nothing closer."
+
+msgid "Le radar montre des précipitations à {place}."
+msgstr "The radar shows precipitation in {place}."
+
+msgid "Le radar ne montre aucune précipitation à moins de {km} km de {place}."
+msgstr "The radar shows no precipitation within {km} km of {place}."
 
 msgid "Lundi"
 msgstr "Monday"
@@ -66,6 +84,9 @@ msgstr "Tuesday"
 
 msgid "Mercredi"
 msgstr "Wednesday"
+
+msgid "Montre l'image radar des précipitations en ce moment, et dit à quelle distance elles sont. Sans ville, utilise celle de la maison."
+msgstr "Shows the radar image of precipitation right now, and tells how far away it is. Without a city, uses the one of the home."
 
 msgid "Météo"
 msgstr "Weather"
@@ -97,6 +118,9 @@ msgstr "Forecast"
 msgid "Samedi"
 msgstr "Saturday"
 
+msgid "Trouver la dernière image radar"
+msgstr "Find the latest radar image"
+
 msgid "Trouver une ville par son nom"
 msgstr "Find a city by name"
 
@@ -108,6 +132,12 @@ msgstr "City"
 
 msgid "Ville, seulement si la personne en nomme une"
 msgstr "City, only if the person names one"
+
+msgid "image radar absente"
+msgstr "radar image missing"
+
+msgid "image radar illisible"
+msgstr "unreadable radar image"
 
 msgid "indique une ville"
 msgstr "enter a city"

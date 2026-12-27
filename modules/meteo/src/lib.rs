@@ -1,4 +1,4 @@
-//! Météo actuelle et prévisions, par l'API publique d'Open-Meteo (sans clé).
+//! Météo actuelle et prévisions, par l'API publique d'Open-Meteo (sans clé), et image radar.
 
 #[allow(clippy::pedantic, reason = "code généré")]
 mod bindings {
@@ -9,10 +9,12 @@ mod traductions {
     include!(concat!(env!("OUT_DIR"), "/traductions.rs"));
 }
 
+mod radar;
+
 use std::cell::RefCell;
 use std::fmt::Write;
 
-use bindings::albertos::module::http;
+use bindings::albertos::module::{http, log};
 use bindings::exports::albertos::module::guest::{Guest, Reply};
 use serde_json::{Value, json};
 use traductions::{all, speak, tr};
@@ -41,10 +43,13 @@ impl Guest for Meteo {
             "id": "albertos.meteo",
             "name": all("Météo"),
             "version": env!("CARGO_PKG_VERSION"),
-            "description": all("Conditions actuelles et prévisions d'Open-Meteo."),
+            "description": all("Conditions actuelles, prévisions et image radar."),
             "hosts": [
                 { "host": "api.open-meteo.com", "why": all("Prévisions") },
                 { "host": "geocoding-api.open-meteo.com", "why": all("Trouver une ville par son nom") },
+                { "host": "api.rainviewer.com", "why": all("Trouver la dernière image radar") },
+                { "host": "tilecache.rainviewer.com", "why": all("Image radar") },
+                { "host": "ows.terrestris.de", "why": all("Carte sous l'image radar") },
             ],
             "settings": [
                 { "key": "city", "label": all("Ville"), "default": "Montréal" },
@@ -54,6 +59,16 @@ impl Guest for Meteo {
                 "name": "forecast",
                 "title": all("Prévisions"),
                 "description": all("Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "city": { "type": "string", "description": all("Ville, seulement si la personne en nomme une") }
+                    }
+                }
+            }, {
+                "name": "radar",
+                "title": "Radar",
+                "description": all("Montre l'image radar des précipitations en ce moment, et dit à quelle distance elles sont. Sans ville, utilise celle de la maison."),
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -80,12 +95,17 @@ impl Guest for Meteo {
         Ok(())
     }
 
-    fn call(_tool: String, args: String) -> Result<Reply, String> {
+    fn call(tool: String, args: String) -> Result<Reply, String> {
         let args = parse(&args)?;
         let place = match args["city"].as_str().map(str::trim) {
             Some(city) if !city.is_empty() => locate(city)?,
             _ => home()?,
         };
+        if tool == "radar" {
+            let (summary, widget) = radar::look(&place)?;
+            let widgets = Value::Array(vec![widget]).to_string();
+            return Ok(Reply { summary, widgets });
+        }
         let weather = fetch(&place)?;
         Ok(Reply {
             summary: summary(&place.name, &weather),
@@ -101,7 +121,13 @@ impl Guest for Meteo {
     fn refresh() -> Result<String, String> {
         let place = home()?;
         let weather = fetch(&place)?;
-        Ok(Value::Array(vec![now(&place.name, &weather), hours(&weather)]).to_string())
+        let mut widgets = vec![now(&place.name, &weather), hours(&weather), days(&weather)];
+        // Un radar en panne ne prive pas des prévisions.
+        match radar::look(&place) {
+            Ok((_, widget)) => widgets.push(widget),
+            Err(error) => log::write(&format!("Radar : {error}")),
+        }
+        Ok(Value::Array(widgets).to_string())
     }
 
     fn on_action(_id: String) -> Result<(), String> {

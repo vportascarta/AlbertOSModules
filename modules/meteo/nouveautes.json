@@ -1,4 +1,11 @@
 {
+  "0.3.0": {
+    "fr": ["Tes prévisions sur cinq jours restent affichées sur la page de repos.", "Une image radar montre les précipitations autour de ta ville, partout où un radar météo porte. Demande aussi « Montre-moi le radar ». Autorise ses trois nouvelles adresses pour la voir."],
+    "en": ["Your five-day forecast stays on the home page.", "A radar image shows precipitation around your city, wherever a weather radar reaches. You can also ask “Show me the radar”. Allow its three new addresses to see it."],
+    "es": ["Tu previsión a cinco días queda en la página de reposo.", "Una imagen de radar muestra las precipitaciones alrededor de tu ciudad, dondequiera que llegue un radar meteorológico. Pide también «Muéstrame el radar». Autoriza sus tres nuevas direcciones para verla."],
+    "it": ["Le previsioni a cinque giorni restano sulla pagina di riposo.", "Un'immagine radar mostra le precipitazioni intorno alla tua città, ovunque arrivi un radar meteo. Puoi anche chiedere «Mostrami il radar». Autorizza i suoi tre nuovi indirizzi per vederla."],
+    "pt": ["A previsão de cinco dias fica na página de repouso.", "Uma imagem de radar mostra as precipitações ao redor da sua cidade, onde quer que um radar meteorológico alcance. Peça também “Mostre o radar”. Autorize os três novos endereços para vê-la."]
+  },
   "0.2.0": {
     "fr": ["Le module suit le contrat v1.beta1 : il demande AlbertOS 0.11.0. Tes réglages restent."],
     "en": ["The module follows contract v1.beta1: it needs AlbertOS 0.11.0. Your settings stay."],

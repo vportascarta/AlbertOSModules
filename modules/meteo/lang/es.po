@@ -10,6 +10,9 @@ msgstr " % de probabilidad de precipitación."
 msgid " : "
 msgstr ": "
 
+msgid "Aucun radar météo ne couvre {place}."
+msgstr "Ningún radar meteorológico cubre {place}."
+
 msgid "Aujourd'hui"
 msgstr "Hoy"
 
@@ -28,14 +31,17 @@ msgstr "Llovizna"
 msgid "Bruine verglaçante"
 msgstr "Llovizna helada"
 
+msgid "Carte sous l'image radar"
+msgstr "Mapa bajo la imagen de radar"
+
 msgid "Ciel"
 msgstr "Cielo"
 
 msgid "Ciel dégagé"
 msgstr "Cielo despejado"
 
-msgid "Conditions actuelles et prévisions d'Open-Meteo."
-msgstr "Condiciones actuales y previsiones de Open-Meteo."
+msgid "Conditions actuelles, prévisions et image radar."
+msgstr "Condiciones actuales, previsión e imagen de radar."
 
 msgid "Conditions inconnues"
 msgstr "Condiciones desconocidas"
@@ -52,11 +58,23 @@ msgstr "Domingo"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Da el tiempo actual y la previsión de los próximos días. Sin ciudad, usa la de la casa."
 
+msgid "Image radar"
+msgstr "Imagen de radar"
+
 msgid "Jeudi"
 msgstr "Jueves"
 
 msgid "Jour"
 msgstr "Día"
+
+msgid "Le radar montre des précipitations à {km} km de {place}, rien plus près."
+msgstr "El radar muestra precipitaciones a {km} km de {place}, nada más cerca."
+
+msgid "Le radar montre des précipitations à {place}."
+msgstr "El radar muestra precipitaciones en {place}."
+
+msgid "Le radar ne montre aucune précipitation à moins de {km} km de {place}."
+msgstr "El radar no muestra ninguna precipitación a menos de {km} km de {place}."
 
 msgid "Lundi"
 msgstr "Lunes"
@@ -66,6 +84,9 @@ msgstr "Martes"
 
 msgid "Mercredi"
 msgstr "Miércoles"
+
+msgid "Montre l'image radar des précipitations en ce moment, et dit à quelle distance elles sont. Sans ville, utilise celle de la maison."
+msgstr "Muestra la imagen de radar de las precipitaciones en este momento y dice a qué distancia están. Sin ciudad, usa la de la casa."
 
 msgid "Météo"
 msgstr "Tiempo"
@@ -97,6 +118,9 @@ msgstr "Previsión"
 msgid "Samedi"
 msgstr "Sábado"
 
+msgid "Trouver la dernière image radar"
+msgstr "Encontrar la última imagen de radar"
+
 msgid "Trouver une ville par son nom"
 msgstr "Encontrar una ciudad por su nombre"
 
@@ -108,6 +132,12 @@ msgstr "Ciudad"
 
 msgid "Ville, seulement si la personne en nomme une"
 msgstr "Ciudad, solo si la persona nombra una"
+
+msgid "image radar absente"
+msgstr "falta la imagen de radar"
+
+msgid "image radar illisible"
+msgstr "imagen de radar ilegible"
 
 msgid "indique une ville"
 msgstr "indica una ciudad"

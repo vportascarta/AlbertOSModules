@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.3.0
+
+- Tes prévisions sur cinq jours restent affichées sur la page de repos.
+- Une image radar montre les précipitations autour de ta ville, partout où un radar météo porte. Demande aussi « Montre-moi le radar ». Autorise ses trois nouvelles adresses pour la voir.
+
 ## 0.2.0
 
 - Le module suit le contrat v1.beta1 : il demande AlbertOS 0.11.0. Tes réglages restent.

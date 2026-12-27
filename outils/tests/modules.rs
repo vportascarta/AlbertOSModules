@@ -55,12 +55,17 @@ struct Bench {
 
 impl Bench {
     fn with(module: &str, config: &Config) -> Self {
+        Self::within(Duration::from_millis(1_500), module, config)
+    }
+
+    /// Laisse `call` à chaque appel du module.
+    fn within(call: Duration, module: &str, config: &Config) -> Self {
         let folder = tempfile::tempdir().unwrap();
         let file = folder.path().join(module).with_extension("wasm");
         std::fs::copy(wasm(module), file).unwrap();
         let (sender, events) = mpsc::unbounded_channel();
         let limits = Limits {
-            call: Duration::from_millis(1_500),
+            call,
             restart: Duration::from_millis(50),
             ..Limits::default()
         };
@@ -98,27 +103,25 @@ impl Bench {
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "demande Internet"]
 async fn meteo_reelle() {
-    let bench = Bench::with(
+    // Le délai de l'appareil : le radar demande quatre images et listes à de vrais services.
+    let bench = Bench::within(
+        Limits::default().call,
         "meteo",
         &config(
             "meteo",
             &[
                 "api.open-meteo.com".to_owned(),
                 "geocoding-api.open-meteo.com".to_owned(),
+                "api.rainviewer.com".to_owned(),
+                "tilecache.rainviewer.com".to_owned(),
+                "ows.terrestris.de".to_owned(),
             ],
             &[("city", "Québec")],
         ),
     );
     bench.until(State::Running).await;
     let modules = &bench.modules;
-    let output = modules.call("meteo__forecast", &json!({})).await;
-    // Un appel réseau peut dépasser le délai court des tests : second essai.
-    let output = if let Ok(output) = output {
-        output
-    } else {
-        sleep(Duration::from_secs(1)).await;
-        modules.call("meteo__forecast", &json!({})).await.unwrap()
-    };
+    let output = modules.call("meteo__forecast", &json!({})).await.unwrap();
     assert_eq!(output.widgets.len(), 3);
     assert!(
         output.summary.starts_with("Québec maintenant"),
@@ -126,6 +129,9 @@ async fn meteo_reelle() {
         output.summary
     );
     println!("{}", output.summary);
+    let radar = modules.call("meteo__radar", &json!({})).await.unwrap();
+    assert_eq!(radar.widgets.len(), 1);
+    assert!(radar.summary.contains("Québec"), "{}", radar.summary);
 }
 
 #[tokio::test(flavor = "multi_thread")]
