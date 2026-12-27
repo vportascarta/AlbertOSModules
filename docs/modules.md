@@ -330,7 +330,7 @@ Deux petites fonctions suffisent, comme dans les trois modules d'exemple : `tr("
 | `controls` | `groups`, voir plus bas | `title` |
 | `image` | `alt`, `data` (PNG ou JPEG en base64) | `title` |
 
-Tout widget accepte aussi un **`id`**. La personne peut masquer ou déplacer chaque widget de la page de repos : son choix est noté sous cet `id`, ou sous le titre s'il n'y en a pas. Donne un `id` fixe à chaque widget de `refresh`, pour qu'un titre qui change, ou une autre langue, ne fasse pas oublier ce choix.
+Tout widget accepte aussi un **`id`**. La personne peut masquer chaque widget de la page de repos, le déplacer ou le ranger sur une autre page ; un widget nouveau arrive sur la première. Son choix est noté sous cet `id`, ou sous le titre s'il n'y en a pas. Donne un `id` fixe à chaque widget de `refresh`, pour qu'un titre qui change, ou une autre langue, ne fasse pas oublier ce choix.
 
 `tone` vaut `neutral`, `good`, `warning` ou `danger`.
 
