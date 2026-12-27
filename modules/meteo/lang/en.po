@@ -67,6 +67,9 @@ msgstr "Thursday"
 msgid "Jour"
 msgstr "Day"
 
+msgid "Large (environ 400 km autour)"
+msgstr "Wide (about 400 km around)"
+
 msgid "Le radar montre des précipitations à {km} km de {place}, rien plus près."
 msgstr "The radar shows precipitation {km} km from {place}, nothing closer."
 
@@ -112,8 +115,14 @@ msgstr "Freezing rain"
 msgid "Prochaines 24 heures"
 msgstr "Next 24 hours"
 
+msgid "Proche (environ 100 km autour)"
+msgstr "Near (about 100 km around)"
+
 msgid "Prévisions"
 msgstr "Forecast"
+
+msgid "Région (environ 200 km autour)"
+msgstr "Region (about 200 km around)"
 
 msgid "Samedi"
 msgstr "Saturday"
@@ -123,6 +132,9 @@ msgstr "Find the latest radar image"
 
 msgid "Trouver une ville par son nom"
 msgstr "Find a city by name"
+
+msgid "Très large (environ 800 km autour)"
+msgstr "Very wide (about 800 km around)"
 
 msgid "Vendredi"
 msgstr "Friday"
@@ -159,6 +171,9 @@ msgstr "city not found: "
 
 msgid "{hour} h"
 msgstr "{hour}:00"
+
+msgid "Étendue de la carte radar"
+msgstr "Radar map area"
 
 msgid "à"
 msgstr "to"

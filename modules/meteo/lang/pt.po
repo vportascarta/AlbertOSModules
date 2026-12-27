@@ -67,6 +67,9 @@ msgstr "Quinta-feira"
 msgid "Jour"
 msgstr "Dia"
 
+msgid "Large (environ 400 km autour)"
+msgstr "Ampla (cerca de 400 km ao redor)"
+
 msgid "Le radar montre des précipitations à {km} km de {place}, rien plus près."
 msgstr "O radar mostra precipitações a {km} km de {place}, nada mais perto."
 
@@ -112,8 +115,14 @@ msgstr "Chuva congelante"
 msgid "Prochaines 24 heures"
 msgstr "Próximas 24 horas"
 
+msgid "Proche (environ 100 km autour)"
+msgstr "Próxima (cerca de 100 km ao redor)"
+
 msgid "Prévisions"
 msgstr "Previsão"
+
+msgid "Région (environ 200 km autour)"
+msgstr "Região (cerca de 200 km ao redor)"
 
 msgid "Samedi"
 msgstr "Sábado"
@@ -123,6 +132,9 @@ msgstr "Encontrar a última imagem de radar"
 
 msgid "Trouver une ville par son nom"
 msgstr "Encontrar uma cidade pelo nome"
+
+msgid "Très large (environ 800 km autour)"
+msgstr "Muito ampla (cerca de 800 km ao redor)"
 
 msgid "Vendredi"
 msgstr "Sexta-feira"
@@ -159,6 +171,9 @@ msgstr "cidade não encontrada: "
 
 msgid "{hour} h"
 msgstr "{hour}h"
+
+msgid "Étendue de la carte radar"
+msgstr "Extensão do mapa de radar"
 
 msgid "à"
 msgstr "a"

@@ -259,9 +259,18 @@ Règles à connaître :
 
 **`database`** : `true` pour avoir une base de données. La personne le lit avant d'autoriser le module.
 
+**`theme`** : `true` pour recevoir les couleurs de l'écran, utiles seulement à un module qui dessine des images. `configure` reçoit alors un objet de plus, et le module est relancé quand la personne change de thème :
+
+```json
+"theme": { "dark": true, "canvas": "#0a1018", "surface": "#141d2a", "line": "#2b3a4f",
+           "text": "#e9eef5", "muted": "#a3b0c2", "accent": "#63a8ff" }
+```
+
+`surface` est le fond d'un widget, `canvas` celui de l'écran. Un AlbertOS d'avant la 0.14.0 ne l'envoie pas : prévois des couleurs par défaut, comme dans `modules/meteo/src/radar.rs`.
+
 **`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse.
 
-**`settings`** : `configure` les reçoit dans un objet JSON, tous en texte, avec `language` en plus.
+**`settings`** : `configure` les reçoit dans un objet JSON, tous en texte, avec `language` en plus, et `theme` si le module le demande.
 
 | `kind` | Champ affiché | Valeur reçue |
 | --- | --- | --- |
@@ -550,6 +559,7 @@ La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la desc
 | `--geste ID` | Touche un bouton après l'outil |
 | `--attendre SECONDES` | Laisse vivre le module, pour un WebSocket ou une tuile |
 | `--langue CODE` | Langue du module, comme `en` ; sinon celle du système |
+| `--theme NOM` | Thème de couleurs, donné au module et à l'image, comme `clair` ou `foret` ; sinon `ocean` |
 | `--image FICHIER.png` | Dessine les widgets en 1280 × 720 |
 | `--petit` | Dessine en 800 × 480 |
 

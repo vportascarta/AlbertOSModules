@@ -14,13 +14,14 @@ Ognuna ha il suo riquadro sulla pagina di riposo; puoi nascondere quelli che non
 
 ## Il radar
 
-Mostra circa 200 km intorno alla città, segnata da un punto rosso. Gli echi più deboli sono pallidi: spesso non raggiungono il suolo. Dove non arriva nessun radar meteo, il riquadro lo dice.
+Mostra i dintorni della città, segnata da un punto. La mappa prende i colori del tuo tema, da AlbertOS 0.14.0. Gli echi più deboli sono pallidi: spesso non raggiungono il suolo. Dove non arriva nessun radar meteo, il riquadro lo dice.
 
 RainViewer è gratuito per uso personale o educativo. Mappa: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, © Natural Earth Data, © GEBCO, © [terrestris](https://www.terrestris.de/).
 
 ## Impostazioni
 
 - **Città:** quella della pagina di riposo, e delle domande in cui non ne nomini nessuna.
+- **Estensione della mappa radar:** da vicina (circa 100 km intorno alla città) a molto ampia (circa 800 km).
 
 ## I tuoi dati
 

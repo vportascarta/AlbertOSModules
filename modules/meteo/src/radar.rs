@@ -14,16 +14,63 @@ use crate::{Place, get};
 /// Côté des images, en pixels.
 const SIDE: u16 = 512;
 const SIZE: usize = SIDE as usize;
-/// Agrandissement : la carte montre environ 200 km autour de la ville. `RainViewer` s'arrête à 7.
-const ZOOM: u32 = 6;
 /// Rayon de la Terre dans la projection des cartes, en mètres.
 const RADIUS: f64 = 6_378_137.0;
 /// Opacité à partir de laquelle un écho compte : plus bas, la palette de `RainViewer` montre
 /// des échos si faibles que rien n'atteint souvent le sol.
 const STRONG: u8 = 200;
 
+/// Teinte de la terre sur la carte d'origine, retirée partout.
+const LAND: u8 = 15;
+
 /// Pixels d'une image, en rouge, vert, bleu et opacité.
 type Pixels = Vec<[u8; 4]>;
+
+/// Allure de la carte, d'après les réglages et le thème de l'appareil.
+#[derive(Clone, Copy)]
+pub struct Style {
+    /// Agrandissement : chaque pas divise l'étendue par deux. `RainViewer` s'arrête à 7.
+    zoom: u32,
+    dark: bool,
+    surface: [u8; 3],
+    text: [u8; 3],
+    accent: [u8; 3],
+}
+
+impl Style {
+    /// Lit les réglages ; un AlbertOS d'avant la 0.14.0 ne donne pas son thème, et la carte
+    /// prend alors les couleurs d'un appareil neuf.
+    pub fn read(config: &Value) -> Self {
+        let theme = &config["theme"];
+        let color = |name: &str, default| theme[name].as_str().and_then(hex).unwrap_or(default);
+        Self {
+            zoom: match config["map"].as_str() {
+                Some("near") => 7,
+                Some("wide") => 5,
+                Some("continent") => 4,
+                _ => 6,
+            },
+            dark: theme["dark"].as_bool().unwrap_or(true),
+            surface: color("surface", [0x14, 0x1d, 0x2a]),
+            text: color("text", [0xe9, 0xee, 0xf5]),
+            accent: color("accent", [0x63, 0xa8, 0xff]),
+        }
+    }
+
+    /// Largeur de la zone montrée, en mètres de la projection.
+    fn width(self) -> f64 {
+        TAU * RADIUS / f64::from(1_u32 << self.zoom)
+    }
+}
+
+/// Lit une couleur `#rrggbb`.
+fn hex(text: &str) -> Option<[u8; 3]> {
+    let value = u32::from_str_radix(text.strip_prefix('#')?, 16).ok()?;
+    let [0, r, g, b] = value.to_be_bytes() else {
+        return None;
+    };
+    Some([r, g, b])
+}
 
 /// Ce qui ne change pas pour un lieu : sa carte, absente là où aucun radar ne porte.
 #[derive(Clone)]
@@ -39,17 +86,17 @@ thread_local! {
 }
 
 /// Phrase pour le modèle et widget du radar autour de `place`.
-pub fn look(place: &Place) -> Result<(String, Value), String> {
-    let Some(mut picture) = ground(place)? else {
+pub fn look(place: &Place, style: Style) -> Result<(String, Value), String> {
+    let Some(mut picture) = ground(place, style)? else {
         let text = tr("Aucun radar météo ne couvre {place}.").replace("{place}", &place.name);
         let widget = json!({ "type": "text", "id": "radar", "title": "Radar", "body": text });
         return Ok((text, widget));
     };
     let frames = get("https://api.rainviewer.com/public/weather-maps.json")?;
     let path = latest(&frames).ok_or_else(|| tr("image radar absente").to_owned())?;
-    let echoes = fetch(&tile(path, place, "2/1_1"))?;
-    let text = describe(place, &echoes);
-    draw(&mut picture, &echoes);
+    let echoes = fetch(&tile(path, place, style, "2/1_1"))?;
+    let text = describe(place, style, &echoes);
+    draw(&mut picture, &echoes, style);
     let widget = json!({
         "type": "image",
         "id": "radar",
@@ -61,8 +108,8 @@ pub fn look(place: &Place) -> Result<(String, Value), String> {
     Ok((text, widget))
 }
 
-/// Carte pâlie du lieu, ou rien si aucun radar ne le couvre.
-fn ground(place: &Place) -> Result<Option<Pixels>, String> {
+/// Carte du lieu aux couleurs du thème, ou rien si aucun radar ne le couvre.
+fn ground(place: &Place, style: Style) -> Result<Option<Pixels>, String> {
     let known = GROUND.with_borrow(|ground| {
         let same = ground.as_ref().filter(|ground| {
             (ground.latitude, ground.longitude) == (place.latitude, place.longitude)
@@ -73,10 +120,12 @@ fn ground(place: &Place) -> Result<Option<Pixels>, String> {
         return Ok(map);
     }
     // Le masque est noir là où aucun radar ne porte, transparent ailleurs.
-    let mask = fetch(&tile("/v2/coverage/0", place, "0/0_0"))?;
+    let mask = fetch(&tile("/v2/coverage/0", place, style, "0/0_0"))?;
     let map = if mask[SIZE / 2 * SIZE + SIZE / 2][3] == 0 {
-        let mut map = fetch(&map_url(place))?;
-        map.iter_mut().for_each(fade);
+        let mut map = fetch(&map_url(place, style))?;
+        for pixel in &mut map {
+            *pixel = paint(*pixel, style);
+        }
         Some(map)
     } else {
         None
@@ -90,18 +139,18 @@ fn ground(place: &Place) -> Result<Option<Pixels>, String> {
 }
 
 /// Adresse d'une image de `RainViewer` centrée sur le lieu.
-fn tile(path: &str, place: &Place, style: &str) -> String {
+fn tile(path: &str, place: &Place, style: Style, palette: &str) -> String {
     format!(
-        "https://tilecache.rainviewer.com{path}/{SIZE}/{ZOOM}/{:.4}/{:.4}/{style}.png",
-        place.latitude, place.longitude
+        "https://tilecache.rainviewer.com{path}/{SIZE}/{}/{:.4}/{:.4}/{palette}.png",
+        style.zoom, place.latitude, place.longitude
     )
 }
 
 /// Adresse de la carte qui couvre exactement la même zone.
-fn map_url(place: &Place) -> String {
+fn map_url(place: &Place, style: Style) -> String {
     let x = place.longitude.to_radians() * RADIUS;
     let y = place.latitude.to_radians().tan().asinh() * RADIUS;
-    let half = TAU * RADIUS / f64::from(1_u32 << ZOOM) / 2.0;
+    let half = style.width() / 2.0;
     format!(
         "https://ows.terrestris.de/osm/service?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap\
          &LAYERS=OSM-WMS&STYLES=&SRS=EPSG:3857&BBOX={:.0},{:.0},{:.0},{:.0}\
@@ -168,27 +217,44 @@ fn mix(under: u8, over: u8, share: u8) -> u8 {
     u8::try_from((under * (255 - share) + over * share) / 255).unwrap_or(u8::MAX)
 }
 
-/// Pâlit la carte et lui retire ses couleurs, pour que le radar ressorte.
-fn fade(pixel: &mut [u8; 4]) {
-    let [r, g, b, _] = *pixel;
-    let sum = 3 * u32::from(r) + 6 * u32::from(g) + u32::from(b);
-    let grey = u8::try_from(sum / 10).unwrap_or(u8::MAX);
-    *pixel = [r, g, b, u8::MAX].map(|channel| mix(mix(channel, grey, 190), u8::MAX, 90));
+/// Repeint un pixel de la carte aux couleurs du thème : la terre prend le fond d'une carte
+/// de l'écran, l'eau y ajoute un peu de la couleur principale, les noms et les routes
+/// prennent celle du texte.
+fn paint([r, g, b, _]: [u8; 4], style: Style) -> [u8; 4] {
+    // Les noms de villes sont bleus aussi, mais avec autant de rouge que de vert.
+    let (over, share) = if b > r.saturating_add(12) && g > r.saturating_add(3) {
+        (style.accent, 60)
+    } else {
+        let most = r.max(g).max(b);
+        // Un trait se voit parce qu'il est foncé, ou parce qu'il est coloré.
+        let ink = if b > r {
+            u8::MAX - r
+        } else {
+            (u8::MAX - most).max((most - g.min(b)) / 3)
+        };
+        // La terre n'est pas tout à fait blanche : sans cela, elle serait grise.
+        (style.text, ink.saturating_sub(LAND))
+    };
+    let channel = |rank: usize| mix(style.surface[rank], over[rank], share);
+    [channel(0), channel(1), channel(2), u8::MAX]
 }
 
 /// Pose les échos sur la carte, puis un point sur la ville, au centre.
-fn draw(picture: &mut Pixels, echoes: &[[u8; 4]]) {
+fn draw(picture: &mut Pixels, echoes: &[[u8; 4]], style: Style) {
+    // Les bleus foncés de la pluie se perdraient sur un fond sombre.
+    let lift = if style.dark { 80 } else { 0 };
     for (under, &[r, g, b, alpha]) in picture.iter_mut().zip(echoes) {
         // La carte reste lisible sous la pluie.
         let share = mix(0, alpha, 210);
         for (channel, over) in under.iter_mut().zip([r, g, b]) {
-            *channel = mix(*channel, over, share);
+            *channel = mix(*channel, mix(over, u8::MAX, lift), share);
         }
     }
+    let opaque = |[r, g, b]: [u8; 3]| [r, g, b, u8::MAX];
     for (index, pixel) in picture.iter_mut().enumerate() {
         match from_center(index) {
-            0..=25 => *pixel = [200, 20, 40, u8::MAX],
-            26..=52 => *pixel = [u8::MAX; 4],
+            0..=25 => *pixel = opaque(style.text),
+            26..=52 => *pixel = opaque(style.surface),
             _ => {}
         }
     }
@@ -201,7 +267,7 @@ fn from_center(index: usize) -> u32 {
 }
 
 /// Dit où sont les précipitations les plus proches.
-fn describe(place: &Place, echoes: &[[u8; 4]]) -> String {
+fn describe(place: &Place, style: Style, echoes: &[[u8; 4]]) -> String {
     let strong = |index: usize| echoes.get(index).is_some_and(|echo| echo[3] >= STRONG);
     // Un écho isolé est un parasite : ses quatre voisins doivent en être aussi.
     let nearest = (SIZE..SIZE * (SIZE - 1))
@@ -212,10 +278,7 @@ fn describe(place: &Place, echoes: &[[u8; 4]]) -> String {
         })
         .map(from_center)
         .min();
-    let pixel = TAU * RADIUS * place.latitude.to_radians().cos()
-        / f64::from(1_u32 << ZOOM)
-        / f64::from(SIDE)
-        / 1000.0;
+    let pixel = style.width() * place.latitude.to_radians().cos() / f64::from(SIDE) / 1000.0;
     let kilometres = |squared: u32| f64::from(squared).sqrt() * pixel;
     let (text, distance) = match nearest.map(kilometres) {
         Some(distance) if distance < 5.0 => {
@@ -266,6 +329,11 @@ mod tests {
         }
     }
 
+    /// Allure sans réglage ni thème.
+    fn style() -> Style {
+        Style::read(&json!({}))
+    }
+
     /// Un carré de pluie de 9 pixels de côté, à `right` pixels à droite du centre.
     fn rain(right: usize) -> Pixels {
         let mut echoes = vec![CLEAR; SIZE * SIZE];
@@ -280,19 +348,19 @@ mod tests {
     fn dit_ou_il_pleut() {
         let place = montreal();
         assert_eq!(
-            describe(&place, &rain(0)),
+            describe(&place, style(), &rain(0)),
             "Le radar montre des précipitations à Montréal."
         );
         // Le premier pixel entouré est à 101 pixels, de 0,857 km chacun.
         assert_eq!(
-            describe(&place, &rain(100)),
+            describe(&place, style(), &rain(100)),
             "Le radar montre des précipitations à 87 km de Montréal, rien plus près."
         );
         let mut noise = vec![CLEAR; SIZE * SIZE];
         noise[SIZE * SIZE / 2] = RAIN;
         noise[..SIZE * 100].fill([214, 200, 143, 170]);
         assert_eq!(
-            describe(&place, &noise),
+            describe(&place, style(), &noise),
             "Le radar ne montre aucune précipitation à moins de 219 km de Montréal."
         );
     }
@@ -300,25 +368,54 @@ mod tests {
     #[test]
     fn dessine_et_relit() {
         let mut picture = vec![[u8::MAX; 4]; SIZE * SIZE];
-        draw(&mut picture, &rain(100));
+        draw(&mut picture, &rain(100), style());
         let again = decode(&encode(&picture).unwrap()).unwrap();
         assert_eq!(again, picture);
         assert_eq!(again[0], [u8::MAX; 4]);
-        assert_eq!(again[SIZE / 2 * SIZE + SIZE / 2], [200, 20, 40, 255]);
-        assert!(again[SIZE / 2 * SIZE + SIZE / 2 + 104][0] < 60);
+        assert_eq!(again[SIZE / 2 * SIZE + SIZE / 2], [0xe9, 0xee, 0xf5, 255]);
+        assert!(again[SIZE / 2 * SIZE + SIZE / 2 + 104][0] < 130);
         assert!(decode(b"<ServiceException>").is_err());
     }
 
     #[test]
     fn adresses() {
         assert_eq!(
-            tile("/v2/radar/abc", &montreal(), "2/1_1"),
+            tile("/v2/radar/abc", &montreal(), style(), "2/1_1"),
             "https://tilecache.rainviewer.com/v2/radar/abc/512/6/45.5000/-73.5700/2/1_1.png"
         );
-        assert!(map_url(&montreal()).contains("BBOX=-8502861,5387497,-7876689,6013669&"));
+        assert!(map_url(&montreal(), style()).contains("BBOX=-8502861,5387497,-7876689,6013669&"));
         let frames = json!({ "radar": { "past": [{ "path": "/a" }, { "path": "/b" }] } });
         assert_eq!(latest(&frames), Some("/b"));
         assert_eq!(latest(&json!({})), None);
+    }
+
+    #[test]
+    fn suit_les_reglages_et_le_theme() {
+        let read = |map: &str| {
+            Style::read(&json!({ "map": map, "theme": {
+            "dark": false, "surface": "#ffffff", "text": "#17202c", "accent": "#1d62d1",
+        } }))
+        };
+        assert_eq!(
+            ["near", "region", "wide", "continent", ""].map(|map| read(map).zoom),
+            [7, 6, 5, 4, 6]
+        );
+        let light = read("wide");
+        // Fond blanc d'un nom, son encre noire, puis la mer.
+        assert_eq!(paint([255; 4], light), [255; 4]);
+        assert!(
+            paint([0, 0, 51, 255], light)[..3]
+                .iter()
+                .all(|&channel| channel < 60)
+        );
+        let sea = paint([20, 60, 120, 255], light);
+        assert!(sea[2] > sea[0] && sea[0] > 180, "{sea:?}");
+        assert_eq!(paint([255; 4], style()), [0x14, 0x1d, 0x2a, 255]);
+        assert_eq!(hex("#0a1018"), Some([10, 16, 24]));
+        assert_eq!([hex("0a1018"), hex("#ff0a1018"), hex("#rouge")], [None; 3]);
+        // Deux fois plus large, la carte voit deux fois plus loin.
+        let clear = vec![CLEAR; SIZE * SIZE];
+        assert!(describe(&montreal(), light, &clear).contains("439 km"));
     }
 
     #[test]

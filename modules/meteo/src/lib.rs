@@ -11,7 +11,7 @@ mod traductions {
 
 mod radar;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::fmt::Write;
 
 use bindings::albertos::module::{http, log};
@@ -53,7 +53,18 @@ impl Guest for Meteo {
             ],
             "settings": [
                 { "key": "city", "label": all("Ville"), "default": "Montréal" },
+                {
+                    "key": "map", "label": all("Étendue de la carte radar"), "kind": "choice",
+                    "default": "region",
+                    "options": [
+                        { "value": "near", "label": all("Proche (environ 100 km autour)") },
+                        { "value": "region", "label": all("Région (environ 200 km autour)") },
+                        { "value": "wide", "label": all("Large (environ 400 km autour)") },
+                        { "value": "continent", "label": all("Très large (environ 800 km autour)") },
+                    ],
+                },
             ],
+            "theme": true,
             "refresh_seconds": 900,
             "tools": [{
                 "name": "forecast",
@@ -85,6 +96,7 @@ impl Guest for Meteo {
         let language = config["language"].as_str().unwrap_or("fr").to_owned();
         speak(&language);
         LANGUAGE.set(language);
+        STYLE.set(Some(radar::Style::read(&config)));
         let name = config["city"].as_str().unwrap_or_default().trim();
         if name.is_empty() {
             return Err(tr("indique une ville").to_owned());
@@ -102,7 +114,7 @@ impl Guest for Meteo {
             _ => home()?,
         };
         if tool == "radar" {
-            let (summary, widget) = radar::look(&place)?;
+            let (summary, widget) = radar::look(&place, style())?;
             let widgets = Value::Array(vec![widget]).to_string();
             return Ok(Reply { summary, widgets });
         }
@@ -123,7 +135,7 @@ impl Guest for Meteo {
         let weather = fetch(&place)?;
         let mut widgets = vec![now(&place.name, &weather), hours(&weather), days(&weather)];
         // Un radar en panne ne prive pas des prévisions.
-        match radar::look(&place) {
+        match radar::look(&place, style()) {
             Ok((_, widget)) => widgets.push(widget),
             Err(error) => log::write(&format!("Radar : {error}")),
         }
@@ -147,6 +159,13 @@ thread_local! {
     /// Langue des noms de lieux ; le service en connaît plus que ce module.
     static LANGUAGE: RefCell<String> = RefCell::new("fr".to_owned());
     static CITY: RefCell<String> = const { RefCell::new(String::new()) };
+    static STYLE: Cell<Option<radar::Style>> = const { Cell::new(None) };
+}
+
+fn style() -> radar::Style {
+    STYLE
+        .get()
+        .unwrap_or_else(|| radar::Style::read(&Value::Null))
 }
 
 fn parse(json: &str) -> Result<Value, String> {

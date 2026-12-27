@@ -14,13 +14,14 @@ Each has its own tile on the home page; you can hide the ones you don't want.
 
 ## The radar
 
-It shows about 200 km around the city, marked with a red dot. The weakest echoes are pale: they often don't reach the ground. Where no weather radar reaches, the tile says so.
+It shows the area around the city, marked with a dot. The map takes the colors of your theme, from AlbertOS 0.14.0 on. The weakest echoes are pale: they often don't reach the ground. Where no weather radar reaches, the tile says so.
 
 RainViewer is free for personal or educational use. Map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, © Natural Earth Data, © GEBCO, © [terrestris](https://www.terrestris.de/).
 
 ## Settings
 
 - **City:** the one on the home page, and for questions where you don't name any.
+- **Radar map area:** from near (about 100 km around the city) to very wide (about 800 km).
 
 ## Your data
 

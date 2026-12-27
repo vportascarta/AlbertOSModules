@@ -14,13 +14,14 @@ Cada una tiene su recuadro en la página de reposo; puedes ocultar los que no qu
 
 ## El radar
 
-Muestra unos 200 km alrededor de la ciudad, marcada con un punto rojo. Los ecos más débiles son pálidos: a menudo no llegan al suelo. Donde no llega ningún radar meteorológico, el recuadro lo dice.
+Muestra los alrededores de la ciudad, marcada con un punto. El mapa toma los colores de tu tema, a partir de AlbertOS 0.14.0. Los ecos más débiles son pálidos: a menudo no llegan al suelo. Donde no llega ningún radar meteorológico, el recuadro lo dice.
 
 RainViewer es gratuito para uso personal o educativo. Mapa: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, © Natural Earth Data, © GEBCO, © [terrestris](https://www.terrestris.de/).
 
 ## Ajustes
 
 - **Ciudad:** la de la página de reposo, y la de las preguntas en las que no nombras ninguna.
+- **Extensión del mapa de radar:** de cercana (unos 100 km alrededor de la ciudad) a muy amplia (unos 800 km).
 
 ## Tus datos
 

@@ -67,6 +67,9 @@ msgstr "Jeudi"
 msgid "Jour"
 msgstr "Jour"
 
+msgid "Large (environ 400 km autour)"
+msgstr "Large (environ 400 km autour)"
+
 msgid "Le radar montre des précipitations à {km} km de {place}, rien plus près."
 msgstr "Le radar montre des précipitations à {km} km de {place}, rien plus près."
 
@@ -112,8 +115,14 @@ msgstr "Pluie verglaçante"
 msgid "Prochaines 24 heures"
 msgstr "Prochaines 24 heures"
 
+msgid "Proche (environ 100 km autour)"
+msgstr "Proche (environ 100 km autour)"
+
 msgid "Prévisions"
 msgstr "Prévisions"
+
+msgid "Région (environ 200 km autour)"
+msgstr "Région (environ 200 km autour)"
 
 msgid "Samedi"
 msgstr "Samedi"
@@ -123,6 +132,9 @@ msgstr "Trouver la dernière image radar"
 
 msgid "Trouver une ville par son nom"
 msgstr "Trouver une ville par son nom"
+
+msgid "Très large (environ 800 km autour)"
+msgstr "Très large (environ 800 km autour)"
 
 msgid "Vendredi"
 msgstr "Vendredi"
@@ -159,6 +171,9 @@ msgstr "ville introuvable : "
 
 msgid "{hour} h"
 msgstr "{hour} h"
+
+msgid "Étendue de la carte radar"
+msgstr "Étendue de la carte radar"
 
 msgid "à"
 msgstr "à"

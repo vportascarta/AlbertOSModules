@@ -14,13 +14,14 @@ Chacune a sa tuile sur la page de repos ; tu peux masquer celles que tu ne veux 
 
 ## Le radar
 
-Il montre environ 200 km autour de la ville, marquée d'un point rouge. Les échos les plus faibles sont pâles : ils n'atteignent souvent pas le sol. Là où aucun radar météo ne porte, la tuile le dit.
+Il montre les environs de la ville, marquée d'un point. La carte prend les couleurs de ton thème, à partir d'AlbertOS 0.14.0. Les échos les plus faibles sont pâles : ils n'atteignent souvent pas le sol. Là où aucun radar météo ne porte, la tuile le dit.
 
 RainViewer est gratuit pour un usage personnel ou éducatif. Carte : © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, © Natural Earth Data, © GEBCO, © [terrestris](https://www.terrestris.de/).
 
 ## Réglages
 
 - **Ville :** celle de la page de repos, et des questions où tu n'en nommes aucune.
+- **Étendue de la carte radar :** de proche (environ 100 km autour de la ville) à très large (environ 800 km).
 
 ## Tes données
 

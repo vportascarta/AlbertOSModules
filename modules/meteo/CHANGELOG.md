@@ -6,6 +6,7 @@
 
 - Tes prévisions sur cinq jours restent affichées sur la page de repos.
 - Une image radar montre les précipitations autour de ta ville, partout où un radar météo porte. Demande aussi « Montre-moi le radar ». Autorise ses trois nouvelles adresses pour la voir.
+- Le réglage « Étendue de la carte radar » choisit ce qu’elle montre, de 100 à 800 km autour de ta ville. À partir d’AlbertOS 0.14.0, elle prend les couleurs de ton thème.
 
 ## 0.2.0
 
