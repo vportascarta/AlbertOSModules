@@ -2,6 +2,10 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.3.1
+
+- Sur un thème clair, les nuages, la pluie et la neige de la carte radar se détachent bien du fond.
+
 ## 0.3.0
 
 - Tes prévisions sur cinq jours restent affichées sur la page de repos.

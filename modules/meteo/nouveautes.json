@@ -1,4 +1,11 @@
 {
+  "0.3.1": {
+    "fr": ["Sur un thème clair, les nuages, la pluie et la neige de la carte radar se détachent bien du fond."],
+    "en": ["On a light theme, the clouds, rain and snow of the radar map stand out clearly from the background."],
+    "es": ["En un tema claro, las nubes, la lluvia y la nieve del mapa de radar se distinguen bien del fondo."],
+    "it": ["Con un tema chiaro, le nuvole, la pioggia e la neve della mappa radar si distinguono bene dallo sfondo."],
+    "pt": ["Em um tema claro, as nuvens, a chuva e a neve do mapa de radar se destacam bem do fundo."]
+  },
   "0.3.0": {
     "fr": ["Tes prévisions sur cinq jours restent affichées sur la page de repos.", "Une image radar montre les précipitations autour de ta ville, partout où un radar météo porte. Demande aussi « Montre-moi le radar ». Autorise ses trois nouvelles adresses pour la voir.", "Le réglage « Étendue de la carte radar » choisit ce qu’elle montre, de 100 à 800 km autour de ta ville. À partir d’AlbertOS 0.14.0, elle prend les couleurs de ton thème."],
     "en": ["Your five-day forecast stays on the home page.", "A radar image shows precipitation around your city, wherever a weather radar reaches. You can also ask “Show me the radar”. Allow its three new addresses to see it.", "The “Radar map area” setting chooses what it shows, from 100 to 800 km around your city. From AlbertOS 0.14.0 on, it takes the colors of your theme."],

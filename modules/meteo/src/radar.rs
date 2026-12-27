@@ -239,15 +239,28 @@ fn paint([r, g, b, _]: [u8; 4], style: Style) -> [u8; 4] {
     [channel(0), channel(1), channel(2), u8::MAX]
 }
 
+/// Couleur d'un écho, assez différente du fond pour s'y voir.
+fn tint([r, g, b, alpha]: [u8; 4], style: Style) -> [u8; 3] {
+    let color = [r, g, b];
+    if style.dark {
+        // Les bleus foncés de la pluie s'y perdraient.
+        color.map(|channel| mix(channel, u8::MAX, 80))
+    } else if alpha < STRONG && b <= r {
+        // Les nuages, beige pâle, deviennent gris bleu.
+        color.map(|channel| u8::MAX - channel)
+    } else {
+        // La neige, bleu très pâle, garde sa teinte : inversée, elle serait rouge.
+        color.map(|channel| mix(channel, 0, if alpha < STRONG { 90 } else { 30 }))
+    }
+}
+
 /// Pose les échos sur la carte, puis un point sur la ville, au centre.
 fn draw(picture: &mut Pixels, echoes: &[[u8; 4]], style: Style) {
-    // Les bleus foncés de la pluie se perdraient sur un fond sombre.
-    let lift = if style.dark { 80 } else { 0 };
     for (under, &[r, g, b, alpha]) in picture.iter_mut().zip(echoes) {
         // La carte reste lisible sous la pluie.
         let share = mix(0, alpha, 210);
-        for (channel, over) in under.iter_mut().zip([r, g, b]) {
-            *channel = mix(*channel, mix(over, u8::MAX, lift), share);
+        for (channel, over) in under.iter_mut().zip(tint([r, g, b, alpha], style)) {
+            *channel = mix(*channel, over, share);
         }
     }
     let opaque = |[r, g, b]: [u8; 3]| [r, g, b, u8::MAX];
@@ -416,6 +429,29 @@ mod tests {
         // Deux fois plus large, la carte voit deux fois plus loin.
         let clear = vec![CLEAR; SIZE * SIZE];
         assert!(describe(&montreal(), light, &clear).contains("439 km"));
+    }
+
+    #[test]
+    fn les_nuages_se_voient_sur_chaque_fond() {
+        let light = Style::read(&json!({ "theme": { "dark": false, "surface": "#ffffff" } }));
+        // Nuage, neige faible, neige et pluie de la palette de RainViewer.
+        let (cloud, flurry) = ([0xd6, 0xc8, 0x8f, 0xaa], [0xc4, 0xff, 0xff, 0xa5]);
+        let (snow, rain) = ([0xbf, 0xff, 0xff, 0xf2], RAIN);
+        for echo in [cloud, flurry, snow, rain] {
+            let far = |style: Style| {
+                let seen = tint(echo, style).map(i32::from);
+                let back = style.surface.map(i32::from);
+                seen.iter()
+                    .zip(back)
+                    .map(|(seen, back)| (seen - back).abs())
+                    .sum::<i32>()
+            };
+            assert!(far(light) > 120, "clair : {echo:02x?}");
+            assert!(far(style()) > 120, "sombre : {echo:02x?}");
+        }
+        let [r, _, b] = tint(flurry, light);
+        assert!(b > r, "la neige reste bleue");
+        assert_eq!(tint(cloud, light), [0x29, 0x37, 0x70]);
     }
 
     #[test]
