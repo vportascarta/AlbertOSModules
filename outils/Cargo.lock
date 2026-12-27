@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "albertos-core"
-version = "0.11.0-beta.3"
+version = "0.11.0-beta.9"
 dependencies = [
  "albertos-i18n",
  "async-trait",
@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "albertos-host"
-version = "0.11.0-beta.3"
+version = "0.11.0-beta.9"
 dependencies = [
  "albertos-core",
  "albertos-i18n",
@@ -52,7 +52,7 @@ dependencies = [
 
 [[package]]
 name = "albertos-i18n"
-version = "0.11.0-beta.3"
+version = "0.11.0-beta.9"
 dependencies = [
  "rspolib 0.2.0",
 ]
@@ -2896,7 +2896,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "wyoming"
-version = "0.11.0-beta.3"
+version = "0.11.0-beta.9"
 dependencies = [
  "albertos-i18n",
  "serde_json",

@@ -62,6 +62,7 @@ impl Bench {
         let limits = Limits {
             call: Duration::from_millis(1_500),
             restart: Duration::from_millis(50),
+            ..Limits::default()
         };
         let journal = Journal::default();
         let database = Database::open(&folder.path().join("history.db")).unwrap();

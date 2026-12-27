@@ -188,7 +188,7 @@ Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la f
 | `describe()` | Avant toute approbation, sans réseau | La description, en JSON |
 | `configure(config)` | Au démarrage, et à chaque changement de réglage | Une erreur si un réglage est inutilisable |
 | `call(tool, args)` | L'assistant utilise un outil | `summary` pour le modèle, `widgets` pour l'écran |
-| `refresh()` | Au démarrage, puis toutes les `refresh_seconds` | La tuile de la page de repos, ou un texte vide |
+| `refresh()` | Au démarrage, dès qu'une de ses adresses est joignable ou après 15 secondes, puis toutes les `refresh_seconds` | La tuile de la page de repos, ou un texte vide |
 | `on_action(id)` | Quelqu'un touche un bouton du module | Une erreur, montrée à l'écran |
 | `on_message(socket, message)` | Un WebSocket reçoit un message | Vrai pour rafraîchir la tuile |
 | `on_close(socket)` | Un WebSocket se ferme | Rien |
