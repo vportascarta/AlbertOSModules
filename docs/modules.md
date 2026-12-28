@@ -297,11 +297,15 @@ Règles à connaître :
 | --- | --- | --- |
 | `text` (par défaut) | Texte | Le texte |
 | `secret` | Masqué, jamais réaffiché | Un identifiant, jamais le secret, ou un texte vide. Voir [les secrets](#les-secrets) |
-| `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte, pour les moyens de `"for"` ; `"ports": "all"` permet tous les ports de cet appareil |
+| `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte, pour les moyens de `"for"` ; `"ports": "all"` permet tous les ports de cet appareil. `"find"` y ajoute une [recherche](#chercher-un-appareil) |
 | `choice` | Liste, d'après `options` | Le `value` choisi |
 | `toggle` | Interrupteur | `yes` ou `no` |
 
 Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se passe s'il reste vide, et `"tool": "next_buses"` pour le ranger sous un outil.
+
+#### Chercher un appareil
+
+`"find"`, sur un réglage ou un champ de liste de genre `url`, ajoute un bouton « Rechercher » : `"_home-assistant._tcp"` pour un service annoncé en mDNS, ou `"onvif"` pour les caméras. AlbertOS cherche lui-même, seulement quand la personne touche le bouton, et ton module ne reçoit que l'adresse choisie : `http://192.168.1.20:8123`, ou l'adresse ONVIF complète d'une caméra. Elle reste facile à taper à la main : garde un exemple ou un `hint`. Une version d'AlbertOS qui ne connaît pas `find` l'ignore.
 
 **`tools`** : `name` a des lettres sans accent, chiffres, `_` et `-`, 30 au plus. `parameters` est un schéma JSON. `mode` est proposé, la personne peut le changer :
 
@@ -675,7 +679,7 @@ Un réglage a une seule valeur. Pour des éléments qu'on ajoute, change et reti
 
 `kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many`, `toggle` (`yes` ou `no`), `url` ou `secret`. `many` donne un tableau de textes, les autres un texte. Quatre listes au plus.
 
-- **`url`** permet son hôte, comme un réglage : pendant `check` et `save`, puis pour de bon une fois l'élément enregistré. Il prend les mêmes `for` et `ports`.
+- **`url`** permet son hôte, comme un réglage : pendant `check` et `save`, puis pour de bon une fois l'élément enregistré. Il prend les mêmes `for`, `ports` et `find`.
 - **`secret`** est gardé par AlbertOS, pas par toi. Son identifiant arrive dans les `values` de `check` et de `save`, le temps de ce geste, puis dans `configure`, sous `lists.LISTE.ID.CHAMP`. Ne garde pas le premier. Il est oublié si l'adresse change.
 - **Avec l'un ou l'autre, `save` rend `{ "id": "1" }`**, et le module est relancé après l'enregistrement.
 

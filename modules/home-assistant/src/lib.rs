@@ -97,7 +97,7 @@ impl Guest for HomeAssistant {
                 { "name": "websocket", "why": all("Suivre leur état sans attendre") },
             ],
             "settings": [
-                { "key": "url", "label": all("Adresse de Home Assistant"), "kind": "url",
+                { "key": "url", "label": all("Adresse de Home Assistant"), "kind": "url", "find": "_home-assistant._tcp",
                   "default": "http://homeassistant.local:8123" },
                 { "key": "token", "label": all("Jeton d'accès longue durée"), "kind": "secret" },
                 { "key": "visible", "label": all("Entités visibles"),

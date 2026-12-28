@@ -20,7 +20,7 @@ pub fn describe() -> Value {
         "hint": all("Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."),
         "fields": [
             { "key": "name", "label": all("Nom"), "required": true, "hint": all("Court, comme « Cour » : c'est lui que tu diras.") },
-            { "key": "url", "label": all("Adresse"), "kind": "url", "required": true, "for": ["http", "media"], "ports": "all",
+            { "key": "url", "label": all("Adresse"), "kind": "url", "required": true, "for": ["http", "media"], "ports": "all", "find": "onvif",
               "hint": all("Avec le port ONVIF, comme http://192.168.1.49:2020. Beaucoup de caméras prennent 80, les Tapo 2020.") },
             { "key": "user", "label": all("Compte de la caméra"), "hint": all("Celui de la caméra ou d'ONVIF, souvent à créer dans son application. Ce n'est pas ton compte chez la marque.") },
             { "key": "password", "label": all("Mot de passe"), "kind": "secret" },
