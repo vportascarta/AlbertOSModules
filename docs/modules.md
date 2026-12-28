@@ -525,6 +525,8 @@ AlbertOS appelle `call` sous des noms que l'assistant ne voit pas. Réponds en J
 
 Un élément est `{ "id", "title", "subtitle", "cover", "folder": false }`. Un dossier a `"folder": true` et son `id` revient dans `browse`. `resolve` peut aussi rendre `title`, `subtitle`, `cover` et `headers`. Les favoris gardent l'`id`, pas l'adresse : donne un `id` qui dure.
 
+Essaie chaque question sans appareil : `scripts/essayer-module.sh radio @media/search '{"text":"jazz","page":0}'`. [Radios](../modules/radio/src/lib.rs) est un exemple complet.
+
 ## La base de données
 
 Avec `"database": true`, le module a une base SQLite dans son propre dossier. Aucun autre module ne la lit, et il n'en voit aucune autre.

@@ -1,0 +1,137 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid "Actualités"
+msgstr "Notizie"
+
+msgid "Adresse du flux"
+msgstr "Indirizzo del flusso"
+
+msgid "Ambiance"
+msgstr "Ambient"
+
+msgid "Années 80"
+msgstr "Anni 80"
+
+msgid "Années 90"
+msgstr "Anni 90"
+
+msgid "Blues"
+msgstr "Blues"
+
+msgid "Chansons d'hier"
+msgstr "Canzoni di ieri"
+
+msgid "Chercher des stations"
+msgstr "Cercare stazioni"
+
+msgid "Classique"
+msgstr "Classica"
+
+msgid "Country"
+msgstr "Country"
+
+msgid "Dance"
+msgstr "Dance"
+
+msgid "Des dizaines de milliers de radios du monde entier, par l'annuaire libre Radio Browser."
+msgstr "Decine di migliaia di radio da tutto il mondo, tramite l'elenco libero Radio Browser."
+
+msgid "Débats"
+msgstr "Dibattiti"
+
+msgid "Folk"
+msgstr "Folk"
+
+msgid "Hip-hop"
+msgstr "Hip-hop"
+
+msgid "Jazz"
+msgstr "Jazz"
+
+msgid "Jouer la station choisie : chacune a son adresse"
+msgstr "Riprodurre la stazione scelta: ognuna ha il suo indirizzo"
+
+msgid "Les plus écoutées du monde"
+msgstr "Le più ascoltate del mondo"
+
+msgid "Les plus écoutées du pays"
+msgstr "Le più ascoltate del paese"
+
+msgid "Mes stations"
+msgstr "Le mie stazioni"
+
+msgid "Metal"
+msgstr "Metal"
+
+msgid "Nom"
+msgstr "Nome"
+
+msgid "Par genre"
+msgstr "Per genere"
+
+msgid "Par langue"
+msgstr "Per lingua"
+
+msgid "Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"
+msgstr "Paese, in due lettere (CA, FR, US); vuoto per tutto il mondo"
+
+msgid "Pop"
+msgstr "Pop"
+
+msgid "Pour une station absente de Radio Browser. Donne l'adresse du flux, pas celle du site."
+msgstr "Per una stazione assente da Radio Browser. Indica l'indirizzo del flusso, non quello del sito."
+
+msgid "Radio Browser ne répond pas"
+msgstr "Radio Browser non risponde"
+
+msgid "Radios"
+msgstr "Radio"
+
+msgid "Reggae"
+msgstr "Reggae"
+
+msgid "Rock"
+msgstr "Rock"
+
+msgid "action inconnue"
+msgstr "azione sconosciuta"
+
+msgid "ce dossier n'existe plus"
+msgstr "questa cartella non esiste più"
+
+msgid "cette station n'existe plus"
+msgstr "questa stazione non esiste più"
+
+msgid "cinquante stations au plus"
+msgstr "cinquanta stazioni al massimo"
+
+msgid "donne un nom à la station"
+msgstr "dai un nome alla stazione"
+
+msgid "l'adresse du flux commence par http:// ou https://"
+msgstr "l'indirizzo del flusso inizia con http:// o https://"
+
+msgid "la base du module refuse : {reason}"
+msgstr "il database del modulo rifiuta: {reason}"
+
+msgid "la place accordée au module est pleine"
+msgstr "lo spazio dato al modulo è pieno"
+
+msgid "le pays s'écrit en deux lettres, comme CA ou FR"
+msgstr "il paese si scrive in due lettere, come CA o FR"
+
+msgid "outil inconnu : "
+msgstr "strumento sconosciuto: "
+
+msgid "réponse illisible"
+msgstr "risposta illeggibile"
+
+msgid "Électronique"
+msgstr "Elettronica"

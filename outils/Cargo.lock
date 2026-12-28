@@ -74,6 +74,7 @@ dependencies = [
  "albertos-core",
  "albertos-i18n",
  "albertos-link",
+ "async-trait",
  "rustls-native-certs",
  "serde",
  "serde_json",

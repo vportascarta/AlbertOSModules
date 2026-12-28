@@ -1,0 +1,9 @@
+{
+  "0.1.0": {
+    "fr": ["Écoute des radios du monde entier dans la page Média, par pays, genre ou langue, ou en cherchant leur nom.", "Ajoute tes propres stations par l'adresse de leur flux.", "Demande AlbertOS 0.15.0."],
+    "en": ["Listen to radios from around the world in the Media page, by country, genre or language, or by searching for their name.", "Add your own stations by their stream address.", "Needs AlbertOS 0.15.0."],
+    "es": ["Escucha radios de todo el mundo en la página Multimedia, por país, género o idioma, o buscando su nombre.", "Añade tus propias emisoras con la dirección de su flujo.", "Necesita AlbertOS 0.15.0."],
+    "it": ["Ascolta radio da tutto il mondo nella pagina Media, per paese, genere o lingua, o cercando il loro nome.", "Aggiungi le tue stazioni con l'indirizzo del loro flusso.", "Richiede AlbertOS 0.15.0."],
+    "pt": ["Ouça rádios do mundo todo na página Mídia, por país, gênero ou idioma, ou buscando pelo nome.", "Adicione suas próprias estações pelo endereço do fluxo.", "Exige o AlbertOS 0.15.0."]
+  }
+}

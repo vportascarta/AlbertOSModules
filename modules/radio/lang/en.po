@@ -1,0 +1,137 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid "Actualités"
+msgstr "News"
+
+msgid "Adresse du flux"
+msgstr "Stream address"
+
+msgid "Ambiance"
+msgstr "Ambient"
+
+msgid "Années 80"
+msgstr "80s"
+
+msgid "Années 90"
+msgstr "90s"
+
+msgid "Blues"
+msgstr "Blues"
+
+msgid "Chansons d'hier"
+msgstr "Oldies"
+
+msgid "Chercher des stations"
+msgstr "Find stations"
+
+msgid "Classique"
+msgstr "Classical"
+
+msgid "Country"
+msgstr "Country"
+
+msgid "Dance"
+msgstr "Dance"
+
+msgid "Des dizaines de milliers de radios du monde entier, par l'annuaire libre Radio Browser."
+msgstr "Tens of thousands of radios from around the world, through the free Radio Browser directory."
+
+msgid "Débats"
+msgstr "Talk"
+
+msgid "Folk"
+msgstr "Folk"
+
+msgid "Hip-hop"
+msgstr "Hip-hop"
+
+msgid "Jazz"
+msgstr "Jazz"
+
+msgid "Jouer la station choisie : chacune a son adresse"
+msgstr "Play the chosen station: each has its own address"
+
+msgid "Les plus écoutées du monde"
+msgstr "Most played worldwide"
+
+msgid "Les plus écoutées du pays"
+msgstr "Most played in the country"
+
+msgid "Mes stations"
+msgstr "My stations"
+
+msgid "Metal"
+msgstr "Metal"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Par genre"
+msgstr "By genre"
+
+msgid "Par langue"
+msgstr "By language"
+
+msgid "Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"
+msgstr "Country, in two letters (CA, FR, US); empty for the whole world"
+
+msgid "Pop"
+msgstr "Pop"
+
+msgid "Pour une station absente de Radio Browser. Donne l'adresse du flux, pas celle du site."
+msgstr "For a station missing from Radio Browser. Give the stream address, not the website's."
+
+msgid "Radio Browser ne répond pas"
+msgstr "Radio Browser is not responding"
+
+msgid "Radios"
+msgstr "Radios"
+
+msgid "Reggae"
+msgstr "Reggae"
+
+msgid "Rock"
+msgstr "Rock"
+
+msgid "action inconnue"
+msgstr "unknown action"
+
+msgid "ce dossier n'existe plus"
+msgstr "this folder no longer exists"
+
+msgid "cette station n'existe plus"
+msgstr "this station no longer exists"
+
+msgid "cinquante stations au plus"
+msgstr "fifty stations at most"
+
+msgid "donne un nom à la station"
+msgstr "give the station a name"
+
+msgid "l'adresse du flux commence par http:// ou https://"
+msgstr "the stream address starts with http:// or https://"
+
+msgid "la base du module refuse : {reason}"
+msgstr "the module's database refuses: {reason}"
+
+msgid "la place accordée au module est pleine"
+msgstr "the space given to the module is full"
+
+msgid "le pays s'écrit en deux lettres, comme CA ou FR"
+msgstr "the country is written in two letters, like CA or FR"
+
+msgid "outil inconnu : "
+msgstr "unknown tool: "
+
+msgid "réponse illisible"
+msgstr "unreadable answer"
+
+msgid "Électronique"
+msgstr "Electronic"

@@ -2,7 +2,7 @@
 # Contrôle tout avant de commiter ou de publier : versions et nouveautés, mise en forme,
 # règles, essais de chaque module, puis essais dans le vrai hôte. Demande le dépôt AlbertOSCore.
 #   scripts/verifier.sh              tout
-#   scripts/verifier.sh --internet   aussi la météo réelle
+#   scripts/verifier.sh --internet   aussi les services réels : météo, radios
 set -eu
 cd "$(dirname "$0")/.."
 suite=

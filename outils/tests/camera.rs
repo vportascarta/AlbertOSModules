@@ -19,6 +19,7 @@ use albertos_core::voice::{Lane, Speaker};
 use albertos_core::widget::Widget;
 use albertos_core::{Error, Event};
 use albertos_host::{Gesture, Limits, Modules, State, digest};
+use albertos_media::catalog::Catalog;
 use albertos_media::decoder::Decoder;
 use albertos_media::player::Player;
 use albertos_media::shelf::Shelf;
@@ -199,7 +200,7 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
     };
     let (sender, mut events) = mpsc::unbounded_channel();
     let database = Database::open(&folder.path().join("history.db")).unwrap();
-    let reminders = Reminders::open(database, sender.clone()).unwrap();
+    let reminders = Reminders::open(database.clone(), sender.clone()).unwrap();
     let modules = Modules::new(
         folder.path(),
         &config,
@@ -215,14 +216,12 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         "compile albertos-decoder dans AlbertOSCore"
     );
     let decoder = Decoder::new(folder.path().join("cameras.json")).with_program(program);
-    let player = Player::new(
-        decoder.clone(),
-        Arc::new(Mute),
-        Shelf::open(folder.path().join("favoris.json")),
-    );
+    let shelf = Shelf::new(database);
+    let player = Player::new(decoder.clone(), Arc::new(Mute), shelf.clone());
     modules.set_studio(Studio {
         decoder,
         player: player.clone(),
+        catalog: Catalog::new(player.clone(), shelf),
     });
     let watched = modules.clone();
     tokio::spawn(async move { watched.watch().await });
