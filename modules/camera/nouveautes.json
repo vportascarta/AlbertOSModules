@@ -1,10 +1,10 @@
 {
   "0.3.0": {
-    "fr": ["Le module ne voit plus le mot de passe de tes caméras : AlbertOS le place lui-même dans chaque demande, et seulement vers la caméra concernée.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
-    "en": ["The module no longer sees your cameras’ passwords: AlbertOS puts each one in the requests itself, and only for the camera it belongs to.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],
-    "es": ["El módulo ya no ve la contraseña de tus cámaras: AlbertOS la coloca en cada petición, y solo hacia la cámara correspondiente.", "El módulo sigue el contrato v1.beta3: necesita AlbertOS 0.16.0. Tus ajustes se conservan."],
-    "it": ["Il modulo non vede più la password delle tue telecamere: AlbertOS la inserisce da sé in ogni richiesta, e solo verso la telecamera interessata.", "Il modulo segue il contratto v1.beta3: richiede AlbertOS 0.16.0. Le tue impostazioni restano."],
-    "pt": ["O módulo não vê mais a senha das suas câmeras: o próprio AlbertOS a coloca em cada pedido, e só para a câmera em questão.", "O módulo segue o contrato v1.beta3: exige o AlbertOS 0.16.0. Suas configurações ficam."]
+    "fr": ["Demande « qui est à la porte ? » : l’assistant regarde l’image, si son modèle sait les lire.", "Le module ne voit plus le mot de passe de tes caméras : AlbertOS le place lui-même dans chaque demande, et seulement vers la caméra concernée.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
+    "en": ["Ask “who is at the door?”: the assistant looks at the picture, if its model can read images.", "The module no longer sees your cameras’ passwords: AlbertOS puts each one in the requests itself, and only for the camera it belongs to.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],
+    "es": ["Pregunta «¿quién está en la puerta?»: el asistente mira la imagen, si su modelo sabe leerlas.", "El módulo ya no ve la contraseña de tus cámaras: AlbertOS la coloca en cada petición, y solo hacia la cámara correspondiente.", "El módulo sigue el contrato v1.beta3: necesita AlbertOS 0.16.0. Tus ajustes se conservan."],
+    "it": ["Chiedi «chi è alla porta?»: l’assistente guarda l’immagine, se il suo modello sa leggerle.", "Il modulo non vede più la password delle tue telecamere: AlbertOS la inserisce da sé in ogni richiesta, e solo verso la telecamera interessata.", "Il modulo segue il contratto v1.beta3: richiede AlbertOS 0.16.0. Le tue impostazioni restano."],
+    "pt": ["Pergunte “quem está na porta?”: o assistente olha a imagem, se o modelo dele souber ler imagens.", "O módulo não vê mais a senha das suas câmeras: o próprio AlbertOS a coloca em cada pedido, e só para a câmera em questão.", "O módulo segue o contrato v1.beta3: exige o AlbertOS 0.16.0. Suas configurações ficam."]
   },
   "0.2.3": {
     "fr": ["Les alertes reprennent tout de suite après un redémarrage ou une mise à jour : le module reprend son abonnement au lieu d'en ouvrir un second, que certaines caméras refusent."],

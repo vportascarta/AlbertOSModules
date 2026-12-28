@@ -9,6 +9,7 @@ Your ONVIF cameras: an image on the home page, the live view in the Media page, 
 - “Show me the yard.”
 - “Which cameras do I have?”
 - “Turn the garage camera to the door.”
+- “Who is at the door?”, “Is there a car in the yard?”: with a model that reads images.
 
 ## Watch live
 

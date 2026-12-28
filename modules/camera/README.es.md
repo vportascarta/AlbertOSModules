@@ -9,6 +9,7 @@ Tus cámaras ONVIF: una imagen en la página de reposo, el directo en la página
 - «Enséñame el patio.»
 - «¿Qué cámaras tengo?»
 - «Gira la cámara del garaje hacia la puerta.»
+- «¿Quién está en la puerta?», «¿Hay un coche en el patio?»: con un modelo que lee imágenes.
 
 ## Ver el directo
 

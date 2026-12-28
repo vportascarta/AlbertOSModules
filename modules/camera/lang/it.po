@@ -249,3 +249,15 @@ msgstr "{n} minuti"
 
 msgid "écris l'adresse comme http://192.168.1.49:2020"
 msgstr "scrivi l'indirizzo come http://192.168.1.49:2020"
+
+msgid "Regarder une caméra"
+msgstr "Guardare una telecamera"
+
+msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
+msgstr "Prende l'immagine di una telecamera e te la dà, per rispondere a una domanda su ciò che si vede: chi è alla porta, se c'è un'auto."
+
+msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
+msgstr "l'assistente non sa guardare un'immagine; un modello che le legge si sceglie in Assistente > Modello"
+
+msgid "Image de la caméra {name}, prise à l'instant."
+msgstr "Immagine della telecamera {name}, presa in questo momento."

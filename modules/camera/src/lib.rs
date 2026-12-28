@@ -19,11 +19,12 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use base64::Engine as _;
 use base64::prelude::BASE64_STANDARD;
+use bindings::albertos::module::context;
 use bindings::albertos::module::http::{self, Response};
 use bindings::albertos::module::log;
 use bindings::albertos::module::media::{self, About, Origin};
 use bindings::albertos::module::notifications::{self, Button, Notification};
-use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Picture, Reply};
 use onvif::{Event, Found, Kind};
 use serde_json::{Value, json};
 use soap::{Account, now};
@@ -153,6 +154,12 @@ impl Guest for Cameras {
                     "parameters": named(json!({})),
                 },
                 {
+                    "name": "look_at_camera",
+                    "title": all("Regarder une caméra"),
+                    "description": all("Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."),
+                    "parameters": named(json!({})),
+                },
+                {
                     "name": "list_cameras",
                     "title": all("Lister les caméras"),
                     "description": all("Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."),
@@ -187,6 +194,7 @@ impl Guest for Cameras {
         let args: Value = serde_json::from_str(&args).unwrap_or_default();
         match tool.as_str() {
             "show_camera" => show(&args),
+            "look_at_camera" => glance(&args),
             "list_cameras" => Ok(list()),
             "move_camera" => turn(&args),
             // La page Média : la liste des caméras, puis le direct de celle que l'on touche.
@@ -743,6 +751,26 @@ fn show(args: &Value) -> Result<Reply, String> {
         tr("La caméra {name} s'ouvre à l'écran."),
         &[("name", &camera.name)],
     )))
+}
+
+/// Donne l'image au modèle, s'il sait en lire une.
+fn glance(args: &Value) -> Result<Reply, String> {
+    if !context::supports("vision") {
+        return Err(tr("l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle").to_owned());
+    }
+    let camera = choose(args)?;
+    let data = media::snapshot(&origin(&camera.image, &camera.account)?, WIDTH)?;
+    Ok(Reply {
+        summary: fill(
+            tr("Image de la caméra {name}, prise à l'instant."),
+            &[("name", &camera.name)],
+        ),
+        widgets: String::new(),
+        images: vec![Picture {
+            alt: camera.name,
+            data,
+        }],
+    })
 }
 
 fn list() -> Reply {

@@ -9,6 +9,7 @@ Le tue telecamere ONVIF: un'immagine nella pagina di riposo, la diretta nella pa
 - «Mostrami il cortile.»
 - «Quali telecamere ho?»
 - «Gira la telecamera del garage verso la porta.»
+- «Chi è alla porta?», «C’è un’auto in cortile?»: con un modello che legge le immagini.
 
 ## Vedere la diretta
 

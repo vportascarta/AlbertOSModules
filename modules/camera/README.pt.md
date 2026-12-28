@@ -9,6 +9,7 @@ Suas câmeras ONVIF: uma imagem na página de descanso, a imagem ao vivo na pág
 - “Mostre o quintal.”
 - “Quais câmeras eu tenho?”
 - “Vire a câmera da garagem para a porta.”
+- “Quem está na porta?”, “Tem um carro no quintal?”: com um modelo que lê imagens.
 
 ## Ver ao vivo
 

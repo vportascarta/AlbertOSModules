@@ -9,6 +9,7 @@ Tes caméras ONVIF : une image sur la page de repos, le direct dans la page Méd
 - « Montre-moi la cour. »
 - « Quelles caméras j'ai ? »
 - « Tourne la caméra du garage vers la porte. »
+- « Qui est à la porte ? », « Il y a une auto dans la cour ? » : avec un modèle qui lit les images.
 
 ## Voir le direct
 

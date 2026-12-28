@@ -701,6 +701,8 @@ Un `id` qui commence par `cancel` annule, et le visage le montre. Pour le second
 - **Court :** un petit modèle local lit tout, à chaque demande. Peu d'outils, peu de texte.
 - **Honnête :** si l'action attend une confirmation ou a échoué, dis-le.
 
+**Donner une image au modèle :** mets-la dans `images`, avec un `alt` qui la nomme, si `context.supports("vision")` répond vrai. Sinon, laisse la liste vide et dis dans `summary` ce que tu sais. Quatre images au plus, 2 Mo chacune, en JPEG, PNG ou WebP ; les autres sont ignorées. La réponse change quand la personne change de modèle : demande à chaque appel. Une image ne sert que le temps de la question, et ne part vers un service en ligne que si la personne l'a permis.
+
 ## Essayer
 
 ```sh
