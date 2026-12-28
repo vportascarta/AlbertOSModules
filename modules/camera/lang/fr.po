@@ -70,6 +70,9 @@ msgstr "Garder leurs réglages"
 msgid "Image de la caméra {name}"
 msgstr "Image de la caméra {name}"
 
+msgid "Image de la caméra {name}, prise à l'instant."
+msgstr "Image de la caméra {name}, prise à l'instant."
+
 msgid "Image fixe de la caméra"
 msgstr "Image fixe de la caméra"
 
@@ -136,8 +139,14 @@ msgstr "Personne"
 msgid "Positions enregistrées : {names}."
 msgstr "Positions enregistrées : {names}."
 
+msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
+msgstr "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
+
 msgid "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
 msgstr "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
+
+msgid "Regarder une caméra"
+msgstr "Regarder une caméra"
 
 msgid "Sonnette"
 msgstr "Sonnette"
@@ -196,6 +205,9 @@ msgstr "il y a {n} j"
 msgid "il y a {n} min"
 msgstr "il y a {n} min"
 
+msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
+msgstr "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
+
 msgid "la base du module refuse : {reason}"
 msgstr "la base du module refuse : {reason}"
 
@@ -249,15 +261,3 @@ msgstr "{n} minutes"
 
 msgid "écris l'adresse comme http://192.168.1.49:2020"
 msgstr "écris l'adresse comme http://192.168.1.49:2020"
-
-msgid "Regarder une caméra"
-msgstr ""
-
-msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
-msgstr ""
-
-msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
-msgstr ""
-
-msgid "Image de la caméra {name}, prise à l'instant."
-msgstr ""

@@ -10,6 +10,7 @@ use albertos_core::Event;
 use albertos_core::config::{Config, Module, Secret};
 use albertos_core::database::Database;
 use albertos_core::journal::{Journal, Kind};
+use albertos_core::people::Who;
 use albertos_core::reminder::Reminders;
 use albertos_core::tool::ToolProvider;
 use albertos_core::widget::Widget;
@@ -121,7 +122,10 @@ async fn meteo_reelle() {
     );
     bench.until(State::Running).await;
     let modules = &bench.modules;
-    let output = modules.call("meteo__forecast", &json!({})).await.unwrap();
+    let output = modules
+        .call(&Who::Anyone, "meteo__forecast", &json!({}))
+        .await
+        .unwrap();
     assert_eq!(output.widgets.len(), 3);
     assert!(
         output.summary.starts_with("Québec maintenant"),
@@ -129,7 +133,10 @@ async fn meteo_reelle() {
         output.summary
     );
     println!("{}", output.summary);
-    let radar = modules.call("meteo__radar", &json!({})).await.unwrap();
+    let radar = modules
+        .call(&Who::Anyone, "meteo__radar", &json!({}))
+        .await
+        .unwrap();
     assert_eq!(radar.widgets.len(), 1);
     assert!(radar.summary.contains("Québec"), "{}", radar.summary);
 }
@@ -145,7 +152,7 @@ async fn un_module_suit_la_langue() {
                 let status = bench.modules.status();
                 let manifest = status.first().and_then(|module| module.manifest.as_ref());
                 // La description et le module relancé changent ensemble.
-                let offered = bench.modules.specs();
+                let offered = bench.modules.specs(&Who::Anyone);
                 if manifest.is_some_and(|manifest| manifest.description.starts_with(about))
                     && offered
                         .first()
@@ -163,7 +170,9 @@ async fn un_module_suit_la_langue() {
     bench.modules.set_config(&config);
     speaks("Lights", "Finds").await;
     let unknown = json!({ "entity_id": "light.a", "action": "turn_on" });
-    let error = bench.modules.call("home-assistant__control", &unknown);
+    let error = bench
+        .modules
+        .call(&Who::Anyone, "home-assistant__control", &unknown);
     let error = error.await.unwrap_err();
     assert!(error.message().starts_with("Home Assistant: "), "{error}");
 }
@@ -358,7 +367,7 @@ async fn liste_et_mise_a_jour(bench: &mut Bench, services: &mut mpsc::UnboundedR
     assert_eq!(
         buttons(
             &modules
-                .call("home-assistant__control", &install)
+                .call(&Who::Anyone, "home-assistant__control", &install)
                 .await
                 .unwrap()
                 .widgets
@@ -394,7 +403,7 @@ async fn maison() {
     let modules = bench.modules.clone();
     let call = async |tool: &str, args: Value| {
         modules
-            .call(&format!("home-assistant__{tool}"), &args)
+            .call(&Who::Anyone, &format!("home-assistant__{tool}"), &args)
             .await
     };
 
@@ -534,7 +543,7 @@ async fn les_trajets_se_reglent_dans_l_administration() {
     // La voix lit la même liste.
     let heard = bench
         .modules
-        .call("google-maps__list_routes", &json!({}))
+        .call(&Who::Anyone, "google-maps__list_routes", &json!({}))
         .await
         .unwrap();
     assert!(heard.summary.contains("Bureau"), "{}", heard.summary);

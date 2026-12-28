@@ -1,0 +1,212 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid " : "
+msgstr " : "
+
+msgid "1er"
+msgstr "1er"
+
+msgid "Adresse iCal"
+msgstr "Adresse iCal"
+
+msgid "Agenda"
+msgstr "Agenda"
+
+msgid "Ajoute l'adresse de ton agenda dans les réglages de ce module."
+msgstr "Ajoute l'adresse de ton agenda dans les réglages de ce module."
+
+msgid "Aucun rendez-vous du {from} au {to}."
+msgstr "Aucun rendez-vous du {from} au {to}."
+
+msgid "Avant chaque rendez-vous qui a une heure."
+msgstr "Avant chaque rendez-vous qui a une heure."
+
+msgid "Colle l'adresse iCal privée que donne ton service d'agenda, qui finit souvent par .ics. Qui la connaît lit ton agenda : ne la donne à personne."
+msgstr "Colle l'adresse iCal privée que donne ton service d'agenda, qui finit souvent par .ics. Qui la connaît lit ton agenda : ne la donne à personne."
+
+msgid "Donne les rendez-vous de la personne : un jour, une période, ou ceux qui contiennent un mot. Sans argument, aujourd'hui et les six jours suivants."
+msgstr "Donne les rendez-vous de la personne : un jour, une période, ou ceux qui contiennent un mot. Sans argument, aujourd'hui et les six jours suivants."
+
+msgid "Et {count} de plus : demande une période plus courte."
+msgstr "Et {count} de plus : demande une période plus courte."
+
+msgid "Garder tes agendas, pour répondre même sans réseau"
+msgstr "Garder tes agendas, pour répondre même sans réseau"
+
+msgid "L'adresse commence maintenant par https : vérifie-la de nouveau."
+msgstr "L'adresse commence maintenant par https : vérifie-la de nouveau."
+
+msgid "Lire tes agendas, à l'adresse que tu donnes"
+msgstr "Lire tes agendas, à l'adresse que tu donnes"
+
+msgid "Me prévenir"
+msgstr "Me prévenir"
+
+msgid "Mes agendas"
+msgstr "Mes agendas"
+
+msgid "Mot à chercher dans le titre ou le lieu, seulement si la personne cherche un rendez-vous précis"
+msgstr "Mot à chercher dans le titre ou le lieu, seulement si la personne cherche un rendez-vous précis"
+
+msgid "Nom, celui de l'agenda si tu n'écris rien"
+msgstr "Nom, celui de l'agenda si tu n'écris rien"
+
+msgid "Nombre de jours : 1 pour une seule journée"
+msgstr "Nombre de jours : 1 pour une seule journée"
+
+msgid "Premier jour, AAAA-MM-JJ, seulement s'il n'est pas aujourd'hui"
+msgstr "Premier jour, AAAA-MM-JJ, seulement s'il n'est pas aujourd'hui"
+
+msgid "Rendez-vous"
+msgstr "Rendez-vous"
+
+msgid "Rendez-vous proches"
+msgstr "Rendez-vous proches"
+
+msgid "Rien dans les sept prochains jours."
+msgstr "Rien dans les sept prochains jours."
+
+msgid "Sans titre"
+msgstr "Sans titre"
+
+msgid "Te prévenir avant un rendez-vous"
+msgstr "Te prévenir avant un rendez-vous"
+
+msgid "Tes rendez-vous, depuis l'adresse iCal de tes agendas. Chacun a les siens."
+msgstr "Tes rendez-vous, depuis l'adresse iCal de tes agendas. Chacun a les siens."
+
+msgid "Un agenda ne répond pas : ce qui précède vient de sa dernière lecture."
+msgstr "Un agenda ne répond pas : ce qui précède vient de sa dernière lecture."
+
+msgid "action inconnue"
+msgstr "action inconnue"
+
+msgid "août"
+msgstr "août"
+
+msgid "aucun agenda : la personne doit donner l'adresse du sien dans les réglages de ce module"
+msgstr "aucun agenda : la personne doit donner l'adresse du sien dans les réglages de ce module"
+
+msgid "aujourd'hui"
+msgstr "aujourd'hui"
+
+msgid "avril"
+msgstr "avril"
+
+msgid "cet agenda est déjà suivi"
+msgstr "cet agenda est déjà suivi"
+
+msgid "cet agenda n'est plus suivi"
+msgstr "cet agenda n'est plus suivi"
+
+msgid "cet agenda ne répond pas : {reason}"
+msgstr "cet agenda ne répond pas : {reason}"
+
+msgid "cette adresse ne donne pas un agenda iCal"
+msgstr "cette adresse ne donne pas un agenda iCal"
+
+msgid "date illisible : écris AAAA-MM-JJ"
+msgstr "date illisible : écris AAAA-MM-JJ"
+
+msgid "de {start} à {end}"
+msgstr "de {start} à {end}"
+
+msgid "demain"
+msgstr "demain"
+
+msgid "dimanche"
+msgstr "dimanche"
+
+msgid "dix agendas au plus"
+msgstr "dix agendas au plus"
+
+msgid "décembre"
+msgstr "décembre"
+
+msgid "février"
+msgstr "février"
+
+msgid "janvier"
+msgstr "janvier"
+
+msgid "jeudi"
+msgstr "jeudi"
+
+msgid "juillet"
+msgstr "juillet"
+
+msgid "juin"
+msgstr "juin"
+
+msgid "jusqu'au {date}"
+msgstr "jusqu'au {date}"
+
+msgid "la base du module refuse : {reason}"
+msgstr "la base du module refuse : {reason}"
+
+msgid "la place accordée au module est pleine"
+msgstr "la place accordée au module est pleine"
+
+msgid "lundi"
+msgstr "lundi"
+
+msgid "mai"
+msgstr "mai"
+
+msgid "mardi"
+msgstr "mardi"
+
+msgid "mars"
+msgstr "mars"
+
+msgid "mercredi"
+msgstr "mercredi"
+
+msgid "novembre"
+msgstr "novembre"
+
+msgid "octobre"
+msgstr "octobre"
+
+msgid "outil inconnu : "
+msgstr "outil inconnu : "
+
+msgid "réponse illisible"
+msgstr "réponse illisible"
+
+msgid "samedi"
+msgstr "samedi"
+
+msgid "septembre"
+msgstr "septembre"
+
+msgid "toute la journée"
+msgstr "toute la journée"
+
+msgid "trop de redirections"
+msgstr "trop de redirections"
+
+msgid "vendredi"
+msgstr "vendredi"
+
+msgid "{hour} h"
+msgstr "{hour} h"
+
+msgid "{hour} h {minute}"
+msgstr "{hour} h {minute}"
+
+msgid "{name} : {count} rendez-vous dans l'année qui vient."
+msgstr "{name} : {count} rendez-vous dans l'année qui vient."
+
+msgid "{title}, à {time}"
+msgstr "{title}, à {time}"
+
+msgid "{weekday} {day} {month}"
+msgstr "{weekday} {day} {month}"
+
+msgid "à {time}"
+msgstr "à {time}"

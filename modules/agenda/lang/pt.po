@@ -1,0 +1,212 @@
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid "1er"
+msgstr "1º"
+
+msgid "Adresse iCal"
+msgstr "Endereço iCal"
+
+msgid "Agenda"
+msgstr "Agenda"
+
+msgid "Ajoute l'adresse de ton agenda dans les réglages de ce module."
+msgstr "Adicione o endereço da sua agenda nas configurações deste módulo."
+
+msgid "Aucun rendez-vous du {from} au {to}."
+msgstr "Nenhum compromisso de {from} a {to}."
+
+msgid "Avant chaque rendez-vous qui a une heure."
+msgstr "Antes de cada compromisso que tem hora."
+
+msgid "Colle l'adresse iCal privée que donne ton service d'agenda, qui finit souvent par .ics. Qui la connaît lit ton agenda : ne la donne à personne."
+msgstr "Cole o endereço iCal privado que seu serviço de agenda fornece, que costuma terminar em .ics. Quem o conhece lê sua agenda: não o dê a ninguém."
+
+msgid "Donne les rendez-vous de la personne : un jour, une période, ou ceux qui contiennent un mot. Sans argument, aujourd'hui et les six jours suivants."
+msgstr "Dá os compromissos da pessoa: um dia, um período ou os que contêm uma palavra. Sem argumentos, hoje e os seis dias seguintes."
+
+msgid "Et {count} de plus : demande une période plus courte."
+msgstr "E mais {count}: peça um período mais curto."
+
+msgid "Garder tes agendas, pour répondre même sans réseau"
+msgstr "Guardar suas agendas, para responder mesmo sem rede"
+
+msgid "L'adresse commence maintenant par https : vérifie-la de nouveau."
+msgstr "O endereço agora começa com https: verifique-o de novo."
+
+msgid "Lire tes agendas, à l'adresse que tu donnes"
+msgstr "Ler suas agendas, no endereço que você dá"
+
+msgid "Me prévenir"
+msgstr "Avisar-me"
+
+msgid "Mes agendas"
+msgstr "Minhas agendas"
+
+msgid "Mot à chercher dans le titre ou le lieu, seulement si la personne cherche un rendez-vous précis"
+msgstr "Palavra a procurar no título ou no lugar, somente se a pessoa procura um compromisso específico"
+
+msgid "Nom, celui de l'agenda si tu n'écris rien"
+msgstr "Nome, o da agenda se você não escrever nada"
+
+msgid "Nombre de jours : 1 pour une seule journée"
+msgstr "Número de dias: 1 para um único dia"
+
+msgid "Premier jour, AAAA-MM-JJ, seulement s'il n'est pas aujourd'hui"
+msgstr "Primeiro dia, AAAA-MM-DD, somente se não for hoje"
+
+msgid "Rendez-vous"
+msgstr "Compromissos"
+
+msgid "Rendez-vous proches"
+msgstr "Compromissos próximos"
+
+msgid "Rien dans les sept prochains jours."
+msgstr "Nada nos próximos sete dias."
+
+msgid "Sans titre"
+msgstr "Sem título"
+
+msgid "Te prévenir avant un rendez-vous"
+msgstr "Avisar você antes de um compromisso"
+
+msgid "Tes rendez-vous, depuis l'adresse iCal de tes agendas. Chacun a les siens."
+msgstr "Seus compromissos, a partir do endereço iCal das suas agendas. Cada um tem os seus."
+
+msgid "Un agenda ne répond pas : ce qui précède vient de sa dernière lecture."
+msgstr "Uma agenda não responde: o que precede vem da última leitura dela."
+
+msgid "action inconnue"
+msgstr "ação desconhecida"
+
+msgid "août"
+msgstr "agosto"
+
+msgid "aucun agenda : la personne doit donner l'adresse du sien dans les réglages de ce module"
+msgstr "nenhuma agenda: a pessoa deve dar o endereço da sua nas configurações deste módulo"
+
+msgid "aujourd'hui"
+msgstr "hoje"
+
+msgid "avril"
+msgstr "abril"
+
+msgid "cet agenda est déjà suivi"
+msgstr "esta agenda já é acompanhada"
+
+msgid "cet agenda n'est plus suivi"
+msgstr "esta agenda não é mais acompanhada"
+
+msgid "cet agenda ne répond pas : {reason}"
+msgstr "esta agenda não responde: {reason}"
+
+msgid "cette adresse ne donne pas un agenda iCal"
+msgstr "este endereço não dá uma agenda iCal"
+
+msgid "date illisible : écris AAAA-MM-JJ"
+msgstr "data ilegível: escreva AAAA-MM-DD"
+
+msgid "de {start} à {end}"
+msgstr "de {start} a {end}"
+
+msgid "demain"
+msgstr "amanhã"
+
+msgid "dimanche"
+msgstr "domingo"
+
+msgid "dix agendas au plus"
+msgstr "dez agendas no máximo"
+
+msgid "décembre"
+msgstr "dezembro"
+
+msgid "février"
+msgstr "fevereiro"
+
+msgid "janvier"
+msgstr "janeiro"
+
+msgid "jeudi"
+msgstr "quinta-feira"
+
+msgid "juillet"
+msgstr "julho"
+
+msgid "juin"
+msgstr "junho"
+
+msgid "jusqu'au {date}"
+msgstr "até {date}"
+
+msgid "la base du module refuse : {reason}"
+msgstr "o banco do módulo recusa: {reason}"
+
+msgid "la place accordée au module est pleine"
+msgstr "o espaço concedido ao módulo está cheio"
+
+msgid "lundi"
+msgstr "segunda-feira"
+
+msgid "mai"
+msgstr "maio"
+
+msgid "mardi"
+msgstr "terça-feira"
+
+msgid "mars"
+msgstr "março"
+
+msgid "mercredi"
+msgstr "quarta-feira"
+
+msgid "novembre"
+msgstr "novembro"
+
+msgid "octobre"
+msgstr "outubro"
+
+msgid "outil inconnu : "
+msgstr "ferramenta desconhecida: "
+
+msgid "réponse illisible"
+msgstr "resposta ilegível"
+
+msgid "samedi"
+msgstr "sábado"
+
+msgid "septembre"
+msgstr "setembro"
+
+msgid "toute la journée"
+msgstr "o dia todo"
+
+msgid "trop de redirections"
+msgstr "redirecionamentos demais"
+
+msgid "vendredi"
+msgstr "sexta-feira"
+
+msgid "{hour} h"
+msgstr "{hour}h"
+
+msgid "{hour} h {minute}"
+msgstr "{hour}h{minute}"
+
+msgid "{name} : {count} rendez-vous dans l'année qui vient."
+msgstr "{name}: {count} compromissos no próximo ano."
+
+msgid "{title}, à {time}"
+msgstr "{title}, às {time}"
+
+msgid "{weekday} {day} {month}"
+msgstr "{weekday}, {day} de {month}"
+
+msgid "à {time}"
+msgstr "às {time}"

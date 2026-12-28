@@ -70,6 +70,9 @@ msgstr "Guardar sus ajustes"
 msgid "Image de la caméra {name}"
 msgstr "Imagen de la cámara {name}"
 
+msgid "Image de la caméra {name}, prise à l'instant."
+msgstr "Imagen de la cámara {name}, tomada ahora mismo."
+
 msgid "Image fixe de la caméra"
 msgstr "Imagen fija de la cámara"
 
@@ -136,8 +139,14 @@ msgstr "Persona"
 msgid "Positions enregistrées : {names}."
 msgstr "Posiciones guardadas: {names}."
 
+msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
+msgstr "Toma la imagen de una cámara y te la da, para responder a una pregunta sobre lo que se ve: quién está en la puerta, si hay un coche."
+
 msgid "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
 msgstr "Cuatro como máximo, por ONVIF. Comprueba una cámara para ver lo que permite ajustar."
+
+msgid "Regarder une caméra"
+msgstr "Mirar una cámara"
 
 msgid "Sonnette"
 msgstr "Timbre"
@@ -196,6 +205,9 @@ msgstr "hace {n} d"
 msgid "il y a {n} min"
 msgstr "hace {n} min"
 
+msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
+msgstr "el asistente no sabe mirar una imagen; un modelo que las lee se elige en Asistente > Modelo"
+
 msgid "la base du module refuse : {reason}"
 msgstr "la base de datos del módulo rechaza: {reason}"
 
@@ -249,15 +261,3 @@ msgstr "{n} minutos"
 
 msgid "écris l'adresse comme http://192.168.1.49:2020"
 msgstr "escribe la dirección como http://192.168.1.49:2020"
-
-msgid "Regarder une caméra"
-msgstr "Mirar una cámara"
-
-msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
-msgstr "Toma la imagen de una cámara y te la da, para responder a una pregunta sobre lo que se ve: quién está en la puerta, si hay un coche."
-
-msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
-msgstr "el asistente no sabe mirar una imagen; un modelo que las lee se elige en Asistente > Modelo"
-
-msgid "Image de la caméra {name}, prise à l'instant."
-msgstr "Imagen de la cámara {name}, tomada ahora mismo."

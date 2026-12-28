@@ -70,6 +70,9 @@ msgstr "Keep their settings"
 msgid "Image de la caméra {name}"
 msgstr "Image from the {name} camera"
 
+msgid "Image de la caméra {name}, prise à l'instant."
+msgstr "Picture from the camera {name}, taken just now."
+
 msgid "Image fixe de la caméra"
 msgstr "Still image from the camera"
 
@@ -136,8 +139,14 @@ msgstr "Person"
 msgid "Positions enregistrées : {names}."
 msgstr "Saved positions: {names}."
 
+msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
+msgstr "Takes the picture of a camera and gives it to you, to answer a question about what it shows: who is at the door, whether there is a car."
+
 msgid "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
 msgstr "Four at most, over ONVIF. Check a camera to see what it lets you set."
+
+msgid "Regarder une caméra"
+msgstr "Look at a camera"
 
 msgid "Sonnette"
 msgstr "Doorbell"
@@ -196,6 +205,9 @@ msgstr "{n} d ago"
 msgid "il y a {n} min"
 msgstr "{n} min ago"
 
+msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
+msgstr "the assistant cannot look at an image; a model that reads them can be chosen in Assistant > Model"
+
 msgid "la base du module refuse : {reason}"
 msgstr "the module's database refuses: {reason}"
 
@@ -249,15 +261,3 @@ msgstr "{n} minutes"
 
 msgid "écris l'adresse comme http://192.168.1.49:2020"
 msgstr "write the address like http://192.168.1.49:2020"
-
-msgid "Regarder une caméra"
-msgstr "Look at a camera"
-
-msgid "Prend l'image d'une caméra et te la donne, pour répondre à une question sur ce qu'on y voit : qui est à la porte, s'il y a une auto."
-msgstr "Takes the picture of a camera and gives it to you, to answer a question about what it shows: who is at the door, whether there is a car."
-
-msgid "l'assistant ne sait pas regarder une image ; un modèle qui les lit se choisit dans Assistant > Modèle"
-msgstr "the assistant cannot look at an image; a model that reads them can be chosen in Assistant > Model"
-
-msgid "Image de la caméra {name}, prise à l'instant."
-msgstr "Picture from the camera {name}, taken just now."

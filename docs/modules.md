@@ -287,6 +287,10 @@ Règles à connaître :
 
 `surface` est le fond d'un widget, `canvas` celui de l'écran. Un AlbertOS d'avant la 0.14.0 ne l'envoie pas : prévois des couleurs par défaut, comme dans `modules/meteo/src/radar.rs`.
 
+**`zone`** : `true` pour recevoir le fuseau horaire de l'appareil dans `configure`, comme `"zone": "America/Toronto"`. Sinon, le module n'a que l'heure universelle. Il est relancé quand le fuseau change.
+
+**`scope`** : à qui sert le module, `["house"]` par défaut. Voir [les profils](#les-profils).
+
 **`settings`** : `configure` les reçoit dans un objet JSON, tous en texte, avec `language` en plus, et `theme` si le module le demande.
 
 | `kind` | Champ affiché | Valeur reçue |
@@ -347,6 +351,23 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 | `https://*`, `http://*` | Toute adresse d'Internet, chiffrée ou non ; jamais celles de la maison | Oui |
 
 N'en demande pas plus qu'il ne faut : `*:*` et `192.168.1.*` n'existent pas.
+
+## Les profils
+
+La maison peut avoir plusieurs personnes, chacune avec son profil et son NIP. `scope` dit à qui sert ton module :
+
+| `scope` | Exemplaires | Pour |
+| --- | --- | --- |
+| `["house"]` (par défaut) | Un seul, pour tous | La météo, les lampes |
+| `["user"]` | Un par personne qui l'active | Un agenda, un courriel |
+| `["house", "user"]` | Celui de la maison, et un pour qui veut le sien | Une liste de courses |
+
+- **Un exemplaire est un module entier :** sa mémoire, sa base, ses fichiers, ses réglages, ses permissions et ses identifiants. Tu n'as rien à trier, et rien ne passe de l'un à l'autre.
+- **`context.serves()`** dit si cet exemplaire sert à la maison ou à une personne, jamais à laquelle.
+- **Ses notifications suivent son profil :** sans lui, l'écran dit seulement « Pour Léa ».
+- **Sans profil ouvert,** seul sert un module de la maison qu'un administrateur a permis à tous. Mets `"private": true` sur un outil qui ne devrait pas l'être, comme ouvrir une porte : il reste fermé jusqu'à ce que l'administrateur en décide autrement. `"private": true` à la racine le déconseille pour tout le module.
+
+[`modules/agenda`](../modules/agenda/src/lib.rs) est un exemple de portée `user`.
 
 ## Les secrets
 
@@ -714,6 +735,7 @@ La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la desc
 | Option | Effet |
 | --- | --- |
 | `--reglage CLÉ=VALEUR` | Donne un réglage |
+| `--element 'LISTE={"champ":"valeur"}'` | Contrôle puis ajoute un élément à une liste |
 | `--hote HÔTE` | Permet un hôte de plus, par exemple un faux serveur local |
 | `--geste ID` | Touche un bouton après l'outil |
 | `--attendre SECONDES` | Laisse vivre le module, pour un WebSocket ou une tuile |
@@ -721,6 +743,8 @@ La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la desc
 | `--theme NOM` | Thème de couleurs, donné au module et à l'image, comme `clair` ou `foret` ; sinon `ocean` |
 | `--image FICHIER.png` | Dessine les widgets en 1280 × 720 |
 | `--petit` | Dessine en 800 × 480 |
+
+Un module personnel (`scope`) est essayé comme par une personne qui l'a activé.
 
 Elle joint les vrais services et approuve tout ce que le module demande. Un outil qui agit agira pour vrai : utilise un faux serveur pour une serrure.
 

@@ -14,6 +14,7 @@ use albertos_core::config::{Config, Module};
 use albertos_core::database::Database;
 use albertos_core::journal::{Entry, Journal};
 use albertos_core::media::{Order, Origin};
+use albertos_core::people::Who;
 use albertos_core::reminder::Reminders;
 use albertos_core::tool::ToolProvider;
 use albertos_core::voice::{Lane, Speaker};
@@ -389,7 +390,11 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .expect("le direct")
         .unwrap();
     let shown = modules
-        .call("albertos_camera__show_camera", &json!({ "camera": "" }))
+        .call(
+            &Who::Anyone,
+            "albertos_camera__show_camera",
+            &json!({ "camera": "" }),
+        )
         .await
         .unwrap();
     assert!(shown.summary.contains("Cour"));

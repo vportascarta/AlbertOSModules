@@ -1,0 +1,212 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid "1er"
+msgstr "1"
+
+msgid "Adresse iCal"
+msgstr "iCal address"
+
+msgid "Agenda"
+msgstr "Calendar"
+
+msgid "Ajoute l'adresse de ton agenda dans les réglages de ce module."
+msgstr "Add the address of your calendar in this module's settings."
+
+msgid "Aucun rendez-vous du {from} au {to}."
+msgstr "No events from {from} to {to}."
+
+msgid "Avant chaque rendez-vous qui a une heure."
+msgstr "Before each event that has a time."
+
+msgid "Colle l'adresse iCal privée que donne ton service d'agenda, qui finit souvent par .ics. Qui la connaît lit ton agenda : ne la donne à personne."
+msgstr "Paste the private iCal address from your calendar service, which often ends in .ics. Anyone who knows it can read your calendar: give it to no one."
+
+msgid "Donne les rendez-vous de la personne : un jour, une période, ou ceux qui contiennent un mot. Sans argument, aujourd'hui et les six jours suivants."
+msgstr "Gives the person's events: one day, a period, or those containing a word. With no argument, today and the next six days."
+
+msgid "Et {count} de plus : demande une période plus courte."
+msgstr "And {count} more: ask for a shorter period."
+
+msgid "Garder tes agendas, pour répondre même sans réseau"
+msgstr "Keep your calendars, to answer even without a network"
+
+msgid "L'adresse commence maintenant par https : vérifie-la de nouveau."
+msgstr "The address now starts with https: check it again."
+
+msgid "Lire tes agendas, à l'adresse que tu donnes"
+msgstr "Read your calendars, at the address you give"
+
+msgid "Me prévenir"
+msgstr "Remind me"
+
+msgid "Mes agendas"
+msgstr "My calendars"
+
+msgid "Mot à chercher dans le titre ou le lieu, seulement si la personne cherche un rendez-vous précis"
+msgstr "Word to look for in the title or place, only if the person is looking for a specific event"
+
+msgid "Nom, celui de l'agenda si tu n'écris rien"
+msgstr "Name, the calendar's own if you leave it empty"
+
+msgid "Nombre de jours : 1 pour une seule journée"
+msgstr "Number of days: 1 for a single day"
+
+msgid "Premier jour, AAAA-MM-JJ, seulement s'il n'est pas aujourd'hui"
+msgstr "First day, YYYY-MM-DD, only if it is not today"
+
+msgid "Rendez-vous"
+msgstr "Events"
+
+msgid "Rendez-vous proches"
+msgstr "Upcoming events"
+
+msgid "Rien dans les sept prochains jours."
+msgstr "Nothing in the next seven days."
+
+msgid "Sans titre"
+msgstr "Untitled"
+
+msgid "Te prévenir avant un rendez-vous"
+msgstr "Remind you before an event"
+
+msgid "Tes rendez-vous, depuis l'adresse iCal de tes agendas. Chacun a les siens."
+msgstr "Your events, from the iCal address of your calendars. Everyone has their own."
+
+msgid "Un agenda ne répond pas : ce qui précède vient de sa dernière lecture."
+msgstr "A calendar is not responding: the above comes from its last reading."
+
+msgid "action inconnue"
+msgstr "unknown action"
+
+msgid "août"
+msgstr "August"
+
+msgid "aucun agenda : la personne doit donner l'adresse du sien dans les réglages de ce module"
+msgstr "no calendar: the person must give the address of theirs in this module's settings"
+
+msgid "aujourd'hui"
+msgstr "today"
+
+msgid "avril"
+msgstr "April"
+
+msgid "cet agenda est déjà suivi"
+msgstr "this calendar is already followed"
+
+msgid "cet agenda n'est plus suivi"
+msgstr "this calendar is no longer followed"
+
+msgid "cet agenda ne répond pas : {reason}"
+msgstr "this calendar is not responding: {reason}"
+
+msgid "cette adresse ne donne pas un agenda iCal"
+msgstr "this address does not give an iCal calendar"
+
+msgid "date illisible : écris AAAA-MM-JJ"
+msgstr "unreadable date: write YYYY-MM-DD"
+
+msgid "de {start} à {end}"
+msgstr "from {start} to {end}"
+
+msgid "demain"
+msgstr "tomorrow"
+
+msgid "dimanche"
+msgstr "Sunday"
+
+msgid "dix agendas au plus"
+msgstr "ten calendars at most"
+
+msgid "décembre"
+msgstr "December"
+
+msgid "février"
+msgstr "February"
+
+msgid "janvier"
+msgstr "January"
+
+msgid "jeudi"
+msgstr "Thursday"
+
+msgid "juillet"
+msgstr "July"
+
+msgid "juin"
+msgstr "June"
+
+msgid "jusqu'au {date}"
+msgstr "until {date}"
+
+msgid "la base du module refuse : {reason}"
+msgstr "the module's database refuses: {reason}"
+
+msgid "la place accordée au module est pleine"
+msgstr "the space granted to the module is full"
+
+msgid "lundi"
+msgstr "Monday"
+
+msgid "mai"
+msgstr "May"
+
+msgid "mardi"
+msgstr "Tuesday"
+
+msgid "mars"
+msgstr "March"
+
+msgid "mercredi"
+msgstr "Wednesday"
+
+msgid "novembre"
+msgstr "November"
+
+msgid "octobre"
+msgstr "October"
+
+msgid "outil inconnu : "
+msgstr "unknown tool: "
+
+msgid "réponse illisible"
+msgstr "unreadable answer"
+
+msgid "samedi"
+msgstr "Saturday"
+
+msgid "septembre"
+msgstr "September"
+
+msgid "toute la journée"
+msgstr "all day"
+
+msgid "trop de redirections"
+msgstr "too many redirects"
+
+msgid "vendredi"
+msgstr "Friday"
+
+msgid "{hour} h"
+msgstr "{hour}:00"
+
+msgid "{hour} h {minute}"
+msgstr "{hour}:{minute}"
+
+msgid "{name} : {count} rendez-vous dans l'année qui vient."
+msgstr "{name}: {count} events in the coming year."
+
+msgid "{title}, à {time}"
+msgstr "{title}, at {time}"
+
+msgid "{weekday} {day} {month}"
+msgstr "{weekday}, {month} {day}"
+
+msgid "à {time}"
+msgstr "at {time}"
