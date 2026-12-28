@@ -1,4 +1,11 @@
 {
+  "0.2.1": {
+    "fr": ["Les alertes d'une Tapo C100 tiennent : le module s'y connectait trop tôt, puis attendait jusqu'à dix minutes avant de réessayer."],
+    "en": ["Alerts from a Tapo C100 now hold: the module connected too early, then waited up to ten minutes before trying again."],
+    "es": ["Los avisos de una Tapo C100 ya se mantienen: el módulo se conectaba demasiado pronto, y luego esperaba hasta diez minutos para volver a intentarlo."],
+    "it": ["Gli avvisi di una Tapo C100 ora reggono: il modulo si collegava troppo presto, poi aspettava fino a dieci minuti prima di riprovare."],
+    "pt": ["Os alertas de uma Tapo C100 agora se mantêm: o módulo se conectava cedo demais e depois esperava até dez minutos para tentar de novo."]
+  },
   "0.2.0": {
     "fr": ["Les caméras sont une source de la page Média : choisis-en une pour voir son direct, et passe à la suivante d'un toucher.", "Corrige les alertes : une Tapo C100 envoyait ses détections sans que rien ne s'affiche.", "Demande ton accord de nouveau, pour ce droit de plus."],
     "en": ["Cameras are a source in the Media page: pick one to see it live, and go to the next with a tap.", "Fixes alerts: a Tapo C100 sent its detections but nothing was shown.", "Asks for your approval again, for this added permission."],

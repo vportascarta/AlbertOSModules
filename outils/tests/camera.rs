@@ -32,6 +32,8 @@ use tokio::sync::{Notify, mpsc};
 use tokio::time::{sleep, timeout};
 use wyoming::AudioFormat;
 
+/// Au-delà d'un passage du module, pour que sa première demande échoue.
+const LATE: Duration = Duration::from_secs(17);
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
 struct Mute;
@@ -69,9 +71,23 @@ fn sample(name: &str) -> String {
 async fn camera(image: Vec<u8>) -> Camera {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
-    let moves = Arc::new(Notify::new());
-    let subscribed = Arc::new(AtomicUsize::new(0));
-    let (bell, count) = (Arc::clone(&moves), Arc::clone(&subscribed));
+    let camera = Camera {
+        port,
+        moves: Arc::new(Notify::new()),
+        subscribed: Arc::new(AtomicUsize::new(0)),
+    };
+    let (bell, count) = (Arc::clone(&camera.moves), Arc::clone(&camera.subscribed));
+    serve(listener, image, port, bell, count);
+    camera
+}
+
+fn serve(
+    listener: TcpListener,
+    image: Vec<u8>,
+    port: u16,
+    bell: Arc<Notify>,
+    count: Arc<AtomicUsize>,
+) {
     tokio::spawn(async move {
         while let Ok((stream, _)) = listener.accept().await {
             let (image, bell, count) = (image.clone(), Arc::clone(&bell), Arc::clone(&count));
@@ -110,18 +126,27 @@ async fn camera(image: Vec<u8>) -> Camera {
             });
         }
     });
-    Camera {
-        port,
-        moves,
-        subscribed,
-    }
+}
+
+/// Port d'un abonnement. Comme une vraie C100, la caméra le donne avant de l'ouvrir.
+async fn late(bell: &Arc<Notify>, count: &Arc<AtomicUsize>) -> u16 {
+    let taken = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = taken.local_addr().unwrap().port();
+    drop(taken);
+    let (bell, count) = (Arc::clone(bell), Arc::clone(count));
+    tokio::spawn(async move {
+        sleep(LATE).await;
+        let listener = TcpListener::bind(("127.0.0.1", port)).await.unwrap();
+        serve(listener, Vec::new(), port, bell, count);
+    });
+    port
 }
 
 async fn reply(
     body: &str,
     port: u16,
-    moves: &Notify,
-    subscribed: &AtomicUsize,
+    moves: &Arc<Notify>,
+    subscribed: &Arc<AtomicUsize>,
 ) -> (&'static str, String) {
     // La caméra se croit à une autre adresse, comme derrière un routeur.
     let here = |text: String| text.replace("10.0.0.5:2020", &format!("10.0.0.5:{port}"));
@@ -149,6 +174,7 @@ async fn reply(
         sample("sujets.xml")
     } else if body.contains("CreatePullPointSubscription") {
         subscribed.fetch_add(1, Ordering::Relaxed);
+        let port = late(moves, subscribed).await;
         let address = format!("<Address>http://10.0.0.5:{port}/event-0</Address>");
         envelope(&format!(
             "<SubscriptionReference>{address}</SubscriptionReference>"
@@ -306,7 +332,8 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .expect("une image");
     assert_eq!(camera.subscribed.load(Ordering::Relaxed), 1);
 
-    // Ce qu'elle dit en ouvrant l'abonnement est son état, pas une alerte.
+    // Son port s'ouvre en retard : la première demande échoue, et la suivante aboutit. Ce
+    // qu'elle dit alors est son état, pas une alerte.
     camera.moves.notify_one();
     let early = async {
         loop {
@@ -315,7 +342,7 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
             }
         }
     };
-    timeout(Duration::from_secs(6), early).await.unwrap_err();
+    timeout(Duration::from_secs(42), early).await.unwrap_err();
     // Ensuite, un mouvement prévient tout de suite, avec l'image et un bouton.
     camera.moves.notify_one();
     let alert = async {
@@ -391,7 +418,14 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
     // Ni tapé, ni dans l'adresse du direct, le mot de passe n'est écrit au journal.
     let written = journal.since(0);
     let text = |entry: &Entry| format!("{} {}", entry.summary, entry.detail);
-    assert!(written.iter().any(|entry| text(entry).contains("annonce")));
+    let said = |what: &str| {
+        written
+            .iter()
+            .filter(|entry| text(entry).contains(what))
+            .count()
+    };
+    assert!(said("annonce") > 0);
+    assert_eq!((said("interrompues"), said("reprises")), (1, 1));
     assert!(
         written
             .iter()

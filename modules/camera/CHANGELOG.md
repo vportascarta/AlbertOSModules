@@ -2,6 +2,10 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.2.1
+
+- Les alertes d'une Tapo C100 tiennent : le module s'y connectait trop tôt, puis attendait jusqu'à dix minutes avant de réessayer.
+
 ## 0.2.0
 
 - Les caméras sont une source de la page Média : choisis-en une pour voir son direct, et passe à la suivante d'un toucher.

@@ -39,6 +39,10 @@ const RENEW: i64 = 300;
 /// Première attente après un échec ; elle double, jusqu'à dix minutes.
 const RETRY: i64 = 30;
 const LONGEST_RETRY: i64 = 600;
+/// La même chose pour les alertes : manquées, elles ne reviennent pas.
+const LONGEST_SILENCE: i64 = 60;
+/// Essais d'un même abonnement avant d'en demander un autre.
+const TRIES: u32 = 4;
 
 /// Une caméra enregistrée.
 #[derive(Debug, Clone, Default)]
@@ -80,8 +84,13 @@ struct Life {
     /// Prochain essai d'abonnement.
     retry: i64,
     refusals: u32,
-    /// Début de l'abonnement : ce qui arrive aussitôt est l'état de la caméra, pas une alerte.
+    /// Dernier échec écrit au journal : une caméra éteinte ne le remplit pas.
+    complaint: String,
+    /// Première demande de l'abonnement : ce qui arrive aussitôt est l'état de la caméra, pas
+    /// une alerte.
     since: i64,
+    /// L'abonnement a déjà répondu.
+    heard: bool,
     /// Ce que la caméra a déjà envoyé, écrit une fois chacun au journal.
     seen: BTreeSet<String>,
     /// Dernière alerte montrée, par sorte.
@@ -248,7 +257,14 @@ impl Guest for Cameras {
             .and_then(|text| onvif::events(&text));
         match events {
             Ok(events) => {
-                with(&camera, |life| life.refusals = 0);
+                let back = with(&camera, |life| {
+                    life.refusals = 0;
+                    life.heard = true;
+                    !std::mem::take(&mut life.complaint).is_empty()
+                });
+                if back {
+                    log::write(&format!("alertes de « {} » reprises", camera.name));
+                }
                 // La demande suivante part d'abord : rien ne se perd pendant l'image.
                 listen(&camera);
                 tell(&camera, &events)
@@ -353,56 +369,92 @@ fn listen(camera: &Camera) {
     if camera.alerts.is_empty() || camera.found.events.is_empty() {
         return;
     }
-    let (busy, mut place, renew) = with(camera, |life| {
+    let (busy, place, renew) = with(camera, |life| {
         let busy = life.pending.is_some() || life.retry > now();
         (busy, life.place.clone(), life.renew)
     });
     if busy {
         return;
     }
-    let started = (|| {
+    if place.is_empty() {
         // L'horloge de la caméra a pu changer : elle est relue à chaque abonnement.
         let mut account = camera.account.clone();
-        if place.is_empty() {
-            account.ahead = onvif::ahead(&camera.found.address)?;
-            place = onvif::subscribe(&camera.found, &account)?;
-            with(camera, |life| {
+        let opened = onvif::ahead(&camera.found.address).and_then(|ahead| {
+            account.ahead = ahead;
+            onvif::subscribe(&camera.found, &account)
+        });
+        match opened {
+            // Une Tapo donne l'adresse un peu avant de l'ouvrir : elle attend le prochain
+            // passage. La caméra garde les événements d'ici là.
+            Ok(place) => with(camera, |life| {
+                life.place = place;
+                life.heard = false;
                 life.renew = now() + RENEW;
-                life.since = now();
-            });
-        } else if renew <= now() {
-            onvif::renew(&place, &account)?;
+                life.retry = now() + 1;
+            }),
+            Err(error) => give_up(camera, &error),
+        }
+        return;
+    }
+    let started = (|| {
+        if renew <= now() {
+            onvif::renew(&place, &camera.account)?;
             with(camera, |life| life.renew = now() + RENEW);
         }
-        let body = onvif::pull(&place, &account);
+        let body = onvif::pull(&place, &camera.account);
         http::start("POST", &place, &soap::headers(), Some(body.as_bytes()))
     })();
     match started {
         Ok(request) => with(camera, |life| {
-            life.place = place;
             life.pending = Some(request);
+            if !life.heard {
+                life.since = now();
+            }
         }),
         Err(error) => give_up(camera, &error),
     }
 }
 
-/// Abandonne un abonnement ; un autre sera ouvert plus tard.
+/// Note un échec. L'abonnement ouvert sert encore quelques essais : en demander un neuf à
+/// chaque fois les épuiserait, car une caméra garde les anciens dix minutes.
 fn give_up(camera: &Camera, error: &str) {
-    let wait = with(camera, |life| {
-        life.place.clear();
-        let wait = if life.refusals == 0 {
-            1
-        } else {
-            patience(life.refusals)
-        };
+    let refused = error == tr("la caméra refuse ce compte ou ce mot de passe");
+    let (dropped, new) = with(camera, |life| {
         life.refusals += 1;
-        life.retry = now() + wait;
-        wait
+        let keep = !refused && !life.place.is_empty() && life.refusals < TRIES;
+        let dropped = if keep {
+            life.retry = now() + 1;
+            String::new()
+        } else {
+            // Trop d'essais avec un mauvais mot de passe bloquent le compte de la caméra.
+            let longest = if refused {
+                LONGEST_RETRY
+            } else {
+                LONGEST_SILENCE
+            };
+            life.retry = now() + patience(life.refusals.saturating_sub(TRIES)).min(longest);
+            std::mem::take(&mut life.place)
+        };
+        let new = life.complaint != error;
+        error.clone_into(&mut life.complaint);
+        (dropped, new)
     });
-    log::write(&format!(
-        "alertes de « {} » interrompues, nouvel essai dans {wait} s : {error}",
-        camera.name
-    ));
+    if !dropped.is_empty() {
+        // Sans attendre la réponse : elle ne changerait rien.
+        let body = onvif::unsubscribe(&dropped, &camera.account);
+        drop(http::start(
+            "POST",
+            &dropped,
+            &soap::headers(),
+            Some(body.as_bytes()),
+        ));
+    }
+    if new {
+        log::write(&format!(
+            "alertes de « {} » interrompues, nouvel essai bientôt : {error}",
+            camera.name
+        ));
+    }
 }
 
 /// Prévient de ce qui commence, si la personne l'a demandé et pas trop souvent. Rend vrai
