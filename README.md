@@ -10,6 +10,7 @@ https://albertos.nivtech.app
 | [Home Assistant](modules/home-assistant) | Lumières, capteurs, chauffage, serrures et autres appareils | [CHANGELOG](modules/home-assistant/CHANGELOG.md) |
 | [Caméras](modules/camera) | Image, direct et alertes de caméras ONVIF | [CHANGELOG](modules/camera/CHANGELOG.md) |
 | [Radios](modules/radio) | Radios du monde entier dans la page Média, par Radio Browser | [CHANGELOG](modules/radio/CHANGELOG.md) |
+| [Balados](modules/balados) | Balados suivis par leur flux RSS, avec leurs chapitres | [CHANGELOG](modules/balados/CHANGELOG.md) |
 | [Google Maps](modules/google-maps) | Lieux, durées de trajet avec le trafic et heure de départ | [CHANGELOG](modules/google-maps/CHANGELOG.md) |
 
 Chaque dossier de `modules/` est un projet indépendant, dans le langage de son choix : il se compile et se contrôle seul, par son `compiler.sh` et son `verifier.sh`.
@@ -41,6 +42,6 @@ Le [guide](docs/modules.md) explique l'API, les widgets et les limites. Un modul
 
 ## Licence
 
-[GPLv3 seulement](LICENSE). Les modules utilisent [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) (Apache-2.0 avec exception LLVM, Apache-2.0 ou MIT) et [serde_json](https://github.com/serde-rs/json) (MIT ou Apache-2.0) ; Météo ajoute [png](https://github.com/image-rs/image-png) (MIT ou Apache-2.0) ; Google Maps ajoute [jiff](https://github.com/BurntSushi/jiff) (Unlicense ou MIT) ; [rspolib](https://github.com/mondeja/rspolib) lit leurs traductions à la compilation (MIT). La météo vient d'[Open-Meteo](https://open-meteo.com), CC BY 4.0, le radar de [RainViewer](https://www.rainviewer.com/), la carte de [terrestris](https://www.terrestris.de/) et des contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright). Les stations de radio viennent de [Radio Browser](https://www.radio-browser.info), service libre d'usage.
+[GPLv3 seulement](LICENSE). Les modules utilisent [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen) (Apache-2.0 avec exception LLVM, Apache-2.0 ou MIT) et [serde_json](https://github.com/serde-rs/json) (MIT ou Apache-2.0) ; Météo ajoute [png](https://github.com/image-rs/image-png) (MIT ou Apache-2.0) ; Google Maps ajoute [jiff](https://github.com/BurntSushi/jiff) (Unlicense ou MIT) ; Caméras et Balados ajoutent [roxmltree](https://github.com/RazrFalcon/roxmltree) (MIT ou Apache-2.0) ; [rspolib](https://github.com/mondeja/rspolib) lit leurs traductions à la compilation (MIT). La météo vient d'[Open-Meteo](https://open-meteo.com), CC BY 4.0, le radar de [RainViewer](https://www.rainviewer.com/), la carte de [terrestris](https://www.terrestris.de/) et des contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright). Les stations de radio viennent de [Radio Browser](https://www.radio-browser.info), service libre d'usage.
 
 `exemples/` s'appuie sur [jco et ComponentizeJS](https://github.com/bytecodealliance/jco) (JavaScript, TypeScript) et [componentize-py](https://github.com/bytecodealliance/componentize-py) (Python), Apache-2.0 avec exception LLVM ; un module compilé contient leur moteur. Les jours fériés viennent de [Canada Holidays](https://canada-holidays.ca), MIT.

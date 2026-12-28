@@ -43,7 +43,7 @@ impl Station {
     /// Ce qu'il faut jouer. Le titre en cours, quand la station l'envoie, vient du flux.
     pub fn play(&self) -> Value {
         json!({
-            "url": self.url, "live": true,
+            "url": self.url, "live": true, "genre": "radio",
             "title": self.name, "subtitle": self.about, "cover": self.cover,
         })
     }

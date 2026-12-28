@@ -1,0 +1,61 @@
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/1.0.md" version="2.0">
+  <channel>
+    <title>Podcasting 2.0</title>
+    <language>en</language>
+    <generator>Sovereign Feeds</generator>
+    <pubDate>Fri, 11 Dec 2026 20:44:21 +0000</pubDate>
+    <lastBuildDate>Fri, 11 Dec 2026 20:44:21 +0000</lastBuildDate>
+    <image>
+      <url>https://noagendaassets.com/enc/1684513486.722_pcifeedimage.png</url>
+      <title>Podcasting 2.0</title>
+      <width>144</width>
+      <height>144</height>
+    </image>
+    <itunes:author>Podcast Index LLC</itunes:author>
+    <itunes:image href="https://noagendaassets.com/enc/1684513486.722_pcifeedimage.png"/>
+    <itunes:explicit>no</itunes:explicit>
+    <itunes:keywords>podcasting,media,software</itunes:keywords>
+    <itunes:category text="News &amp; Politics"/>
+    <itunes:category text="Technology"/>
+    <category><![CDATA[News & Politics]]></category>
+    <category>Technology</category>
+    <podcast:liveItem status="ended" start="2026-12-11T18:20:00.000Z" chat="irc.zeronode.net" end="2026-12-11T20:50:00.000Z">
+      <title>PC2.0 280 Live December 11th 2026</title>
+      <enclosure length="33" type="audio/mpeg" url="https://op3.dev/e/listen.voidzero.stream/radio"/>
+      <guid isPermaLink="false">b81f3e48-e724-4bb8-bf0d-d978ae0f8da8</guid>
+      <itunes:image href="https://behindthesch3m3s.com/wp-content/uploads/2023/01/v4v-storm-good-quality.gif"/>
+      <itunes:subtitle>PC2.0 280 Live December 11th 2026</itunes:subtitle>
+      <podcast:contentLink href="http://adam.curry.com/html/NoAgendaStreamandCha-1414965812.html">Listen Live in the Chat Room</podcast:contentLink>
+      <podcast:socialInteract uri="https://podcastindex.social/@dave/110634382833124876" protocol="activitypub" accountId="adam" accountUrl="https://podcastindex.social/users/dave"/>
+      <podcast:liveValue uri="https://curiohoster.com/event?event_id=8a2cfa5a-7a4d-466a-9d32-362ad68f945e" protocol="socket.io"/>
+      <pubDate>Fri, 13 Nov 2026 18:01:10 +0000</pubDate>
+    </podcast:liveItem>
+    <item>
+      <title><![CDATA[Episode 280: "Cridle Tickle"]]></title>
+      <link>https://www.podpage.com/podcasting-20/cridle-tickle/</link>
+      <guid isPermaLink="false">PC20-280</guid>
+      <pubDate>Fri, 11 Dec 2026 20:34:37 +0000</pubDate>
+      <podcast:chapters url="https://reflex.livewire.io/chapters/podcast/917393e3-1b1e-5cef-ace4-edaa54e1f810/item/PC20-280/chapters/https://files.curry.com/PC20-280-Chapters.json" type="application/json"/>
+      <itunes:subtitle><![CDATA[Episode 280: "Cridle Tickle"]]></itunes:subtitle>
+      <itunes:author>Podcast Index LLC</itunes:author>
+      <author>Podcast Index LLC</author>
+      <itunes:image href="https://noagendaassets.com/enc/1684513486.722_pcifeedimage.png"/>
+      <itunes:explicit>No</itunes:explicit>
+      <itunes:keywords>podcasting,curry,podfather,technology,developers</itunes:keywords>
+      <enclosure url="https://op3.dev/e/files.curry.com/PC20-280-2026-12-11-Final.mp3" type="audio/mpeg" length="65950404"/>
+      <podcast:socialInteract protocol="activitypub" uri="https://podcastindex.social/@PodcastsLive/117769071117573005" accountId="@adam" accountUrl="https://podcastindex.social/users/adam"/>
+      <itunes:duration>5494</itunes:duration>
+    </item>
+<item>
+      <title>Sans son</title>
+      <pubDate>Sat, 12 Dec 2026 10:00:00 +0000</pubDate>
+</item>
+<item xmlns:psc="http://podlove.org/simple-chapters">
+      <title>Épisode en Podlove</title>
+      <guid>essai-podlove</guid>
+      <pubDate>Fri, 04 Dec 2026 20:00:00 +0000</pubDate>
+      <enclosure url="https://exemple.ca/podlove.mp3" length="1" type="audio/mpeg"/>
+      <psc:chapters version="1.2"><psc:chapter start="00:00:00" title="Début"/><psc:chapter start="00:01:30.5" title="Suite"/></psc:chapters>
+</item>
+  </channel>
+</rss>

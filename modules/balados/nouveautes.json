@@ -1,0 +1,9 @@
+{
+  "0.1.0": {
+    "fr": ["Suis tes balados dans la page Média : colle l'adresse de leur flux RSS dans l'administration.", "Montre les chapitres, et reprend un épisode où tu t'étais arrêté.", "Demande AlbertOS 0.15.0."],
+    "en": ["Follow your podcasts in the Media page: paste the address of their RSS feed in the admin page.", "Shows chapters, and resumes an episode where you stopped.", "Needs AlbertOS 0.15.0."],
+    "es": ["Sigue tus pódcast en la página Multimedia: pega la dirección de su flujo RSS en la administración.", "Muestra los capítulos, y reanuda un episodio donde lo dejaste.", "Necesita AlbertOS 0.15.0."],
+    "it": ["Segui i tuoi podcast nella pagina Media: incolla l'indirizzo del loro flusso RSS nell'amministrazione.", "Mostra i capitoli, e riprende un episodio da dove ti eri fermato.", "Richiede AlbertOS 0.15.0."],
+    "pt": ["Siga seus podcasts na página Mídia: cole o endereço do feed RSS na administração.", "Mostra os capítulos, e volta um episódio de onde você parou.", "Exige o AlbertOS 0.15.0."]
+  }
+}

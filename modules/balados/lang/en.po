@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid "Adresse du flux RSS"
+msgstr "RSS feed address"
+
+msgid "Balados"
+msgstr "Podcasts"
+
+msgid "Colle l'adresse du flux RSS, que la plupart des balados donnent sur leur site. Chacun devient un dossier de la page Média."
+msgstr "Paste the RSS feed address, which most podcasts give on their website. Each one becomes a folder in the Media page."
+
+msgid "Derniers épisodes"
+msgstr "Latest episodes"
+
+msgid "Jouer les épisodes que l'hébergeur ne chiffre pas"
+msgstr "Play episodes that the host does not encrypt"
+
+msgid "Lire tes balados : leurs épisodes, images et chapitres sont chez divers hébergeurs"
+msgstr "Read your podcasts: their episodes, images and chapters are with various hosts"
+
+msgid "Mes balados"
+msgstr "My podcasts"
+
+msgid "Nom, celui du balado si tu n'écris rien"
+msgstr "Name; the podcast's if you write nothing"
+
+msgid "Sans titre"
+msgstr "Untitled"
+
+msgid "Tes balados, par leur flux RSS, avec leurs chapitres."
+msgstr "Your podcasts, through their RSS feed, with their chapters."
+
+msgid "action inconnue"
+msgstr "unknown action"
+
+msgid "ce balado est déjà suivi"
+msgstr "this podcast is already followed"
+
+msgid "ce balado n'est plus suivi"
+msgstr "this podcast is no longer followed"
+
+msgid "ce balado ne répond pas : {reason}"
+msgstr "this podcast is not responding: {reason}"
+
+msgid "ce flux n'a aucun épisode à écouter"
+msgstr "this feed has no episode to listen to"
+
+msgid "cet épisode n'est plus dans le flux"
+msgstr "this episode is no longer in the feed"
+
+msgid "cette adresse ne mène pas à un flux RSS de balado"
+msgstr "this address does not lead to a podcast RSS feed"
+
+msgid "cinquante balados au plus"
+msgstr "fifty podcasts at most"
+
+msgid "la base du module refuse : {reason}"
+msgstr "the module's database refuses: {reason}"
+
+msgid "la place accordée au module est pleine"
+msgstr "the space given to the module is full"
+
+msgid "outil inconnu : "
+msgstr "unknown tool: "
+
+msgid "réponse illisible"
+msgstr "unreadable answer"
+
+msgid "trop de redirections"
+msgstr "too many redirects"
+
+msgid "{title} : {count} épisodes, le dernier est « {last} »."
+msgstr "{title}: {count} episodes, the latest is “{last}”."

@@ -523,7 +523,7 @@ AlbertOS appelle `call` sous des noms que l'assistant ne voit pas. Réponds en J
 | `@media/search` | `{ "text": "ici musique", "page": 0 }` | La même chose |
 | `@media/resolve` | `{ "item": "b6aa8287" }` | `{ "url": "https://…", "live": true }`, ou `{ "queue": [ … ] }` pour une suite |
 
-Un élément est `{ "id", "title", "subtitle", "cover", "folder": false }`. Un dossier a `"folder": true` et son `id` revient dans `browse`. `resolve` peut aussi rendre `title`, `subtitle`, `cover` et `headers`. Les favoris gardent l'`id`, pas l'adresse : donne un `id` qui dure.
+Un élément est `{ "id", "title", "subtitle", "cover", "folder": false }`. Un dossier a `"folder": true` et son `id` revient dans `browse`. `resolve` peut aussi rendre `title`, `subtitle`, `cover` et `headers`. Dis toujours le `genre` : `song`, `radio`, `podcast`, `book` ou `film`. Un balado, un livre ou un film reprend où la personne s'était arrêtée. `chapters`, comme `[{ "title": "Départ", "start": 0 }]` en secondes, remplace les chapitres du fichier. Les favoris gardent l'`id`, pas l'adresse : donne un `id` qui dure.
 
 Essaie chaque question sans appareil : `scripts/essayer-module.sh radio @media/search '{"text":"jazz","page":0}'`. [Radios](../modules/radio/src/lib.rs) est un exemple complet.
 
