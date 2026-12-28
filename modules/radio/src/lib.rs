@@ -63,6 +63,9 @@ impl Guest for Radio {
         json!({
             "id": "albertos.radio",
             "name": all("Radios"),
+            "author": "AlbertOS",
+            "category": "media",
+            "icon": "radio",
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Des dizaines de milliers de radios du monde entier, par l'annuaire libre Radio Browser."),
             "permissions": [

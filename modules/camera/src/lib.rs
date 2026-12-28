@@ -121,6 +121,9 @@ impl Guest for Cameras {
         json!({
             "id": "albertos.camera",
             "name": all("Caméras"),
+            "author": "AlbertOS",
+            "category": "security",
+            "icon": "cctv",
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."),
             "permissions": [

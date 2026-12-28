@@ -33,6 +33,9 @@ impl Guest for Balados {
         json!({
             "id": "albertos.balados",
             "name": all("Balados"),
+            "author": "AlbertOS",
+            "category": "media",
+            "icon": "headphones",
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Tes balados, par leur flux RSS, avec leurs chapitres."),
             "permissions": [

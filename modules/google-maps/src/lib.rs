@@ -81,6 +81,9 @@ impl Guest for GoogleMaps {
         json!({
             "id": "albertos.google-maps",
             "name": all("Google Maps"),
+            "author": "AlbertOS",
+            "category": "info",
+            "icon": "map-pinned",
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Lieux, durées de trajet avec le trafic et heure de départ de tes trajets réguliers, par Google Maps."),
             "permissions": [

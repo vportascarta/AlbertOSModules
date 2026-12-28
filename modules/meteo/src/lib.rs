@@ -42,6 +42,9 @@ impl Guest for Meteo {
         json!({
             "id": "albertos.meteo",
             "name": all("Météo"),
+            "author": "AlbertOS",
+            "category": "info",
+            "icon": "cloud-sun",
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Conditions actuelles, prévisions et image radar."),
             "permissions": [

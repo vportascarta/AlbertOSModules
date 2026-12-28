@@ -53,7 +53,13 @@ for nom in noms:
         "fichier": f"{nom}-{numero}.wasm",
         "date": datetime.date.today().isoformat(),
         "nouveautes": versions.nouveautes(nom),
+        "guide": {l: f"https://github.com/vportascarta/AlbertOSModules/blob/master/modules/{nom}/{versions.lisezmoi(l)}" for l in versions.LANGUES},
+        "images": [],
     }
+    # Écrans de ses widgets, faits avec scripts/essayer-module.sh --image.
+    for rang, image in enumerate(sorted((RACINE / f"modules/{nom}/images").glob("*.png")), 1):
+        faite["images"].append(f"{nom}-{numero}-{rang}.png")
+        shutil.copy(image, PRETS / faite["images"][-1])
     shutil.copy(compile_, PRETS / faite["fichier"])
     (PRETS / f"{nom}-{numero}.json").write_text(json.dumps(faite, ensure_ascii=False, indent=2) + "\n")
 # En dernier : une étiquette posée empêche de publier un autre fichier sous le même numéro.

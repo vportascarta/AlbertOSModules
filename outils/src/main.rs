@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use albertos_core::config::Config;
 use albertos_core::database::Database;
+use albertos_core::icon;
 use albertos_core::journal::Journal;
 use albertos_core::reminder::Reminders;
 use albertos_host::{Contract, FieldKind, Limits, Manifest, Modules, SettingKind};
@@ -78,6 +79,11 @@ fn catalog(read: &[(&str, Manifest)], contract: &str) -> anyhow::Result<Value> {
         "le module ne dit pas son identifiant : « id », comme albertos.meteo"
     );
     ensure!(!first.version.is_empty(), "le module ne dit pas sa version");
+    ensure!(
+        first.icon.is_empty() || icon::find(&first.icon).is_some(),
+        "icône inconnue : {}, voir docs/icones.md",
+        first.icon
+    );
     let every = |text: &dyn Fn(&Manifest) -> &str| -> Value {
         let texts = read
             .iter()
@@ -96,6 +102,16 @@ fn catalog(read: &[(&str, Manifest)], contract: &str) -> anyhow::Result<Value> {
     let typed = first.settings.iter().any(|it| it.kind == SettingKind::Url);
     let mut fields = first.lists.iter().flat_map(|list| &list.fields);
     let listed = fields.any(|field| field.kind == FieldKind::Url);
+    let mut described = Vec::new();
+    for (language, manifest) in read {
+        let mut manifest = serde_json::to_value(manifest)?;
+        // L'appareil réunit lui-même les adresses, et n'appelle pas les outils d'ici.
+        drop(manifest.as_object_mut().and_then(|it| it.remove("hosts")));
+        for tool in manifest["tools"].as_array_mut().into_iter().flatten() {
+            tool["parameters"] = json!({});
+        }
+        described.push((*language, manifest));
+    }
     Ok(json!({
         "id": first.id,
         "version": first.version,
@@ -109,5 +125,69 @@ fn catalog(read: &[(&str, Manifest)], contract: &str) -> anyhow::Result<Value> {
         "adresse": typed || listed,
         // Étiquette « Média » : le module remplit la page Média ou y ouvre un direct.
         "media": first.media.open || first.media.source.is_some(),
+        // Ce que le module dit de lui-même : le magasin le montre avant d'installer.
+        "manifeste": merge(&described),
+        "dessin": icon::find(&first.icon).map(|it| json!({ "trait": it.stroke, "plein": it.fill })),
     }))
+}
+
+/// Réunit la même description lue en plusieurs langues : un texte qui change d'une langue à
+/// l'autre devient un objet, une langue par clé.
+fn merge(read: &[(&str, Value)]) -> Value {
+    let Some((_, first)) = read.first() else {
+        return Value::Null;
+    };
+    if read.iter().all(|(_, value)| value == first) {
+        return first.clone();
+    }
+    let inside = |pick: &dyn Fn(&Value) -> Value| -> Value {
+        let each = read
+            .iter()
+            .map(|(language, value)| (*language, pick(value)));
+        merge(&each.collect::<Vec<_>>())
+    };
+    match first {
+        Value::Object(fields) => {
+            let fields = fields.keys();
+            let fields = fields.map(|key| (key.clone(), inside(&|value| value[key].clone())));
+            fields.collect::<Map<_, _>>().into()
+        }
+        Value::Array(items) => {
+            let places = 0..items.len();
+            let items = places.map(|place| inside(&|value| value[place].clone()));
+            items.collect::<Vec<_>>().into()
+        }
+        _ => {
+            let texts = read.iter();
+            let texts = texts.map(|(language, text)| ((*language).to_owned(), text.clone()));
+            texts.collect::<Map<_, _>>().into()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn la_description_reunie_se_relit_dans_chaque_langue() {
+        let source = json!({
+            "id": "a.bus", "version": "1.0.0", "name": { "fr": "Bus", "en": "Coach" }, "icon": "bus",
+            "description": { "fr": "Horaires", "en": "Timetable" }, "category": "info",
+            "permissions": [{ "name": "http", "hosts": [
+                { "host": "a.ca", "why": { "fr": "Lire", "en": "Read" } }, "https://* media"] }],
+            "tools": [{ "name": "next", "title": { "fr": "Prochain", "en": "Next" },
+                        "description": "x", "parameters": {} }],
+        });
+        let read = ["fr", "en"].map(|language| {
+            let manifest = Manifest::parse(&source.to_string(), language).unwrap();
+            (language, manifest)
+        });
+        let sheet = catalog(&read, "1.0.0").unwrap();
+        for (language, manifest) in &read {
+            let again = Manifest::parse(&sheet["manifeste"].to_string(), language).unwrap();
+            assert_eq!(again, *manifest, "{language}");
+        }
+        assert!(sheet["dessin"]["trait"].is_string());
+    }
 }

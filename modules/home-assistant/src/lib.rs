@@ -86,6 +86,9 @@ impl Guest for HomeAssistant {
             "id": "albertos.home-assistant",
             // Le nom du service, le même dans toutes les langues.
             "name": all("Home Assistant"),
+            "author": "AlbertOS",
+            "category": "home",
+            "icon": "house-plug",
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Lumières, capteurs, chauffage et serrures de Home Assistant."),
             "refresh_seconds": 60,

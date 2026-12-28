@@ -717,6 +717,18 @@ L'`id` déclaré par `describe` désigne le module : une nouvelle version rempla
 
 Dans l'administration, **Modules > Installer un module**, choisis ton fichier, puis **Autoriser ce module**. Une nouvelle version redemande l'accord. **Retirer ce module** efface aussi ses réglages et ses secrets.
 
+## Fiche du magasin
+
+`describe` peut dire trois choses de plus, que montrent le magasin et la page du module :
+
+| Champ | Valeur |
+| --- | --- |
+| `author` | Qui l'a écrit. Rien ne le prouve : seule la signature le fait |
+| `category` | `home`, `media`, `info`, `organize`, `security` ou `other` |
+| `icon` | Une icône, par son nom, comme dans un widget |
+
+Des images `.png` dans le dossier `images` du module montrent ses widgets, quatre au plus. Fais-les avec l'option `--image` de la commande `module`.
+
 ## Signature
 
 AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorité que les mises à jour du système. Un module signé peut se mettre à jour la nuit, si la personne le veut. Le tien n'a pas besoin de signature : il s'installe et se met à jour à la main, après un accord.
