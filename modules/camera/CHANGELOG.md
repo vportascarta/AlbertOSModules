@@ -2,6 +2,10 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.2.2
+
+- Une Tapo C100 coupe les demandes d'alertes tant qu'elle n'a rien détecté : le module ne le prend plus pour une panne, et n'en manque plus en attendant de réessayer.
+
 ## 0.2.1
 
 - Les alertes d'une Tapo C100 tiennent : le module s'y connectait trop tôt, puis attendait jusqu'à dix minutes avant de réessayer.

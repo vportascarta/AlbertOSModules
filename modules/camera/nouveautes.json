@@ -1,4 +1,11 @@
 {
+  "0.2.2": {
+    "fr": ["Une Tapo C100 coupe les demandes d'alertes tant qu'elle n'a rien détecté : le module ne le prend plus pour une panne, et n'en manque plus en attendant de réessayer."],
+    "en": ["A Tapo C100 cuts alert requests until it has detected something: the module no longer takes this for a failure, and no longer misses any while waiting to retry."],
+    "es": ["Una Tapo C100 corta las peticiones de avisos mientras no ha detectado nada: el módulo ya no lo toma por un fallo, y no se pierde ninguno mientras espera para reintentar."],
+    "it": ["Una Tapo C100 interrompe le richieste di avvisi finché non ha rilevato nulla: il modulo non lo considera più un guasto, e non ne perde più mentre aspetta di riprovare."],
+    "pt": ["Uma Tapo C100 corta os pedidos de alertas enquanto não detectou nada: o módulo não trata mais isso como falha, e não perde mais nenhum enquanto espera para tentar de novo."]
+  },
   "0.2.1": {
     "fr": ["Les alertes d'une Tapo C100 tiennent : le module s'y connectait trop tôt, puis attendait jusqu'à dix minutes avant de réessayer."],
     "en": ["Alerts from a Tapo C100 now hold: the module connected too early, then waited up to ten minutes before trying again."],

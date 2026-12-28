@@ -1,3 +1,5 @@
 Réponses d'essai, écrites d'après la norme ONVIF et les noms d'une Tapo C100.
-Ce ne sont pas des captures : une vraie réponse peut différer. Vu sur une vraie C100, par la
-taille des réponses seulement : une détection par réponse, plusieurs par seconde.
+Ce ne sont pas des captures : une vraie réponse peut différer. Vu sur une vraie C100 : une
+détection par réponse, plusieurs par seconde ; et tant qu'elle n'a encore rien détecté, elle
+ferme la connexion de chaque PullMessages sans répondre, mais accepte Unsubscribe. Pour
+l'interroger : scripts/essayer-alertes.py.

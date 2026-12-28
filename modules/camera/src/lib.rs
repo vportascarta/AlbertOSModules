@@ -41,8 +41,8 @@ const RETRY: i64 = 30;
 const LONGEST_RETRY: i64 = 600;
 /// La même chose pour les alertes : manquées, elles ne reviennent pas.
 const LONGEST_SILENCE: i64 = 60;
-/// Essais d'un même abonnement avant d'en demander un autre.
-const TRIES: u32 = 4;
+/// Demandes coupées de suite avant de vérifier que l'abonnement vit encore.
+const CUTS: u32 = 3;
 
 /// Une caméra enregistrée.
 #[derive(Debug, Clone, Default)]
@@ -84,6 +84,8 @@ struct Life {
     /// Prochain essai d'abonnement.
     retry: i64,
     refusals: u32,
+    /// Demandes coupées de suite, sans réponse.
+    cuts: u32,
     /// Dernier échec écrit au journal : une caméra éteinte ne le remplit pas.
     complaint: String,
     /// Première demande de l'abonnement : ce qui arrive aussitôt est l'état de la caméra, pas
@@ -252,13 +254,18 @@ impl Guest for Cameras {
             return false;
         };
         with(&camera, |life| life.pending = None);
-        let events = answer
-            .and_then(|answer| soap::read(&answer))
-            .and_then(|text| onvif::events(&text));
+        let Ok(answer) = answer else {
+            // Une Tapo coupe la demande tant qu'elle n'a encore rien vu, puis répond dès la
+            // première détection : l'abonnement est bon, et sert au prochain passage.
+            with(&camera, |life| life.cuts += 1);
+            return false;
+        };
+        let events = soap::read(&answer).and_then(|text| onvif::events(&text));
         match events {
             Ok(events) => {
                 let back = with(&camera, |life| {
                     life.refusals = 0;
+                    life.cuts = 0;
                     life.heard = true;
                     !std::mem::take(&mut life.complaint).is_empty()
                 });
@@ -384,11 +391,11 @@ fn listen(camera: &Camera) {
             onvif::subscribe(&camera.found, &account)
         });
         match opened {
-            // Une Tapo donne l'adresse un peu avant de l'ouvrir : elle attend le prochain
-            // passage. La caméra garde les événements d'ici là.
+            // Au prochain passage : la caméra garde les événements d'ici là.
             Ok(place) => with(camera, |life| {
                 life.place = place;
                 life.heard = false;
+                life.cuts = 0;
                 life.renew = now() + RENEW;
                 life.retry = now() + 1;
             }),
@@ -397,9 +404,13 @@ fn listen(camera: &Camera) {
         return;
     }
     let started = (|| {
-        if renew <= now() {
+        // Éteinte ou redémarrée, la caméra ne prolonge pas l'abonnement : il faut le refaire.
+        if renew <= now() || with(camera, |life| life.cuts >= CUTS) {
             onvif::renew(&place, &camera.account)?;
-            with(camera, |life| life.renew = now() + RENEW);
+            with(camera, |life| {
+                life.renew = now() + RENEW;
+                life.cuts = 0;
+            });
         }
         let body = onvif::pull(&place, &camera.account);
         http::start("POST", &place, &soap::headers(), Some(body.as_bytes()))
@@ -415,32 +426,24 @@ fn listen(camera: &Camera) {
     }
 }
 
-/// Note un échec. L'abonnement ouvert sert encore quelques essais : en demander un neuf à
-/// chaque fois les épuiserait, car une caméra garde les anciens dix minutes.
+/// Abandonne un abonnement ; un autre sera ouvert plus tard.
 fn give_up(camera: &Camera, error: &str) {
+    // Trop d'essais avec un mauvais mot de passe bloquent le compte de la caméra.
     let refused = error == tr("la caméra refuse ce compte ou ce mot de passe");
+    let longest = if refused {
+        LONGEST_RETRY
+    } else {
+        LONGEST_SILENCE
+    };
     let (dropped, new) = with(camera, |life| {
+        life.retry = now() + patience(life.refusals).min(longest);
         life.refusals += 1;
-        let keep = !refused && !life.place.is_empty() && life.refusals < TRIES;
-        let dropped = if keep {
-            life.retry = now() + 1;
-            String::new()
-        } else {
-            // Trop d'essais avec un mauvais mot de passe bloquent le compte de la caméra.
-            let longest = if refused {
-                LONGEST_RETRY
-            } else {
-                LONGEST_SILENCE
-            };
-            life.retry = now() + patience(life.refusals.saturating_sub(TRIES)).min(longest);
-            std::mem::take(&mut life.place)
-        };
         let new = life.complaint != error;
         error.clone_into(&mut life.complaint);
-        (dropped, new)
+        (std::mem::take(&mut life.place), new)
     });
     if !dropped.is_empty() {
-        // Sans attendre la réponse : elle ne changerait rien.
+        // Une caméra garde un abonnement oublié dix minutes, et n'en a que quelques-uns.
         let body = onvif::unsubscribe(&dropped, &camera.account);
         drop(http::start(
             "POST",
