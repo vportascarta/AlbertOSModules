@@ -387,7 +387,9 @@ match credentials::request(&need) {
 }
 ```
 
-Nomme des adresses précises, permises au module. Redemander le même `name` rend le même identifiant ; une adresse de plus demande un nouvel accord. Hors d'un geste de la personne, une demande ne s'affiche qu'une fois. Les comptes en ligne (`account`) ne s'ouvrent pas encore.
+Nomme des adresses précises, permises au module. Redemander le même `name` rend le même identifiant ; une adresse de plus demande un nouvel accord. Hors d'un geste de la personne, une demande ne s'affiche qu'une fois. 
+
+**Un compte en ligne** se demande de la même façon, avec `Kind::Account`. `service` vaut `microsoft`, ou le nom du serveur `OpenID Connect` que la personne a réglé, et `scopes` nomme les droits voulus, comme `Mail.Read` ; n'y mets ni `openid` ni `offline_access`. `marker` place alors un jeton d'accès limité à ces droits, qu'AlbertOS renouvelle : refais la marque à chaque requête, et une fois de plus après un `HTTP 401`. `expired` veut dire que la personne doit se reconnecter ; elle est déjà prévenue. Un jeton de Microsoft ne part que vers `graph.microsoft.com`, `outlook.office.com` et `outlook.office365.com`.
 
 ## Traduire
 
