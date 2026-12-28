@@ -303,7 +303,7 @@ Règles à connaître :
 
 Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se passe s'il reste vide, et `"tool": "next_buses"` pour le ranger sous un outil.
 
-#### Chercher un appareil
+### Chercher un appareil
 
 `"find"`, sur un réglage ou un champ de liste de genre `url`, ajoute un bouton « Rechercher » : `"_home-assistant._tcp"` pour un service annoncé en mDNS, ou `"onvif"` pour les caméras. AlbertOS cherche lui-même, seulement quand la personne touche le bouton, et ton module ne reçoit que l'adresse choisie : `http://192.168.1.20:8123`, ou l'adresse ONVIF complète d'une caméra. Elle reste facile à taper à la main : garde un exemple ou un `hint`. Une version d'AlbertOS qui ne connaît pas `find` l'ignore.
 
