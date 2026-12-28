@@ -1,4 +1,11 @@
 {
+  "0.2.0": {
+    "fr": ["Les caméras sont une source de la page Média : choisis-en une pour voir son direct, et passe à la suivante d'un toucher.", "Corrige les alertes : une Tapo C100 envoyait ses détections sans que rien ne s'affiche.", "Demande ton accord de nouveau, pour ce droit de plus."],
+    "en": ["Cameras are a source in the Media page: pick one to see it live, and go to the next with a tap.", "Fixes alerts: a Tapo C100 sent its detections but nothing was shown.", "Asks for your approval again, for this added permission."],
+    "es": ["Las cámaras son una fuente de la página Multimedia: elige una para verla en directo, y pasa a la siguiente con un toque.", "Corrige los avisos: una Tapo C100 enviaba sus detecciones sin que se mostrara nada.", "Vuelve a pedir tu autorización, por este permiso añadido."],
+    "it": ["Le telecamere sono una sorgente della pagina Media: scegline una per vederla in diretta, e passa alla successiva con un tocco.", "Corregge gli avvisi: una Tapo C100 inviava i rilevamenti senza che apparisse nulla.", "Chiede di nuovo la tua autorizzazione, per questo permesso in più."],
+    "pt": ["As câmeras são uma fonte da página Mídia: escolha uma para vê-la ao vivo, e passe para a próxima com um toque.", "Corrige os alertas: uma Tapo C100 enviava suas detecções sem que nada aparecesse.", "Pede sua autorização de novo, por essa permissão a mais."]
+  },
   "0.1.0": {
     "fr": ["Montre l'image de tes caméras ONVIF sur la page de repos, et leur direct dans la page Média.", "Te prévient d'un mouvement, d'une personne ou d'une sonnette, avec l'image du moment, selon ce que la caméra annonce.", "Demande AlbertOS 0.15.0."],
     "en": ["Shows the image of your ONVIF cameras on the home page, and their live view in the Media page.", "Alerts you to motion, a person or a doorbell, with the image of the moment, depending on what the camera announces.", "Needs AlbertOS 0.15.0."],

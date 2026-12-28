@@ -12,7 +12,8 @@ use std::time::Duration;
 
 use albertos_core::config::{Config, Module};
 use albertos_core::database::Database;
-use albertos_core::journal::Journal;
+use albertos_core::journal::{Entry, Journal};
+use albertos_core::media::{Order, Origin};
 use albertos_core::reminder::Reminders;
 use albertos_core::tool::ToolProvider;
 use albertos_core::voice::{Lane, Speaker};
@@ -154,7 +155,8 @@ async fn reply(
         ))
     } else if body.contains("PullMessages") {
         moves.notified().await;
-        sample("mouvement.xml")
+        // Comme une vraie C100 semble le faire : tout est dit « état de départ ».
+        sample("mouvement.xml").replace("Changed", "Initialized")
     } else {
         return ("500 Error", envelope("<s:Fault/>"));
     };
@@ -201,12 +203,13 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
     let (sender, mut events) = mpsc::unbounded_channel();
     let database = Database::open(&folder.path().join("history.db")).unwrap();
     let reminders = Reminders::open(database.clone(), sender.clone()).unwrap();
+    let journal = Journal::default();
     let modules = Modules::new(
         folder.path(),
         &config,
         Limits::default(),
         sender,
-        &Journal::default(),
+        &journal,
         reminders,
     )
     .unwrap();
@@ -218,10 +221,12 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
     let decoder = Decoder::new(folder.path().join("cameras.json")).with_program(program);
     let shelf = Shelf::new(database);
     let player = Player::new(decoder.clone(), Arc::new(Mute), shelf.clone());
+    let catalog = Catalog::new(player.clone(), shelf);
+    catalog.add(Arc::new(modules.clone()));
     modules.set_studio(Studio {
         decoder,
         player: player.clone(),
-        catalog: Catalog::new(player.clone(), shelf),
+        catalog: catalog.clone(),
     });
     let watched = modules.clone();
     tokio::spawn(async move { watched.watch().await });
@@ -240,7 +245,7 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
 
     // Vérifier : un mauvais compte se dit, le bon montre ce que la caméra permet.
     let url = format!("http://127.0.0.1:{}", camera.port);
-    let form = |user: &str| json!({ "values": { "name": "Cour", "url": url, "user": user, "password": "s3cret" } });
+    let form = |user: &str| json!({ "values": { "name": "Cour", "url": url, "user": user, "password": "s3cret$@1" } });
     let refused = modules
         .edit(id, "cameras", Gesture::Check, &form("autre"))
         .await;
@@ -301,7 +306,17 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .expect("une image");
     assert_eq!(camera.subscribed.load(Ordering::Relaxed), 1);
 
-    // Un mouvement prévient tout de suite, avec l'image et un bouton.
+    // Ce qu'elle dit en ouvrant l'abonnement est son état, pas une alerte.
+    camera.moves.notify_one();
+    let early = async {
+        loop {
+            if let Some(Event::Rang(_)) = events.recv().await {
+                return;
+            }
+        }
+    };
+    timeout(Duration::from_secs(6), early).await.unwrap_err();
+    // Ensuite, un mouvement prévient tout de suite, avec l'image et un bouton.
     camera.moves.notify_one();
     let alert = async {
         loop {
@@ -341,6 +356,30 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .await
         .unwrap();
     assert!(shown.summary.contains("Cour"));
+    // La page Média aussi : la source, sa liste, puis le direct de celle que l'on touche.
+    player.order(Order::Stop);
+    let closed = watch.wait_for(|playing| playing.view.is_none());
+    drop(timeout(Duration::from_secs(5), closed).await.unwrap());
+    let shops = catalog.shops();
+    assert_eq!((shops[0].id.as_str(), shops[0].browse), (id, true));
+    let cameras = catalog.browse(id, "", 0).await.unwrap().items;
+    assert_eq!(cameras[0].title, "Cour");
+    let origin = Origin {
+        source: id.to_owned(),
+        item: cameras[0].id.clone(),
+    };
+    catalog.open(&origin).await.unwrap();
+    let live = watch.wait_for(|playing| {
+        playing
+            .view
+            .as_ref()
+            .is_some_and(|now| now.live && now.title == "Cour")
+    });
+    drop(
+        timeout(Duration::from_secs(5), live)
+            .await
+            .expect("le direct"),
+    );
     let listed = modules
         .edit(id, "cameras", Gesture::List, &json!({}))
         .await
@@ -348,4 +387,17 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .answer;
     assert_eq!(listed[0]["detail"], "tp-link Tapo C100, Mouvement");
     assert_eq!(listed[0]["secrets"], json!(["password"]));
+
+    // Ni tapé, ni dans l'adresse du direct, le mot de passe n'est écrit au journal.
+    let written = journal.since(0);
+    let text = |entry: &Entry| format!("{} {}", entry.summary, entry.detail);
+    assert!(written.iter().any(|entry| text(entry).contains("annonce")));
+    assert!(
+        written
+            .iter()
+            .any(|entry| text(entry).contains("@media/resolve"))
+    );
+    for entry in &written {
+        assert!(!text(entry).contains("s3cret"), "{}", entry.summary);
+    }
 }

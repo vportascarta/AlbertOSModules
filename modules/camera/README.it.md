@@ -10,6 +10,10 @@ Le tue telecamere ONVIF: un'immagine nella pagina di riposo, la diretta nella pa
 - «Quali telecamere ho?»
 - «Gira la telecamera del garage verso la porta.»
 
+## Vedere la diretta
+
+**Media > Telecamere**, poi tocca una telecamera. **Successivo** passa alla prossima. Anche il pulsante della pagina di riposo e la voce la aprono.
+
 ## Aggiungere una telecamera
 
 1. Nell'app della telecamera, attiva **ONVIF** se è un'impostazione, e crea un **account della telecamera**. Per una Tapo: **Impostazioni avanzate > Account videocamera**. Non è il tuo account presso la marca.

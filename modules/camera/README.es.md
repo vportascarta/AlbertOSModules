@@ -10,6 +10,10 @@ Tus cámaras ONVIF: una imagen en la página de reposo, el directo en la página
 - «¿Qué cámaras tengo?»
 - «Gira la cámara del garaje hacia la puerta.»
 
+## Ver el directo
+
+**Multimedia > Cámaras**, y toca una cámara. **Siguiente** pasa a la próxima. El botón de la página de reposo y la voz también lo abren.
+
 ## Añadir una cámara
 
 1. En la aplicación de la cámara, activa **ONVIF** si es un ajuste, y crea una **cuenta de cámara**. En una Tapo: **Ajustes avanzados > Cuenta de la cámara**. No es tu cuenta con la marca.

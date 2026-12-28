@@ -10,6 +10,10 @@ Your ONVIF cameras: an image on the home page, the live view in the Media page, 
 - “Which cameras do I have?”
 - “Turn the garage camera to the door.”
 
+## Watch live
+
+**Media > Cameras**, then tap a camera. **Next** goes to the following one. The home page button and your voice open it too.
+
 ## Add a camera
 
 1. In the camera's app, turn on **ONVIF** if there is such a setting, and create a **camera account**. For a Tapo: **Advanced Settings > Camera Account**. It is not your account with the brand.

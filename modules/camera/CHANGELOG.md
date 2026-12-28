@@ -2,6 +2,12 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.2.0
+
+- Les caméras sont une source de la page Média : choisis-en une pour voir son direct, et passe à la suivante d'un toucher.
+- Corrige les alertes : une Tapo C100 envoyait ses détections sans que rien ne s'affiche.
+- Demande ton accord de nouveau, pour ce droit de plus.
+
 ## 0.1.0
 
 - Montre l'image de tes caméras ONVIF sur la page de repos, et leur direct dans la page Média.

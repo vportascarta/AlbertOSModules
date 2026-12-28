@@ -456,25 +456,52 @@ pub fn pull(place: &str, account: &Account) -> String {
     crate::soap::envelope(&body, Some(account), Some((&action, place)))
 }
 
-/// Événements d'une réponse : leur sorte, et s'ils commencent ou finissent.
-pub fn events(text: &str) -> Result<Vec<(Kind, bool)>, String> {
-    let document = parse(text)?;
-    let messages = all(document.root(), "NotificationMessage");
-    Ok(messages.filter_map(|message| event(message)).collect())
+/// Un événement envoyé par une caméra.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Event {
+    /// Sorte, si on la connaît.
+    pub kind: Option<Kind>,
+    /// Vrai s'il commence, faux s'il finit.
+    pub on: bool,
+    /// Vrai si la caméra le donne comme un état de départ. Certaines le disent toujours.
+    pub first: bool,
+    /// Ce qu'elle a écrit, pour le journal.
+    pub about: String,
 }
 
-fn event(message: Node<'_, '_>) -> Option<(Kind, bool)> {
-    let kind = Kind::of(&value(message, "Topic")?)?;
-    // L'état qu'une caméra donne en ouvrant l'abonnement n'est pas une alerte.
-    let inner = all(message, "Message").find(|node| node.attribute("PropertyOperation").is_some());
-    let first =
-        inner.is_some_and(|node| node.attribute("PropertyOperation") == Some("Initialized"));
-    let data = find(message, "Data")?;
-    let on = all(data, "SimpleItem").any(|item| {
-        let value = item.attribute("Value").unwrap_or_default();
-        matches!(value.to_ascii_lowercase().as_str(), "true" | "1")
-    });
-    Some((kind, on && !first))
+/// Événements d'une réponse.
+pub fn events(text: &str) -> Result<Vec<Event>, String> {
+    let document = parse(text)?;
+    let messages = all(document.root(), "NotificationMessage");
+    Ok(messages.map(|message| event(message)).collect())
+}
+
+fn event(message: Node<'_, '_>) -> Event {
+    let topic = value(message, "Topic").unwrap_or_default();
+    let operation = all(message, "Message").find_map(|node| node.attribute("PropertyOperation"));
+    let operation = operation.unwrap_or_default();
+    // Sans « Data », les valeurs sont quelque part dans le message.
+    let data = find(message, "Data").unwrap_or(message);
+    let values: Vec<(&str, &str)> = all(data, "SimpleItem")
+        .map(|item| {
+            let part = |name| item.attribute(name).unwrap_or_default();
+            (part("Name"), part("Value"))
+        })
+        .collect();
+    let on = values
+        .iter()
+        .any(|(_, value)| matches!(value.to_ascii_lowercase().as_str(), "true" | "1"));
+    let named = values.iter().find_map(|(name, _)| Kind::of(name));
+    let values: Vec<String> = values
+        .iter()
+        .map(|(name, value)| format!("{name}={value}"))
+        .collect();
+    Event {
+        kind: Kind::of(&topic).or(named),
+        on,
+        first: operation == "Initialized",
+        about: format!("{topic} {operation} {}", values.join(" ")),
+    }
 }
 
 /// Tourne la caméra vers une position enregistrée.
@@ -596,15 +623,19 @@ mod tests {
     #[test]
     fn lit_le_debut_et_la_fin_d_un_mouvement() {
         let text = include_str!("../essais/mouvement.xml");
-        // Le premier est l'état de départ : il n'annonce rien.
+        let read = events(text).unwrap();
+        let states: Vec<_> = read.iter().map(|event| (event.on, event.first)).collect();
+        assert_eq!(states, [(true, true), (true, false), (false, false)]);
+        assert!(read.iter().all(|event| event.kind == Some(Kind::Motion)));
         assert_eq!(
-            events(text).unwrap(),
-            [
-                (Kind::Motion, false),
-                (Kind::Motion, true),
-                (Kind::Motion, false)
-            ]
+            read[1].about,
+            "tns1:RuleEngine/CellMotionDetector/Motion Changed IsMotion=true"
         );
+        // Un sujet inconnu se reconnaît à ses valeurs, même sans « Data ».
+        let odd = text
+            .replace("CellMotionDetector/Motion", "Autre/Chose")
+            .replace("tt:Data", "tt:Autre");
+        assert_eq!(events(&odd).unwrap()[1].kind, Some(Kind::Motion));
     }
 
     #[test]

@@ -160,6 +160,9 @@ msgstr "nenhum alerta"
 msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
 msgstr "nenhuma câmera está configurada: adicione na página de administração"
 
+msgid "cette caméra n'est plus là"
+msgstr "esta câmera não está mais aqui"
+
 msgid "cet appareil ONVIF n'est pas une caméra"
 msgstr "este dispositivo ONVIF não é uma câmera"
 

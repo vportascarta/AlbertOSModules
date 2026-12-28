@@ -15,7 +15,7 @@ mod soap;
 mod store;
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use base64::Engine as _;
 use base64::prelude::BASE64_STANDARD;
@@ -24,7 +24,7 @@ use bindings::albertos::module::log;
 use bindings::albertos::module::media::{self, About, Origin};
 use bindings::albertos::module::notifications::{self, Button, Notification};
 use bindings::exports::albertos::module::guest::{Guest, Reply};
-use onvif::{Found, Kind};
+use onvif::{Event, Found, Kind};
 use serde_json::{Value, json};
 use soap::{Account, now};
 use traductions::{all, speak, tr};
@@ -57,6 +57,11 @@ struct Camera {
     pause: i64,
 }
 
+/// Secondes pendant lesquelles une caméra donne son état de départ.
+const FRESH: i64 = 5;
+/// Annonces différentes écrites au journal, au plus.
+const SEEN: usize = 30;
+
 /// Ce qui change pendant que le module tourne.
 #[derive(Debug, Default)]
 struct Life {
@@ -75,6 +80,10 @@ struct Life {
     /// Prochain essai d'abonnement.
     retry: i64,
     refusals: u32,
+    /// Début de l'abonnement : ce qui arrive aussitôt est l'état de la caméra, pas une alerte.
+    since: i64,
+    /// Ce que la caméra a déjà envoyé, écrit une fois chacun au journal.
+    seen: BTreeSet<String>,
     /// Dernière alerte montrée, par sorte.
     told: BTreeMap<Kind, i64>,
 }
@@ -103,7 +112,7 @@ impl Guest for Cameras {
             "description": all("Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."),
             "database": true,
             "refresh_seconds": 15,
-            "media": { "open": true },
+            "media": { "open": true, "source": { "title": all("Caméras"), "icon": "cctv", "browse": true } },
             "lists": [lists::describe()],
             "channels": [
                 channel(Kind::Motion, all("Mouvement")),
@@ -159,6 +168,11 @@ impl Guest for Cameras {
             "show_camera" => show(&args),
             "list_cameras" => Ok(list()),
             "move_camera" => turn(&args),
+            // La page Média : la liste des caméras, puis le direct de celle que l'on touche.
+            "@media/browse" => Ok(reply(browse().to_string())),
+            "@media/resolve" => Ok(reply(
+                resolve(args["item"].as_str().unwrap_or_default())?.to_string(),
+            )),
             // Appelés par la page d'administration ; AlbertOS les refuse à l'assistant.
             "@cameras/list" => lists::list(),
             "@cameras/check" => lists::check(&args),
@@ -352,7 +366,10 @@ fn listen(camera: &Camera) {
         if place.is_empty() {
             account.ahead = onvif::ahead(&camera.found.address)?;
             place = onvif::subscribe(&camera.found, &account)?;
-            with(camera, |life| life.renew = now() + RENEW);
+            with(camera, |life| {
+                life.renew = now() + RENEW;
+                life.since = now();
+            });
         } else if renew <= now() {
             onvif::renew(&place, &account)?;
             with(camera, |life| life.renew = now() + RENEW);
@@ -390,11 +407,23 @@ fn give_up(camera: &Camera, error: &str) {
 
 /// Prévient de ce qui commence, si la personne l'a demandé et pas trop souvent. Rend vrai
 /// si la tuile a une image plus récente.
-fn tell(camera: &Camera, events: &[(Kind, bool)]) -> bool {
+fn tell(camera: &Camera, events: &[Event]) -> bool {
     let time = now();
+    for event in events {
+        let new = with(camera, |life| {
+            life.seen.len() < SEEN && life.seen.insert(event.about.clone())
+        });
+        if new {
+            log::write(&format!("« {} » annonce : {}", camera.name, event.about));
+        }
+    }
+    let fresh = with(camera, |life| time - life.since < FRESH);
     let mut new: Vec<Kind> = Vec::new();
-    for (kind, started) in events {
-        let wanted = *started && camera.alerts.contains(kind) && !new.contains(kind);
+    for event in events {
+        let Some(kind) = &event.kind else { continue };
+        // Une Tapo dit « état de départ » de chaque détection : seul le moment les sépare.
+        let started = event.on && !(event.first && fresh);
+        let wanted = started && camera.alerts.contains(kind) && !new.contains(kind);
         let rested = with(camera, |life| {
             life.told
                 .get(kind)
@@ -543,6 +572,47 @@ fn open(camera: &Camera) -> Result<u32, String> {
         live: true,
     };
     media::open(&origin(&camera.live, &camera.account), &about)
+}
+
+/// Caméras de la page Média.
+fn browse() -> Value {
+    let cameras = CAMERAS.with_borrow(Clone::clone);
+    let items: Vec<Value> = cameras
+        .iter()
+        .map(|camera| {
+            // Une caméra en panne reste là : le direct répond parfois quand l'image échoue.
+            let trouble = with(camera, |life| life.trouble.clone());
+            let about = if trouble.is_empty() {
+                camera.found.model.clone()
+            } else {
+                trouble
+            };
+            json!({ "id": camera.id.to_string(), "title": camera.name, "subtitle": about })
+        })
+        .collect();
+    json!({ "items": items })
+}
+
+/// Direct d'une caméra ; « suivant » mène à la prochaine.
+fn resolve(item: &str) -> Result<Value, String> {
+    let cameras = CAMERAS.with_borrow(Clone::clone);
+    let start = cameras
+        .iter()
+        .position(|camera| camera.id.to_string() == item)
+        .ok_or_else(|| tr("cette caméra n'est plus là").to_owned())?;
+    let queue: Vec<Value> = cameras
+        .iter()
+        .map(|camera| {
+            json!({
+                "id": camera.id.to_string(),
+                "url": origin(&camera.live, &camera.account).url,
+                "title": camera.name,
+                "subtitle": camera.found.model,
+                "live": true,
+            })
+        })
+        .collect();
+    Ok(json!({ "queue": queue, "start": start }))
 }
 
 fn show(args: &Value) -> Result<Reply, String> {

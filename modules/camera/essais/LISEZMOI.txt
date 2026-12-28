@@ -1,2 +1,3 @@
 Réponses d'essai, écrites d'après la norme ONVIF et les noms d'une Tapo C100.
-Ce ne sont pas des captures : une vraie réponse peut différer.
+Ce ne sont pas des captures : une vraie réponse peut différer. Vu sur une vraie C100, par la
+taille des réponses seulement : une détection par réponse, plusieurs par seconde.

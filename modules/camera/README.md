@@ -10,6 +10,10 @@ Tes caméras ONVIF : une image sur la page de repos, le direct dans la page Méd
 - « Quelles caméras j'ai ? »
 - « Tourne la caméra du garage vers la porte. »
 
+## Voir le direct
+
+**Média > Caméras**, puis touche une caméra. **Suivant** passe à la prochaine. Le bouton de la page de repos et la voix l'ouvrent aussi.
+
 ## Ajouter une caméra
 
 1. Dans l'application de la caméra, active **ONVIF** si c'est un réglage, et crée un **compte de caméra**. Pour une Tapo : **Paramètres avancés > Compte de la caméra**. Ce n'est pas ton compte chez la marque.

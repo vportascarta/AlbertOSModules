@@ -10,6 +10,10 @@ Suas câmeras ONVIF: uma imagem na página de descanso, a imagem ao vivo na pág
 - “Quais câmeras eu tenho?”
 - “Vire a câmera da garagem para a porta.”
 
+## Ver ao vivo
+
+**Mídia > Câmeras**, e toque em uma câmera. **Próximo** passa para a seguinte. O botão da página de descanso e a voz também a abrem.
+
 ## Adicionar uma câmera
 
 1. No aplicativo da câmera, ative o **ONVIF** se houver essa opção, e crie uma **conta da câmera**. Numa Tapo: **Configurações avançadas > Conta da câmera**. Não é a sua conta na marca.
