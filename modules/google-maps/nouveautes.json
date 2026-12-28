@@ -1,4 +1,11 @@
 {
+  "0.3.0": {
+    "fr": ["Le module suit le contrat v1.beta2 : il demande AlbertOS 0.15.0. Tes réglages restent."],
+    "en": ["The module follows contract v1.beta2: it needs AlbertOS 0.15.0. Your settings stay."],
+    "es": ["El módulo sigue el contrato v1.beta2: necesita AlbertOS 0.15.0. Tus ajustes se conservan."],
+    "it": ["Il modulo segue il contratto v1.beta2: richiede AlbertOS 0.15.0. Le tue impostazioni restano."],
+    "pt": ["O módulo segue o contrato v1.beta2: exige o AlbertOS 0.15.0. Suas configurações ficam."]
+  },
   "0.2.0": {
     "fr": ["Le module s'appelle Google Maps, et n'est plus « Trajets » pour l'appareil : retire l'ancien, puis remets ta clé, ton adresse et tes trajets.", "Gère tes trajets dans la page d'administration : nom, adresse, jours et heure, avec le lieu trouvé par Google à vérifier avant d'enregistrer. Demande AlbertOS 0.11.0.", "Pour un lieu comme « bureau » ou « école », Albert demande l'adresse au lieu de choisir un commerce qui porte ce mot."],
     "en": ["The module is now called Google Maps, and the device no longer sees it as “Routes”: remove the old one, then enter your key, address and routes again.", "Manage your routes in the admin page: name, address, days and time, with the place found by Google to check before saving. Needs AlbertOS 0.11.0.", "For a place like “office” or “school”, Albert asks for the address instead of picking a business with that word in its name."],

@@ -383,8 +383,7 @@ impl Guest for Holidays {
         Ok(Reply {
             summary: format!("{}{}.", tr("Prochains jours fériés : "), text.join(" ; ")),
             widgets: json!([{ "type": "table", "title": tr("Jours fériés"), "columns": [tr("Jour"), tr("Date")], "rows": days }])
-                .to_string(),
-        })
+                .to_string(), images: Vec::new() })
     }
 
     fn refresh() -> Result<String, String> {
@@ -405,6 +404,13 @@ impl Guest for Holidays {
     }
 
     fn on_close(_socket: u32) {}
+
+    fn on_response(
+        _request: u32,
+        _answer: Result<bindings::albertos::module::http::Response, String>,
+    ) -> bool {
+        false
+    }
 }
 
 bindings::export!(Holidays with_types_in bindings);

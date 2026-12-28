@@ -15,6 +15,7 @@ Ce guide se suffit à lui-même : tu peux le donner à Claude avec ta demande.
 - [Les widgets](#les-widgets), avec les [icônes](icones.md)
 - [Les notifications](#les-notifications)
 - [Le réseau](#le-réseau)
+- [Les médias](#les-médias)
 - [La base de données](#la-base-de-données)
 - [Les listes](#les-listes)
 - [Boutons et actions sensibles](#boutons-et-actions-sensibles)
@@ -88,12 +89,12 @@ Le reste de ce guide montre du Rust. Voici ce qui change ailleurs :
 
 | | Rust | JavaScript | Python |
 | --- | --- | --- | --- |
-| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.1"` | `from wit.imports.albertos.module_v1_0_0_beta_1 import http` |
+| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.2"` | `from wit.imports.albertos.module_v1_0_0_beta_2 import http` |
 | Fonctions à écrire | `impl Guest` | `export function onAction(id)` | Classe marquée `@guest` |
 | Rendre une erreur | `Err("…".to_owned())` | `throw "…"`, un texte et non un `Error` | `raise Err("…")` |
 | Lire l'erreur de l'hôte | `Err(message)` | `catch (error)`, dans `error.payload` | `except Err as error`, dans `error.value` |
 | Champ absent (`option`) | `None` | `undefined` | `None` |
-| Réponse d'un outil | `Reply { summary, widgets }` | `{ summary, widgets }` | `Reply(summary, widgets)` |
+| Réponse d'un outil | `Reply { summary, widgets, images }` | `{ summary, widgets, images }` | `Reply(summary, widgets, images)` |
 
 ### Rust
 
@@ -175,7 +176,7 @@ scripts/verifier.sh
 
 ## L'API des modules
 
-Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta1** (`1.0.0-beta.1`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
+Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta2** (`1.0.0-beta.2`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
 
 **Tant que l'API est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre l'API de chaque module, dans l'administration, le magasin et **Réglages > Modules**. Il refuse celle qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
 
@@ -192,6 +193,7 @@ Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la f
 | `on_action(id)` | Quelqu'un touche un bouton du module | Une erreur, montrée à l'écran |
 | `on_message(socket, message)` | Un WebSocket reçoit un message | Vrai pour rafraîchir la tuile |
 | `on_close(socket)` | Un WebSocket se ferme | Rien |
+| `on_response(demande, réponse)` | La réponse d'un `http.start` arrive | Vrai pour rafraîchir la tuile |
 
 Fournies, une interface par capacité :
 
@@ -199,10 +201,15 @@ Fournies, une interface par capacité :
 | --- | --- |
 | `http.request(méthode, url, en-têtes, corps)` | Rend le corps, en texte. Un statut hors 2xx est une erreur qui commence par `HTTP 404` |
 | `http.fetch(méthode, url, en-têtes, corps)` | La même chose en octets, pour une image ou un fichier. Rend le statut, les en-têtes et le corps |
+| `http.start(méthode, url, en-têtes, corps)` | Comme `fetch`, sans attendre : rend un numéro, et la réponse arrive par `on_response` |
 | `websocket.connect(url)` | Ouvre un WebSocket et rend son numéro |
 | `websocket.send(socket, message)` | Envoie un texte |
 | `notifications.notify(canal, id, titre, texte)` | Envoie une notification, voir plus bas |
+| `notifications.post(notification)` | La même chose, avec une image et des boutons |
 | `notifications.withdraw(canal, id)` | La retire |
+| `media.snapshot(source, largeur)` | Prend une image JPEG d'une caméra ou d'une vidéo, voir [les médias](#les-médias) |
+| `media.probe(source)` | Dit ce que contient un flux |
+| `media.open(source, textes)` | Ouvre un son, une photo ou une vidéo dans la page Média |
 | `database.execute(sql, valeurs)` | Exécute une instruction dans la base du module, voir plus bas |
 | `database.batch(instructions)` | Les exécute toutes, ou aucune |
 | `context.supports(nom)` | Vrai si l'appareil connaît cette interface ou cette sorte de widget |
@@ -268,7 +275,27 @@ Règles à connaître :
 
 `surface` est le fond d'un widget, `canvas` celui de l'écran. Un AlbertOS d'avant la 0.14.0 ne l'envoie pas : prévois des couleurs par défaut, comme dans `modules/meteo/src/radar.rs`.
 
-**`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse.
+**`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse. `for` dit par quels moyens tu la joins ; la personne approuve l'adresse et le moyen ensemble :
+
+```json
+"hosts": [
+  { "host": "api.exemple.ca", "why": "Chercher des stations" },
+  { "host": "https://*", "for": ["media"], "why": "Jouer la station choisie" }
+]
+```
+
+| `for` | Tu peux |
+| --- | --- |
+| `http`, `websocket` (les deux par défaut) | Envoyer et lire ce que tu veux |
+| `media` | Faire jouer, ou prendre une image. À demander toujours |
+
+| `host` | Permet | L'écran avertit |
+| --- | --- | --- |
+| `api.exemple.ca`, `serveur:8123` | Un hôte et un port | Non |
+| `192.168.1.49:*` | Tous les ports de cet appareil | Oui |
+| `https://*`, `http://*` | Toute adresse d'Internet, chiffrée ou non ; jamais celles de la maison | Oui |
+
+N'en demande pas plus qu'il ne faut : `*:*` et `192.168.1.*` n'existent pas.
 
 **`settings`** : `configure` les reçoit dans un objet JSON, tous en texte, avec `language` en plus, et `theme` si le module le demande.
 
@@ -276,7 +303,7 @@ Règles à connaître :
 | --- | --- | --- |
 | `text` (par défaut) | Texte | Le texte |
 | `secret` | Masqué, jamais réaffiché | Le texte ; caché dans le journal |
-| `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte |
+| `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte, pour les moyens de `"for"` ; `"ports": "all"` permet tous les ports de cet appareil |
 | `choice` | Liste, d'après `options` | Le `value` choisi |
 | `toggle` | Interrupteur | `yes` ou `no` |
 
@@ -432,7 +459,7 @@ La personne choisit ce que devient chaque canal, à l'écran ou dans l'administr
 
 `mode` propose `show`, `silent` ou `off`. L'analyse coûte des appels au modèle : seule la personne peut la choisir. `prompt` propose sa consigne.
 
-Envoie ensuite, d'où tu veux sauf `describe` :
+Envoie ensuite, d'où tu veux sauf `describe`. `post` ajoute une `image` JPEG ou PNG, de 1 Mo au plus, et jusqu'à trois `buttons` ; un toucher arrive dans `on_action`, avec l'`id` du bouton.
 
 ```rust
 notifications::notify("soon", &event.id, "Dentiste dans 30 minutes", "Pars à 9 h 05.")?;
@@ -459,6 +486,44 @@ let body = http::request("GET", "https://api.exemple.ca/stops/52618", &headers, 
 - Pour une image, `http::fetch` donne ses octets : mets-les en base64 dans `data` d'un widget `image`. Tout statut est une réponse : vérifie `status` avant de lire `body`. Une réponse peut faire 16 Mo, une valeur de la base 1 Mo.
 - Garde en mémoire ce qui change peu, plutôt que de redemander à chaque appel.
 - Les secrets déclarés `secret` sont masqués dans le journal. Un jeton que le module fabrique ou reçoit ne l'est pas : ne l'écris jamais avec `log`.
+
+**Attendre sans bloquer.** Un module ne reçoit qu'un appel à la fois : attendre dix secondes un serveur l'empêche de répondre. `http::start` rend tout de suite un numéro, et la réponse arrive dans `on_response`. Elle dure 60 s au plus, et quatre peuvent courir à la fois. C'est ce qu'il faut pour un serveur qui répond quand il a du nouveau.
+
+## Les médias
+
+Le module demande, AlbertOS fait : `ffmpeg` tourne à part, et ne joint que les hôtes permis pour `media`. Le module ne reçoit jamais de son ni de vidéo.
+
+- **Une image informe et se renouvelle**, comme une caméra ou une carte : mets-la dans un widget `image`, avec `snapshot`. Elle prend une à quelques secondes.
+- **Une photo, un son ou une vidéo se regarde ou s'écoute :** ouvre-le dans la page Média, avec `open`.
+
+```rust
+let source = Origin { url: "rtsp://moi:mot%40depasse@192.168.1.49:554/stream1".to_owned(), headers: vec![] };
+let image = media::snapshot(&source, 960)?;
+let id = media::open(&source, &About { title: "Cour".to_owned(), subtitle: String::new(), cover: None, live: true })?;
+```
+
+- **`open` demande `"media": { "open": true }`** dans `describe`, et ne marche que si la personne le demande : pendant un outil ou `on_action`. Depuis `refresh`, `on_response` ou une tâche en arrière-plan, il est refusé.
+- **AlbertOS reconnaît la sorte** de média. `live` dit qu'un flux n'a pas de fin : il se rouvre seul après une panne.
+- **Un compte et un mot de passe** vont dans l'adresse, encodés : `$` devient `%24`, `@` devient `%40`.
+- **`update`, `close` et `status`** ne touchent que ce que ton module a ouvert.
+
+### Être une source
+
+Un module peut proposer des médias à la page Média et à la voix : radios, balados, serveur de musique.
+
+```json
+"media": { "source": { "title": "Radios", "icon": "radio", "search": true, "browse": true } }
+```
+
+AlbertOS appelle `call` sous des noms que l'assistant ne voit pas. Réponds en JSON dans `summary`, avec `widgets` vide :
+
+| `tool` | `args` | `summary` |
+| --- | --- | --- |
+| `@media/browse` | `{ "folder": "genre/jazz", "page": 0 }` ; `folder` vide pour l'accueil | `{ "items": [ … ], "more": true }` |
+| `@media/search` | `{ "text": "ici musique", "page": 0 }` | La même chose |
+| `@media/resolve` | `{ "item": "b6aa8287" }` | `{ "url": "https://…", "live": true }`, ou `{ "queue": [ … ] }` pour une suite |
+
+Un élément est `{ "id", "title", "subtitle", "cover", "folder": false }`. Un dossier a `"folder": true` et son `id` revient dans `browse`. `resolve` peut aussi rendre `title`, `subtitle`, `cover` et `headers`. Les favoris gardent l'`id`, pas l'adresse : donne un `id` qui dure.
 
 ## La base de données
 
@@ -500,7 +565,11 @@ Un réglage a une seule valeur. Pour des éléments qu'on ajoute, change et reti
 }]
 ```
 
-`kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many` ou `toggle` (`yes` ou `no`). `many` donne un tableau de textes, les autres un texte. Aucun champ n'est secret. Quatre listes au plus.
+`kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many`, `toggle` (`yes` ou `no`), `url` ou `secret`. `many` donne un tableau de textes, les autres un texte. Quatre listes au plus.
+
+- **`url`** permet son hôte, comme un réglage : pendant `check` et `save`, puis pour de bon une fois l'élément enregistré. Il prend les mêmes `for` et `ports`.
+- **`secret`** est gardé par AlbertOS, pas par toi. Il arrive dans les `values` de `check` et de `save`, puis dans `configure`, sous `lists.LISTE.ID.CHAMP`. Ne l'écris ni dans ta base, ni dans le journal. Il est oublié si l'adresse change.
+- **Avec l'un ou l'autre, `save` rend `{ "id": "1" }`**, et le module est relancé après l'enregistrement.
 
 Chaque geste arrive dans `call`, sous un nom que l'assistant ne peut pas appeler. Réponds en JSON dans `summary`, avec `widgets` vide :
 
@@ -512,6 +581,7 @@ Chaque geste arrive dans `call`, sous un nom que l'assistant ne peut pas appeler
 | `@stops/delete` | `{ "id": "1" }` | `{}` |
 
 - **Sans `id`**, l'élément est nouveau.
+- **`check` peut rendre `"fields"`** : des champs de plus, décrits comme les autres, dont les choix viennent de ce que tu as trouvé, comme les flux d'une caméra. Donne leurs valeurs de départ dans `values`.
 - **`check` contrôle sans rien garder**, et peut joindre Internet. La personne lit `note`, puis enregistre les `values` que tu rends : ajoutes-y ce que tu as trouvé, comme l'identifiant d'un lieu. Une frappe de plus demande un nouveau contrôle.
 - **`save` contrôle de nouveau** : la page peut être vieille.
 - **Une erreur** s'affiche sous le formulaire, sans perdre la saisie.
@@ -595,6 +665,8 @@ AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorit
 | Un `batch` | 1 000 instructions |
 | WebSockets ouverts | 4 |
 | Message WebSocket | 16 Mo |
+| Demandes `http.start` en cours | 4, de 60 s |
+| Image d'une notification | 1 Mo ; 3 boutons |
 | Widgets par réponse | 24, de 200 éléments chacun |
 | Boutons à icône sur une ligne | 8 |
 | Ligne de journal | 1 000 caractères |

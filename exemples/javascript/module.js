@@ -2,9 +2,9 @@
 //
 // Chaque interface de wit/module.wit que l'hôte fournit s'importe par son nom et la version
 // du contrat ; ce que le module doit écrire s'exporte dans `guest`, en camelCase.
-import { execute } from "albertos:module/database@1.0.0-beta.1";
-import { request } from "albertos:module/http@1.0.0-beta.1";
-import { write as log } from "albertos:module/log@1.0.0-beta.1";
+import { execute } from "albertos:module/database@1.0.0-beta.2";
+import { request } from "albertos:module/http@1.0.0-beta.2";
+import { write as log } from "albertos:module/log@1.0.0-beta.2";
 
 // Chaque texte français, et ses traductions.
 const TEXTS = {
@@ -104,6 +104,7 @@ function call(tool) {
   const days = upcoming();
   return {
     summary: `${tr("Prochains jours fériés : ")}${days.map((day) => `${day.name}, ${day.when}`).join(" ; ")}.`,
+    images: [],
     widgets: JSON.stringify([{
       type: "table", title: tr("Jours fériés"), columns: [tr("Jour"), tr("Date")], rows: days.map((day) => [day.name, day.when]),
     }]),
@@ -125,7 +126,11 @@ function onMessage() {
 
 function onClose() {}
 
-export const guest = { describe, configure, call, refresh, onAction, onMessage, onClose };
+function onResponse() {
+  return false;
+}
+
+export const guest = { describe, configure, call, refresh, onAction, onMessage, onClose, onResponse };
 
 /** Exécute une instruction. Les valeurs, ici des textes, se donnent à part, jamais dans `text`. */
 function sql(text, ...values) {

@@ -8,10 +8,10 @@ import json
 from datetime import date
 
 from componentize_py_types import Err
-from wit.exports.albertos.module_v1_0_0_beta_1 import guest
-from wit.exports.albertos.module_v1_0_0_beta_1.guest import Reply
-from wit.imports.albertos.module_v1_0_0_beta_1 import database, http, log
-from wit.imports.albertos.module_v1_0_0_beta_1.database import Value_Text
+from wit.exports.albertos.module_v1_0_0_beta_2 import guest
+from wit.exports.albertos.module_v1_0_0_beta_2.guest import Reply
+from wit.imports.albertos.module_v1_0_0_beta_2 import database, http, log
+from wit.imports.albertos.module_v1_0_0_beta_2.database import Value_Text
 
 # Chaque texte français, et ses traductions.
 TEXTS = {
@@ -203,7 +203,7 @@ class Module:
             "rows": days,
         }
         start = tr("Prochains jours fériés : ")
-        return Reply(summary=f"{start}{text}.", widgets=json.dumps([table]))
+        return Reply(summary=f"{start}{text}.", widgets=json.dumps([table]), images=[])
 
     def refresh(self) -> str:
         name, when = upcoming()[0]
@@ -218,6 +218,9 @@ class Module:
 
     def on_close(self, socket: int) -> None:
         pass
+
+    def on_response(self, request: int, answer) -> bool:
+        return False
 
 
 def sql(text: str, *values: str) -> list:

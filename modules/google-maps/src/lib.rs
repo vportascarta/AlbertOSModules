@@ -252,6 +252,13 @@ impl Guest for GoogleMaps {
     }
 
     fn on_close(_socket: u32) {}
+
+    fn on_response(
+        _request: u32,
+        _answer: Result<bindings::albertos::module::http::Response, String>,
+    ) -> bool {
+        false
+    }
 }
 
 bindings::export!(GoogleMaps with_types_in bindings);
@@ -603,6 +610,7 @@ fn reply(summary: String, widgets: Vec<Value>) -> Reply {
     Reply {
         summary,
         widgets: Value::Array(widgets).to_string(),
+        images: Vec::new(),
     }
 }
 

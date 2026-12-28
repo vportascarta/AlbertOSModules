@@ -1,4 +1,11 @@
 {
+  "0.4.0": {
+    "fr": ["Le module suit le contrat v1.beta2 : il demande AlbertOS 0.15.0. Tes réglages restent."],
+    "en": ["The module follows contract v1.beta2: it needs AlbertOS 0.15.0. Your settings stay."],
+    "es": ["El módulo sigue el contrato v1.beta2: necesita AlbertOS 0.15.0. Tus ajustes se conservan."],
+    "it": ["Il modulo segue il contratto v1.beta2: richiede AlbertOS 0.15.0. Le tue impostazioni restano."],
+    "pt": ["O módulo segue o contrato v1.beta2: exige o AlbertOS 0.15.0. Suas configurações ficam."]
+  },
   "0.3.0": {
     "fr": ["Le module suit le contrat v1.beta1 : il demande AlbertOS 0.11.0. Tes réglages restent."],
     "en": ["The module follows contract v1.beta1: it needs AlbertOS 0.11.0. Your settings stay."],

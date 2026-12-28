@@ -254,6 +254,13 @@ impl Guest for HomeAssistant {
             }
         });
     }
+
+    fn on_response(
+        _request: u32,
+        _answer: Result<bindings::albertos::module::http::Response, String>,
+    ) -> bool {
+        false
+    }
 }
 
 bindings::export!(HomeAssistant with_types_in bindings);
@@ -513,6 +520,7 @@ fn find(query: &str) -> Reply {
             return Reply {
                 summary: tr("Aucun appareil permis ne correspond.").to_owned(),
                 widgets: String::new(),
+                images: Vec::new(),
             };
         }
         let lines: Vec<String> = found
@@ -536,6 +544,7 @@ fn find(query: &str) -> Reply {
             widgets: json!([{ "type": "table", "title": tr("Appareils"),
                 "columns": [tr("Nom"), tr("État")], "rows": rows }])
             .to_string(),
+            images: Vec::new(),
         }
     })
 }
@@ -554,8 +563,7 @@ fn control(args: &Value) -> Result<Reply, String> {
         return Ok(Reply {
             summary: tr("Rien n'est encore fait. « {label} » attend que la personne touche le bouton à l'écran.")
             .replace("{label}", &label),
-            widgets: Value::Array(vec![confirmation(id, &label)]).to_string(),
-        });
+            widgets: Value::Array(vec![confirmation(id, &label)]).to_string(), images: Vec::new() });
     }
     send(&service)?;
     let state = HOME.with_borrow(|home| {
@@ -565,6 +573,7 @@ fn control(args: &Value) -> Result<Reply, String> {
     Ok(Reply {
         summary: format!("{} {}{}{}", tr("Fait."), service.label, tr(" : "), state),
         widgets: String::new(),
+        images: Vec::new(),
     })
 }
 

@@ -116,7 +116,11 @@ impl Guest for Meteo {
         if tool == "radar" {
             let (summary, widget) = radar::look(&place, style())?;
             let widgets = Value::Array(vec![widget]).to_string();
-            return Ok(Reply { summary, widgets });
+            return Ok(Reply {
+                summary,
+                widgets,
+                images: Vec::new(),
+            });
         }
         let weather = fetch(&place)?;
         Ok(Reply {
@@ -127,6 +131,7 @@ impl Guest for Meteo {
                 days(&weather),
             ])
             .to_string(),
+            images: Vec::new(),
         })
     }
 
@@ -151,6 +156,13 @@ impl Guest for Meteo {
     }
 
     fn on_close(_socket: u32) {}
+
+    fn on_response(
+        _request: u32,
+        _answer: Result<bindings::albertos::module::http::Response, String>,
+    ) -> bool {
+        false
+    }
 }
 
 bindings::export!(Meteo with_types_in bindings);

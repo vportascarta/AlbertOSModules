@@ -498,6 +498,7 @@ async fn les_trajets_se_reglent_dans_l_administration() {
         modules
             .edit("google-maps", "routes", gesture, &arguments)
             .await
+            .map(|edited| edited.answer)
     };
     let form = |name: &str, place: &str| {
         json!({ "name": name, "destination": "705 avenue du Pont, Alma", "destination_id": place,

@@ -44,6 +44,7 @@ fn answer(value: &Value) -> Reply {
     Reply {
         summary: value.to_string(),
         widgets: String::new(),
+        images: Vec::new(),
     }
 }
 
