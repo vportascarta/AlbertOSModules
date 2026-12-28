@@ -11,7 +11,7 @@ use albertos_core::config::Config;
 use albertos_core::database::Database;
 use albertos_core::journal::Journal;
 use albertos_core::reminder::Reminders;
-use albertos_host::{Contract, Limits, Manifest, Modules, SettingKind};
+use albertos_host::{Contract, FieldKind, Limits, Manifest, Modules, SettingKind};
 use anyhow::{Context, bail, ensure};
 use serde_json::{Map, Value, json};
 use tokio::sync::mpsc;
@@ -93,7 +93,9 @@ fn catalog(read: &[(&str, Manifest)], contract: &str) -> anyhow::Result<Value> {
             json!({ "hote": access.host, "pourquoi": why })
         })
         .collect();
-    let mut settings = first.settings.iter();
+    let typed = first.settings.iter().any(|it| it.kind == SettingKind::Url);
+    let mut fields = first.lists.iter().flat_map(|list| &list.fields);
+    let listed = fields.any(|field| field.kind == FieldKind::Url);
     Ok(json!({
         "id": first.id,
         "version": first.version,
@@ -104,6 +106,8 @@ fn catalog(read: &[(&str, Manifest)], contract: &str) -> anyhow::Result<Value> {
         "description": every(&|manifest| &manifest.description),
         "hotes": hosts,
         // L'adresse saisie par la personne sera permise aussi.
-        "adresse": settings.any(|setting| setting.kind == SettingKind::Url),
+        "adresse": typed || listed,
+        // Étiquette « Média » : le module remplit la page Média ou y ouvre un direct.
+        "media": first.media.open || first.media.source.is_some(),
     }))
 }
