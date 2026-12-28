@@ -70,10 +70,10 @@ async fn camera(image: Vec<u8>) -> Camera {
     let port = listener.local_addr().unwrap().port();
     let moves = Arc::new(Notify::new());
     let subscribed = Arc::new(AtomicUsize::new(0));
-    let (moved, count) = (Arc::clone(&moves), Arc::clone(&subscribed));
+    let (bell, count) = (Arc::clone(&moves), Arc::clone(&subscribed));
     tokio::spawn(async move {
         while let Ok((stream, _)) = listener.accept().await {
-            let (image, moved, count) = (image.clone(), Arc::clone(&moved), Arc::clone(&count));
+            let (image, bell, count) = (image.clone(), Arc::clone(&bell), Arc::clone(&count));
             tokio::spawn(async move {
                 let mut stream = BufReader::new(stream);
                 let mut head = String::new();
@@ -93,7 +93,7 @@ async fn camera(image: Vec<u8>) -> Camera {
                 let (status, answer) = if head.starts_with("GET /image.jpg") {
                     ("200 OK", image)
                 } else {
-                    let (status, text) = reply(&body, port, &moved, &count).await;
+                    let (status, text) = reply(&body, port, &bell, &count).await;
                     (status, text.into_bytes())
                 };
                 let head = format!(
