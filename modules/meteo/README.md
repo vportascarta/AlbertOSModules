@@ -20,7 +20,7 @@ RainViewer est gratuit pour un usage personnel ou éducatif. Carte : © [OpenStr
 
 ## Réglages
 
-- **Ville :** celle de la page de repos, et des questions où tu n'en nommes aucune.
+- **Ville :** celle de la page de repos, et des questions où tu n'en nommes aucune. Vide, c'est là où est la maison : règle-la dans **Maison > Position**, et permets au module de la connaître.
 - **Étendue de la carte radar :** de proche (environ 100 km autour de la ville) à très large (environ 800 km).
 
 ## Tes données

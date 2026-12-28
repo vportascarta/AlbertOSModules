@@ -2,9 +2,9 @@
 //
 // Chaque interface de wit/module.wit que l'hôte fournit s'importe par son nom et la version
 // du contrat ; ce que le module doit écrire s'exporte dans `guest`, en camelCase.
-import { execute } from "albertos:module/database@1.0.0-beta.2";
-import { request } from "albertos:module/http@1.0.0-beta.2";
-import { write as log } from "albertos:module/log@1.0.0-beta.2";
+import { execute } from "albertos:module/database@1.0.0-beta.3";
+import { request } from "albertos:module/http@1.0.0-beta.3";
+import { write as log } from "albertos:module/log@1.0.0-beta.3";
 
 // Chaque texte français, et ses traductions.
 const TEXTS = {
@@ -70,13 +70,16 @@ function describe() {
     name: all("Jours fériés"),
     version: "1.0.0",
     description: all("Prochains jours fériés de ta province."),
-    hosts: [{ host: "canada-holidays.ca", why: all("Lire les jours fériés") }],
+    // Ce que la personne lui permet, avec la raison de chaque demande.
+    permissions: [
+      { name: "http", why: all("Lire les jours fériés"), hosts: ["canada-holidays.ca"] },
+      // Une base SQLite privée, pour retenir la dernière réponse.
+      { name: "database" },
+    ],
     settings: [{
       key: "province", label: "Province", kind: "choice", default: "QC",
       options: PROVINCES.map(([value, label]) => ({ value, label })),
     }],
-    // Une base SQLite privée, pour retenir la dernière réponse.
-    database: true,
     refresh_seconds: 21600,
     tools: [{
       name: "next_holidays",
@@ -130,7 +133,15 @@ function onResponse() {
   return false;
 }
 
-export const guest = { describe, configure, call, refresh, onAction, onMessage, onClose, onResponse };
+// Permissions, identifiants et tâches : ce module ne s'en sert pas.
+const onPermission = () => false;
+const onCredential = () => false;
+const onTask = () => false;
+const run = () => "";
+
+export const guest = {
+  describe, configure, call, refresh, onAction, onMessage, onClose, onResponse, onPermission, onCredential, onTask, run,
+};
 
 /** Exécute une instruction. Les valeurs, ici des textes, se donnent à part, jamais dans `text`. */
 function sql(text, ...values) {

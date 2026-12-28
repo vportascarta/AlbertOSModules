@@ -19,8 +19,11 @@ msgstr "Paste the RSS feed address, which most podcasts give on their website. E
 msgid "Derniers épisodes"
 msgstr "Latest episodes"
 
-msgid "Jouer les épisodes que l'hébergeur ne chiffre pas"
-msgstr "Play episodes that the host does not encrypt"
+msgid "Garder tes balados"
+msgstr "Keep your podcasts"
+
+msgid "Jouer les épisodes : certains hébergeurs ne les chiffrent pas"
+msgstr "Play the episodes: some hosts don't encrypt them"
 
 msgid "Lire tes balados : leurs épisodes, images et chapitres sont chez divers hébergeurs"
 msgstr "Read your podcasts: their episodes, images and chapters are with various hosts"

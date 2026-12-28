@@ -19,8 +19,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use bindings::albertos::module::{http, log, websocket};
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::albertos::module::{credentials, http, log, websocket};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use home::{
     ACTIONS, Display, Entity, Patterns, Rooms, Rules, Service, group, search, service, short, tap,
 };
@@ -54,6 +54,7 @@ struct Pending {
 #[derive(Default)]
 struct Home {
     url: String,
+    /// Identifiant du jeton, que ce module ne voit pas.
     token: String,
     rules: Rules,
     tiles: Patterns,
@@ -88,6 +89,10 @@ impl Guest for HomeAssistant {
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Lumières, capteurs, chauffage et serrures de Home Assistant."),
             "refresh_seconds": 60,
+            "permissions": [
+                { "name": "http", "why": all("Commander tes appareils") },
+                { "name": "websocket", "why": all("Suivre leur état sans attendre") },
+            ],
             "settings": [
                 { "key": "url", "label": all("Adresse de Home Assistant"), "kind": "url",
                   "default": "http://homeassistant.local:8123" },
@@ -261,6 +266,22 @@ impl Guest for HomeAssistant {
     ) -> bool {
         false
     }
+
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
+    }
 }
 
 bindings::export!(HomeAssistant with_types_in bindings);
@@ -270,8 +291,12 @@ impl Home {
     fn receive(&mut self, socket: u32, message: &Value) -> bool {
         match message["type"].as_str().unwrap_or_default() {
             "auth_required" => {
-                let auth = json!({ "type": "auth", "access_token": self.token });
-                transmit(socket, &auth);
+                match mark(&self.token, credentials::Form::Json) {
+                    Ok(token) => {
+                        transmit(socket, &json!({ "type": "auth", "access_token": token }));
+                    }
+                    Err(error) => log::write(&error),
+                }
                 false
             }
             "auth_ok" => {
@@ -423,6 +448,12 @@ fn connect() -> Result<(), String> {
     Ok(())
 }
 
+/// Marque qu'AlbertOS remplace par le jeton à l'envoi.
+fn mark(token: &str, form: credentials::Form) -> Result<String, String> {
+    credentials::marker(token, credentials::Part::Secret, form)
+        .map_err(|error| format!("Home Assistant{}{error:?}", tr(" : ")))
+}
+
 /// Lit les états par l'API REST tant que le direct n'est pas établi.
 fn load() -> Result<(), String> {
     if HOME.with_borrow(|home| home.live) {
@@ -435,6 +466,7 @@ fn load() -> Result<(), String> {
 
 fn request(method: &str, path: &str, body: Option<&Value>) -> Result<String, String> {
     let (url, token) = HOME.with_borrow(|home| (home.url.clone(), home.token.clone()));
+    let token = mark(&token, credentials::Form::Plain)?;
     let headers = [
         ("Authorization".to_owned(), format!("Bearer {token}")),
         ("Content-Type".to_owned(), "application/json".to_owned()),

@@ -118,6 +118,9 @@ msgstr "Cooling"
 msgid "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
 msgstr "Controls a device in the home. A lock, an alarm or a garage then waits for a confirmation on the screen."
 
+msgid "Commander tes appareils"
+msgstr "Control your devices"
+
 msgid "Commander un appareil"
 msgstr "Control a device"
 
@@ -276,6 +279,9 @@ msgstr "Scenes, scripts and buttons"
 
 msgid "Suivant"
 msgstr "Next"
+
+msgid "Suivre leur état sans attendre"
+msgstr "Follow their state without waiting"
 
 msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
 msgstr "On the home page, among the visible or controllable entities. Empty: the first 40."

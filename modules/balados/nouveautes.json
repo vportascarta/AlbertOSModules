@@ -1,4 +1,11 @@
 {
+  "0.2.0": {
+    "fr": ["Il demande ses permissions une à une, dans les réglages du module.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
+    "en": ["It asks for its permissions one by one, in the module’s settings.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],
+    "es": ["Pide sus permisos uno por uno, en los ajustes del módulo.", "El módulo sigue el contrato v1.beta3: necesita AlbertOS 0.16.0. Tus ajustes se conservan."],
+    "it": ["Chiede i suoi permessi uno per uno, nelle impostazioni del modulo.", "Il modulo segue il contratto v1.beta3: richiede AlbertOS 0.16.0. Le tue impostazioni restano."],
+    "pt": ["Ele pede suas permissões uma a uma, nas configurações do módulo.", "O módulo segue o contrato v1.beta3: exige o AlbertOS 0.16.0. Suas configurações ficam."]
+  },
   "0.1.0": {
     "fr": ["Suis tes balados dans la page Média : colle l'adresse de leur flux RSS dans l'administration.", "Montre les chapitres, et reprend un épisode où tu t'étais arrêté.", "Demande AlbertOS 0.15.0."],
     "en": ["Follow your podcasts in the Media page: paste the address of their RSS feed in the admin page.", "Shows chapters, and resumes an episode where you stopped.", "Needs AlbertOS 0.15.0."],

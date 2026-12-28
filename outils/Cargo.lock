@@ -17,6 +17,7 @@ version = "0.16.0-beta.1"
 dependencies = [
  "albertos-i18n",
  "async-trait",
+ "aws-lc-rs",
  "if-addrs",
  "jiff",
  "rusqlite",
@@ -37,6 +38,8 @@ dependencies = [
  "albertos-i18n",
  "albertos-media",
  "async-trait",
+ "aws-lc-rs",
+ "base64",
  "futures-util",
  "getrandom 0.4.4",
  "reqwest",

@@ -118,6 +118,9 @@ msgstr "Climatización"
 msgid "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
 msgstr "Controla un dispositivo de la casa. Una cerradura, una alarma o un garaje espera después una confirmación en la pantalla."
 
+msgid "Commander tes appareils"
+msgstr "Controlar tus dispositivos"
+
 msgid "Commander un appareil"
 msgstr "Controlar un dispositivo"
 
@@ -276,6 +279,9 @@ msgstr "Escenas, scripts y botones"
 
 msgid "Suivant"
 msgstr "Siguiente"
+
+msgid "Suivre leur état sans attendre"
+msgstr "Seguir su estado sin esperar"
 
 msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
 msgstr "En la página de inicio, entre las entidades visibles o controlables. Vacío: las 40 primeras."

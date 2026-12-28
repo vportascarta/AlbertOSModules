@@ -20,7 +20,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use api::Wish;
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use serde_json::{Value, json};
 use station::{Station, merge};
 use traductions::{all, speak, tr};
@@ -60,22 +60,17 @@ struct Radio;
 
 impl Guest for Radio {
     fn describe() -> String {
-        let service = api::SERVERS.map(
-            |host| json!({ "host": host, "for": ["http"], "why": all("Chercher des stations") }),
-        );
-        let mut hosts = service.to_vec();
-        for host in ["https://*", "http://*"] {
-            hosts.push(
-                json!({ "host": host, "for": ["media"], "why": all("Jouer la station choisie : chacune a son adresse") }),
-            );
-        }
         json!({
             "id": "albertos.radio",
             "name": all("Radios"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Des dizaines de milliers de radios du monde entier, par l'annuaire libre Radio Browser."),
-            "hosts": hosts,
-            "database": true,
+            "permissions": [
+                { "name": "http", "why": all("Chercher des stations"), "hosts": api::SERVERS },
+                { "name": "media", "why": all("Jouer la station choisie : chacune a son adresse"),
+                  "hosts": ["https://*", "http://*"] },
+                { "name": "database", "why": all("Garder tes stations") },
+            ],
             "settings": [{
                 "key": "country",
                 "label": all("Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"),
@@ -134,6 +129,22 @@ impl Guest for Radio {
         _answer: Result<bindings::albertos::module::http::Response, String>,
     ) -> bool {
         false
+    }
+
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
     }
 }
 

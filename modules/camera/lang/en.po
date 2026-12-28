@@ -49,6 +49,9 @@ msgstr "Short, like “Yard”: it is what you will say."
 msgid "D'où vient l'image"
 msgstr "Where the image comes from"
 
+msgid "Demander à tes caméras ce qu'elles savent faire"
+msgstr "Ask your cameras what they can do"
+
 msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
 msgstr "Gives the names of the cameras, whether they respond, and their saved positions."
 
@@ -60,6 +63,9 @@ msgstr "Between two alerts, at least"
 
 msgid "Flux du direct"
 msgstr "Live stream"
+
+msgid "Garder leurs réglages"
+msgstr "Keep their settings"
 
 msgid "Image de la caméra {name}"
 msgstr "Image from the {name} camera"
@@ -97,6 +103,9 @@ msgstr "List cameras"
 msgid "Me prévenir"
 msgstr "Alert me"
 
+msgid "Montrer leur image"
+msgstr "Show their image"
+
 msgid "Montrer une caméra"
 msgstr "Show a camera"
 
@@ -133,6 +142,9 @@ msgstr "Four at most, over ONVIF. Check a camera to see what it lets you set."
 msgid "Sonnette"
 msgstr "Doorbell"
 
+msgid "Te prévenir quand quelque chose bouge"
+msgstr "Alert you when something moves"
+
 msgid "Tes caméras"
 msgstr "Your cameras"
 
@@ -160,11 +172,11 @@ msgstr "no alerts"
 msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
 msgstr "no camera is set up: add it in the admin page"
 
-msgid "cette caméra n'est plus là"
-msgstr "this camera is no longer there"
-
 msgid "cet appareil ONVIF n'est pas une caméra"
 msgstr "this ONVIF device is not a camera"
+
+msgid "cette caméra n'est plus là"
+msgstr "this camera is no longer there"
 
 msgid "cette caméra n'existe plus"
 msgstr "this camera no longer exists"

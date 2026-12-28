@@ -8,7 +8,7 @@ use std::cell::RefCell;
 
 use bindings::albertos::module::database::{self, Value as Cell};
 use bindings::albertos::module::{http, log};
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use serde_json::{Value, json};
 
 /// Langues du module, après le français qui sert de clé.
@@ -334,16 +334,16 @@ impl Guest for Holidays {
             "name": all("Jours fériés"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Prochains jours fériés de ta province."),
-            "hosts": [{
-                "host": "canada-holidays.ca",
-                "why": all("Lire les jours fériés")
-            }],
+            // Ce que la personne lui permet, avec la raison de chaque demande.
+            "permissions": [
+                { "name": "http", "why": all("Lire les jours fériés"), "hosts": ["canada-holidays.ca"] },
+                // Une base SQLite privée, pour retenir la dernière réponse.
+                { "name": "database" },
+            ],
             "settings": [{
                 "key": "province", "label": "Province", "kind": "choice", "default": "QC",
                 "options": PROVINCES.map(|(value, label)| json!({ "value": value, "label": label })),
             }],
-            // Une base SQLite privée, pour retenir la dernière réponse.
-            "database": true,
             "refresh_seconds": 21_600,
             "tools": [{
                 "name": "next_holidays",
@@ -410,6 +410,23 @@ impl Guest for Holidays {
         _answer: Result<bindings::albertos::module::http::Response, String>,
     ) -> bool {
         false
+    }
+
+    // Permissions, identifiants et tâches : ce module ne s'en sert pas.
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
     }
 }
 

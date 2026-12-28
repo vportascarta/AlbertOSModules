@@ -19,8 +19,11 @@ msgstr "Pega la dirección del flujo RSS, que la mayoría de los pódcast da en 
 msgid "Derniers épisodes"
 msgstr "Últimos episodios"
 
-msgid "Jouer les épisodes que l'hébergeur ne chiffre pas"
-msgstr "Reproducir los episodios que el servidor no cifra"
+msgid "Garder tes balados"
+msgstr "Guardar tus podcasts"
+
+msgid "Jouer les épisodes : certains hébergeurs ne les chiffrent pas"
+msgstr "Reproducir los episodios: algunos servidores no los cifran"
 
 msgid "Lire tes balados : leurs épisodes, images et chapitres sont chez divers hébergeurs"
 msgstr "Leer tus pódcast: sus episodios, imágenes y capítulos están en varios servidores"

@@ -13,7 +13,7 @@ mod feed;
 mod store;
 
 use bindings::albertos::module::{http, log};
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use feed::Feed;
 use serde_json::{Value, json};
 use store::{Found, PAGE, Show};
@@ -35,11 +35,13 @@ impl Guest for Balados {
             "name": all("Balados"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Tes balados, par leur flux RSS, avec leurs chapitres."),
-            "hosts": [
-                { "host": "https://*", "for": ["http", "media"], "why": all("Lire tes balados : leurs épisodes, images et chapitres sont chez divers hébergeurs") },
-                { "host": "http://*", "for": ["media"], "why": all("Jouer les épisodes que l'hébergeur ne chiffre pas") },
+            "permissions": [
+                { "name": "http", "why": all("Lire tes balados : leurs épisodes, images et chapitres sont chez divers hébergeurs"),
+                  "hosts": ["https://*"] },
+                { "name": "media", "why": all("Jouer les épisodes : certains hébergeurs ne les chiffrent pas"),
+                  "hosts": ["https://*", "http://*"] },
+                { "name": "database", "why": all("Garder tes balados") },
             ],
-            "database": true,
             "settings": [],
             "lists": [{
                 "name": "shows",
@@ -107,6 +109,22 @@ impl Guest for Balados {
         _answer: Result<bindings::albertos::module::http::Response, String>,
     ) -> bool {
         false
+    }
+
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
     }
 }
 

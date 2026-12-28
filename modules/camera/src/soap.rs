@@ -8,6 +8,7 @@ use roxmltree::{Document, Node};
 use sha1::{Digest as _, Sha1};
 
 use crate::bindings::albertos::module::http::{self, Response};
+use crate::bindings::albertos::module::{credentials, log};
 use crate::fill;
 use crate::traductions::tr;
 
@@ -15,7 +16,8 @@ use crate::traductions::tr;
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Account {
     pub name: String,
-    pub password: String,
+    /// Identifiant du mot de passe, que ce module ne voit pas ; vide sans mot de passe.
+    pub key: String,
     /// Secondes que l'horloge de la caméra a d'avance. Une demande mal datée est refusée.
     pub ahead: i64,
 }
@@ -71,7 +73,8 @@ pub fn escape(text: &str) -> String {
     escaped
 }
 
-/// Preuve que l'on connaît le mot de passe, sans l'envoyer.
+/// Preuve que l'on connaît le mot de passe, sans l'envoyer. Ne sert qu'à un compte sans mot
+/// de passe : AlbertOS fait les autres.
 fn proof(nonce: &[u8], created: &str, password: &str) -> String {
     let mut hash = Sha1::new();
     hash.update(nonce);
@@ -80,9 +83,36 @@ fn proof(nonce: &[u8], created: &str, password: &str) -> String {
     BASE64_STANDARD.encode(hash.finalize())
 }
 
+/// Un identifiant retiré ou refusé se dit comme un mauvais mot de passe : la personne a la
+/// même chose à faire.
+fn lost(error: &credentials::Error) -> String {
+    log::write(&format!("{error:?}"));
+    tr("la caméra refuse ce compte ou ce mot de passe").to_owned()
+}
+
+/// Marque qu'AlbertOS remplace par le mot de passe `key`, dans une adresse.
+pub fn mark(key: &str) -> Result<String, String> {
+    credentials::marker(key, credentials::Part::Secret, credentials::Form::Url)
+        .map_err(|error| lost(&error))
+}
+
+/// La preuve faite avec le mot de passe `key` : AlbertOS la calcule à l'envoi.
+fn sign(nonce: &[u8], created: &str, key: &str) -> Result<String, String> {
+    if key.is_empty() {
+        return Ok(proof(nonce, created, ""));
+    }
+    let before = [nonce, created.as_bytes()].concat();
+    let (hash, encoding) = (credentials::Algorithm::Sha1, credentials::Encoding::Base64);
+    credentials::digest(key, hash, &before, &[], encoding).map_err(|error| lost(&error))
+}
+
 /// Enveloppe d'une demande. `address` est donné pour un abonnement, que certaines caméras
 /// reconnaissent à son adresse.
-pub fn envelope(body: &str, account: Option<&Account>, address: Option<(&str, &str)>) -> String {
+pub fn envelope(
+    body: &str,
+    account: Option<&Account>,
+    address: Option<(&str, &str)>,
+) -> Result<String, String> {
     let mut header = String::new();
     if let Some((action, to)) = address {
         let to = escape(to);
@@ -95,7 +125,7 @@ pub fn envelope(body: &str, account: Option<&Account>, address: Option<(&str, &s
         // Sans hasard, la preuve reste liée à l'heure.
         let _ = getrandom::fill(&mut nonce);
         let created = date(now() + account.ahead);
-        let proof = proof(&nonce, &created, &account.password);
+        let proof = sign(&nonce, &created, &account.key)?;
         let (name, nonce) = (escape(&account.name), BASE64_STANDARD.encode(nonce));
         // Écrire dans une chaîne n'échoue pas.
         let _ = write!(
@@ -103,9 +133,9 @@ pub fn envelope(body: &str, account: Option<&Account>, address: Option<(&str, &s
             r#"<Security s:mustUnderstand="1" xmlns="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"><UsernameToken><Username>{name}</Username><Password Type="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordDigest">{proof}</Password><Nonce EncodingType="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-soap-message-security-1.0#Base64Binary">{nonce}</Nonce><Created xmlns="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">{created}</Created></UsernameToken></Security>"#
         );
     }
-    format!(
+    Ok(format!(
         r#"<?xml version="1.0" encoding="UTF-8"?><s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"><s:Header>{header}</s:Header><s:Body>{body}</s:Body></s:Envelope>"#
-    )
+    ))
 }
 
 pub fn headers() -> Vec<(String, String)> {
@@ -120,7 +150,7 @@ pub fn ask(
     account: Option<&Account>,
     address: Option<(&str, &str)>,
 ) -> Result<String, String> {
-    let body = envelope(body, account, address);
+    let body = envelope(body, account, address)?;
     read(&http::fetch(
         "POST",
         url,
@@ -214,12 +244,12 @@ mod tests {
             name: "a<b>&".to_owned(),
             ..Account::default()
         };
-        let text = envelope("", Some(&account), None);
+        let text = envelope("", Some(&account), None).unwrap();
         assert_eq!(
             value(parse(&text).unwrap().root(), "Username").unwrap(),
             "a<b>&"
         );
-        assert!(!envelope("", None, None).contains("Security"));
+        assert!(!envelope("", None, None).unwrap().contains("Security"));
     }
 
     #[test]

@@ -118,6 +118,9 @@ msgstr "Climatisation"
 msgid "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
 msgstr "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
 
+msgid "Commander tes appareils"
+msgstr "Commander tes appareils"
+
 msgid "Commander un appareil"
 msgstr "Commander un appareil"
 
@@ -276,6 +279,9 @@ msgstr "Scènes, scripts et boutons"
 
 msgid "Suivant"
 msgstr "Suivant"
+
+msgid "Suivre leur état sans attendre"
+msgstr "Suivre leur état sans attendre"
 
 msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
 msgstr "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."

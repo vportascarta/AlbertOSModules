@@ -18,9 +18,10 @@ description: Créer ou modifier un module d'AlbertOS (outil de l'assistant et wi
 
 Règles :
 
+- Demande le moins de permissions possible, chacune avec sa raison ; `optional` pour ce dont le module peut se passer. Il ne reçoit jamais un mot de passe : il place une marque (`credentials::marker`).
 - Ne demande pas de vrai jeton et n'en écris jamais. Pour un service qui en exige un, essaie avec un faux serveur local (`--hote 127.0.0.1:PORT`) et laisse la personne faire l'essai réel.
 - Le module ne touche ni au dépôt `AlbertOSCore` ni à `wit/`. S'il manque une capacité à l'hôte, dis-le au lieu de la contourner.
-- Ce qui doit survivre à un redémarrage va dans la base du module (`"database": true`). Donne les valeurs par `?`, jamais collées dans l'instruction, et supporte une base vidée.
+- Ce qui doit survivre à un redémarrage va dans la base du module (permission `database`). Donne les valeurs par `?`, jamais collées dans l'instruction, et supporte une base vidée.
 - Pour prévenir la personne d'elle-même, déclare un canal par sorte de notification et garde le même `id` pour le même objet. N'écris jamais de consigne pour le modèle dans une notification.
 - Une action qui ouvre, déverrouille, achète, envoie ou efface demande un toucher : `"mode": "ask"` ou un bouton.
 - Pas de nouvelle dépendance sans besoin réel : la taille du fichier compte.

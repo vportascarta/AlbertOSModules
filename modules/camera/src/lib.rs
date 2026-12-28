@@ -23,7 +23,7 @@ use bindings::albertos::module::http::{self, Response};
 use bindings::albertos::module::log;
 use bindings::albertos::module::media::{self, About, Origin};
 use bindings::albertos::module::notifications::{self, Button, Notification};
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use onvif::{Event, Found, Kind};
 use serde_json::{Value, json};
 use soap::{Account, now};
@@ -123,7 +123,12 @@ impl Guest for Cameras {
             "name": all("Caméras"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."),
-            "database": true,
+            "permissions": [
+                { "name": "http", "why": all("Demander à tes caméras ce qu'elles savent faire") },
+                { "name": "media", "why": all("Montrer leur image") },
+                { "name": "notifications", "why": all("Te prévenir quand quelque chose bouge") },
+                { "name": "database", "why": all("Garder leurs réglages") },
+            ],
             "refresh_seconds": 15,
             "media": { "open": true, "source": { "title": all("Caméras"), "icon": "cctv", "browse": true } },
             "lists": [lists::describe()],
@@ -168,8 +173,8 @@ impl Guest for Cameras {
         store::open()?;
         let stored = store::cameras()?;
         let cameras = stored.iter().map(|(id, content)| {
-            let password = config["lists"]["cameras"][id.to_string()]["password"].as_str();
-            camera(*id, content, password.unwrap_or_default())
+            let key = config["lists"]["cameras"][id.to_string()]["password"].as_str();
+            camera(*id, content, key.unwrap_or_default())
         });
         CAMERAS.set(cameras.collect());
         Ok(())
@@ -296,6 +301,22 @@ impl Guest for Cameras {
             }
         }
     }
+
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
+    }
 }
 
 /// Met chaque valeur à la place de son nom entre accolades.
@@ -313,15 +334,21 @@ fn fill(text: &str, values: &[(&str, &str)]) -> String {
     filled + rest
 }
 
-fn origin(url: &str, account: &Account) -> Origin {
-    Origin {
-        url: onvif::with_account(url, account),
+/// Flux ou image d'une caméra, avec son compte. AlbertOS met le mot de passe à l'envoi.
+fn origin(url: &str, account: &Account) -> Result<Origin, String> {
+    let password = if account.name.is_empty() || account.key.is_empty() {
+        String::new()
+    } else {
+        soap::mark(&account.key)?
+    };
+    Ok(Origin {
+        url: onvif::with_account(url, &account.name, &password),
         headers: Vec::new(),
-    }
+    })
 }
 
 /// Relit une caméra enregistrée.
-fn camera(id: i64, content: &Value, password: &str) -> Camera {
+fn camera(id: i64, content: &Value, key: &str) -> Camera {
     let values = &content["values"];
     let text = |key: &str| values[key].as_str().unwrap_or_default().to_owned();
     let found = Found::from_json(&content["found"]);
@@ -341,7 +368,7 @@ fn camera(id: i64, content: &Value, password: &str) -> Camera {
         name: text("name"),
         account: Account {
             name: text("user"),
-            password: password.to_owned(),
+            key: key.to_owned(),
             ahead: found.ahead,
         },
         every: text("tile").parse().unwrap_or(60),
@@ -369,7 +396,8 @@ fn patience(failures: u32) -> i64 {
 
 /// Prend l'image d'une tuile.
 fn look(camera: &Camera) {
-    let result = media::snapshot(&origin(&camera.image, &camera.account), WIDTH);
+    let result =
+        origin(&camera.image, &camera.account).and_then(|origin| media::snapshot(&origin, WIDTH));
     with(camera, |life| match result {
         Ok(image) => {
             life.picture = Some((BASE64_STANDARD.encode(image), now()));
@@ -429,7 +457,7 @@ fn listen(camera: &Camera) {
                 life.cuts = 0;
             });
         }
-        let body = onvif::pull(&place, &camera.account);
+        let body = onvif::pull(&place, &camera.account)?;
         http::start("POST", &place, &soap::headers(), Some(body.as_bytes()))
     })();
     match started {
@@ -524,7 +552,9 @@ fn tell(camera: &Camera, events: &[Event]) -> bool {
     if new.is_empty() {
         return false;
     }
-    let image = media::snapshot(&origin(&camera.image, &camera.account), WIDTH).ok();
+    let image = origin(&camera.image, &camera.account)
+        .and_then(|origin| media::snapshot(&origin, WIDTH))
+        .ok();
     for kind in new {
         let id = format!("{}:{}", camera.id, kind.name());
         // La précédente de la même sorte a servi : une seule à la fois dans le volet.
@@ -659,7 +689,7 @@ fn open(camera: &Camera) -> Result<u32, String> {
         cover: None,
         live: true,
     };
-    media::open(&origin(&camera.live, &camera.account), &about)
+    media::open(&origin(&camera.live, &camera.account)?, &about)
 }
 
 /// Caméras de la page Média.
@@ -691,15 +721,15 @@ fn resolve(item: &str) -> Result<Value, String> {
     let queue: Vec<Value> = cameras
         .iter()
         .map(|camera| {
-            json!({
+            Ok(json!({
                 "id": camera.id.to_string(),
-                "url": origin(&camera.live, &camera.account).url,
+                "url": origin(&camera.live, &camera.account)?.url,
                 "title": camera.name,
                 "subtitle": camera.found.model,
                 "live": true,
-            })
+            }))
         })
-        .collect();
+        .collect::<Result<_, String>>()?;
     Ok(json!({ "queue": queue, "start": start }))
 }
 
@@ -803,7 +833,7 @@ mod tests {
         );
         assert_eq!((camera.every, camera.pause), (300, 30));
         assert_eq!(camera.alerts, [Kind::Motion]);
-        assert_eq!(camera.account.password, "x");
+        assert_eq!(camera.account.key, "x");
         // Un flux disparu laisse place au premier.
         let mut changed = stored();
         changed["values"]["image"] = json!("disparu");

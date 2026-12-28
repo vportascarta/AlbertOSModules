@@ -127,7 +127,7 @@ mod bindings {
 
 use std::cell::RefCell;
 
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use serde_json::{Value, json};
 
 thread_local! {
@@ -147,9 +147,9 @@ impl Guest for @TYPE@ {
             "name": "@NOM@",
             "version": env!("CARGO_PKG_VERSION"),
             "description": "À compléter : une phrase pour la page d'administration.",
-            // Hôtes à approuver, chacun avec sa raison :
-            // { "host": "api.exemple.ca", "why": "Lire les horaires" }
-            "hosts": [],
+            // Ce que la personne lui permet, chaque demande avec sa raison :
+            // { "name": "http", "why": "Lire les horaires", "hosts": ["api.exemple.ca"] }
+            "permissions": [],
             "settings": [
                 { "key": "greeting", "label": "Mot d'accueil", "default": "Bonjour" },
             ],
@@ -192,6 +192,7 @@ impl Guest for @TYPE@ {
                 Ok(Reply {
                     widgets: json!([{ "type": "text", "title": "@NOM@", "body": text }]).to_string(),
                     summary: text,
+                    images: Vec::new(),
                 })
             }
             _ => Err(format!("outil inconnu : {tool}")),
@@ -212,6 +213,29 @@ impl Guest for @TYPE@ {
     }
 
     fn on_close(_socket: u32) {}
+
+    fn on_response(
+        _request: u32,
+        _answer: Result<bindings::albertos::module::http::Response, String>,
+    ) -> bool {
+        false
+    }
+
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
+    }
 }
 
 bindings::export!(@TYPE@ with_types_in bindings);

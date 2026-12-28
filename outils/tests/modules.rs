@@ -479,11 +479,10 @@ async fn maison() {
     ] {
         assert!(entries.iter().any(|entry| entry.kind == kind), "{kind:?}");
     }
-    assert!(
-        entries
-            .iter()
-            .any(|entry| entry.detail.contains("\"access_token\":\"•••\""))
-    );
+    // Le module n'a envoyé qu'une marque ; AlbertOS a mis le jeton à sa place.
+    assert!(entries.iter().any(|entry| {
+        entry.detail.contains("\"access_token\":") && !entry.detail.contains("•••")
+    }));
     assert!(!format!("{entries:?}").contains("jeton"));
 }
 

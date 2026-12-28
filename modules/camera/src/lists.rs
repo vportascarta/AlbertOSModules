@@ -174,17 +174,17 @@ fn read(args: &Value) -> Result<(Option<i64>, String), String> {
 pub fn check(args: &Value) -> Result<Reply, String> {
     let (id, address) = read(args)?;
     let values = &args["values"];
-    let (user, password) = (
+    let (user, key) = (
         text(values, "user"),
         values["password"].as_str().unwrap_or_default(),
     );
-    let mut found = onvif::discover(&address, user, password)?;
+    let mut found = onvif::discover(&address, user, key)?;
     let account = Account {
         name: user.to_owned(),
-        password: password.to_owned(),
+        key: key.to_owned(),
         ahead: found.ahead,
     };
-    let seen = |url: &str| media::snapshot(&origin(url, &account), 320);
+    let seen = |url: &str| media::snapshot(&origin(url, &account)?, 320);
     // Certaines caméras annoncent une image fixe qu'elles ne donnent jamais.
     if !found.still.is_empty() && seen(&found.still).is_err() {
         found.still.clear();

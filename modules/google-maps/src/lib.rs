@@ -19,7 +19,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use bindings::albertos::module::{log, notifications};
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use google::{Google, Place};
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
@@ -71,6 +71,10 @@ thread_local! {
 struct GoogleMaps;
 
 impl Guest for GoogleMaps {
+    #[expect(
+        clippy::too_many_lines,
+        reason = "une seule description, à lire d'un trait"
+    )]
     fn describe() -> String {
         let place = |text: Value| json!({ "type": "string", "description": text });
         let no_arguments = json!({ "type": "object", "properties": {} });
@@ -79,10 +83,14 @@ impl Guest for GoogleMaps {
             "name": all("Google Maps"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Lieux, durées de trajet avec le trafic et heure de départ de tes trajets réguliers, par Google Maps."),
-            "hosts": [
-                { "host": google::PLACES, "why": all("Chercher un lieu ; reçoit l'adresse de la maison et les lieux demandés") },
-                { "host": google::ROUTES, "why": all("Calculer un trajet et son trafic") },
-                { "host": google::MAPS, "why": all("Dessiner la carte") },
+            "permissions": [
+                { "name": "http", "hosts": [
+                    { "host": google::PLACES, "why": all("Chercher un lieu ; reçoit l'adresse de la maison et les lieux demandés") },
+                    { "host": google::ROUTES, "why": all("Calculer un trajet et son trafic") },
+                    { "host": google::MAPS, "why": all("Dessiner la carte") },
+                ] },
+                { "name": "database", "why": all("Garder tes trajets") },
+                { "name": "notifications", "why": all("Te dire quand partir") },
             ],
             "settings": [
                 { "key": "key", "label": all("Clé Google Maps"), "kind": "secret",
@@ -100,7 +108,6 @@ impl Guest for GoogleMaps {
                     { "value": "30", "label": "30 min" },
                   ] },
             ],
-            "database": true,
             "refresh_seconds": 60,
             "channels": [
                 { "name": LEAVE, "title": all("Heure de départ"),
@@ -258,6 +265,22 @@ impl Guest for GoogleMaps {
         _answer: Result<bindings::albertos::module::http::Response, String>,
     ) -> bool {
         false
+    }
+
+    fn on_permission(_name: String, _granted: bool) -> bool {
+        false
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
     }
 }
 

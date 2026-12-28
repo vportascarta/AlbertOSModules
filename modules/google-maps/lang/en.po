@@ -118,6 +118,9 @@ msgstr "Closed, opens at {time}"
 msgid "Fermé, ouvre à {time}, {day}"
 msgstr "Closed, opens at {time}, {day}"
 
+msgid "Garder tes trajets"
+msgstr "Keep your trips"
+
 msgid "Garder un trajet"
 msgstr "Save a route"
 
@@ -231,6 +234,9 @@ msgstr "Remove a route"
 
 msgid "Site"
 msgstr "Website"
+
+msgid "Te dire quand partir"
+msgstr "Tell you when to leave"
 
 msgid "Temps gardé en plus du trajet, pour sortir et se garer."
 msgstr "Time kept on top of the route, to get out and park."

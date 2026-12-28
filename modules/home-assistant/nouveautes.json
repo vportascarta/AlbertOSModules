@@ -1,4 +1,11 @@
 {
+  "0.5.0": {
+    "fr": ["Le module ne voit plus ton jeton : AlbertOS le place lui-même dans chaque demande, et seulement vers l’adresse de Home Assistant.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
+    "en": ["The module no longer sees your token: AlbertOS puts it in each request itself, and only for the Home Assistant address.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],
+    "es": ["El módulo ya no ve tu token: AlbertOS lo coloca en cada petición, y solo hacia la dirección de Home Assistant.", "El módulo sigue el contrato v1.beta3: necesita AlbertOS 0.16.0. Tus ajustes se conservan."],
+    "it": ["Il modulo non vede più il tuo token: AlbertOS lo inserisce da sé in ogni richiesta, e solo verso l’indirizzo di Home Assistant.", "Il modulo segue il contratto v1.beta3: richiede AlbertOS 0.16.0. Le tue impostazioni restano."],
+    "pt": ["O módulo não vê mais o seu token: o próprio AlbertOS o coloca em cada pedido, e só para o endereço do Home Assistant.", "O módulo segue o contrato v1.beta3: exige o AlbertOS 0.16.0. Suas configurações ficam."]
+  },
   "0.4.0": {
     "fr": ["Le module suit le contrat v1.beta2 : il demande AlbertOS 0.15.0. Tes réglages restent."],
     "en": ["The module follows contract v1.beta2: it needs AlbertOS 0.15.0. Your settings stay."],

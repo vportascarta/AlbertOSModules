@@ -89,7 +89,7 @@ Le reste de ce guide montre du Rust. Voici ce qui change ailleurs :
 
 | | Rust | JavaScript | Python |
 | --- | --- | --- | --- |
-| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.2"` | `from wit.imports.albertos.module_v1_0_0_beta_2 import http` |
+| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.3"` | `from wit.imports.albertos.module_v1_0_0_beta_3 import http` |
 | Fonctions à écrire | `impl Guest` | `export function onAction(id)` | Classe marquée `@guest` |
 | Rendre une erreur | `Err("…".to_owned())` | `throw "…"`, un texte et non un `Error` | `raise Err("…")` |
 | Lire l'erreur de l'hôte | `Err(message)` | `catch (error)`, dans `error.payload` | `except Err as error`, dans `error.value` |
@@ -176,7 +176,7 @@ scripts/verifier.sh
 
 ## L'API des modules
 
-Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta2** (`1.0.0-beta.2`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
+Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta3** (`1.0.0-beta.3`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
 
 **Tant que l'API est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre l'API de chaque module, dans le magasin et dans **Réglages > Installés**, à l'écran et dans l'administration. Il refuse celle qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
 
@@ -194,6 +194,9 @@ Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la f
 | `on_message(socket, message)` | Un WebSocket reçoit un message | Vrai pour rafraîchir la tuile |
 | `on_close(socket)` | Un WebSocket se ferme | Rien |
 | `on_response(demande, réponse)` | La réponse d'un `http.start` arrive | Vrai pour rafraîchir la tuile |
+| `on_permission(nom, accordée)` | La personne accorde, refuse ou retire une permission, ou change la position de la maison | Vrai pour rafraîchir la tuile |
+| `on_credential(besoin, identifiant)` | La personne répond à `credentials.request`, ou supprime l'identifiant | Vrai pour rafraîchir la tuile |
+| `on_task(tâche, issue, réponse)`, `run(nom, args)` | Réservées aux tâches longues, pas encore offertes : rends faux, et un texte vide | |
 
 Fournies, une interface par capacité :
 
@@ -212,6 +215,12 @@ Fournies, une interface par capacité :
 | `media.open(source, textes)` | Ouvre un son, une photo ou une vidéo dans la page Média |
 | `database.execute(sql, valeurs)` | Exécute une instruction dans la base du module, voir plus bas |
 | `database.batch(instructions)` | Les exécute toutes, ou aucune |
+| `files.write(nom, octets)`, `read`, `delete`, `list` | Garde des fichiers dans le dossier du module, 16 Mo au plus chacun |
+| `location.current()` | Rend la position de la maison, exacte ou à dix kilomètres près |
+| `credentials.marker(identifiant, partie, forme)` | Rend une marque à placer dans une requête, voir [les secrets](#les-secrets) |
+| `credentials.digest(…)` | La même chose, avec une empreinte du secret |
+| `credentials.request(besoin)`, `granted`, `release` | Demande un identifiant à la personne, voir [les secrets](#les-secrets) |
+| `context.permission(nom)` | Dit si une permission est accordée, refusée ou pas encore décidée, sans la demander |
 | `context.supports(nom)` | Vrai si l'appareil connaît cette interface ou cette sorte de widget |
 | `log.write(message)` | Écrit dans le journal de l'appareil |
 
@@ -233,8 +242,10 @@ Règles à connaître :
   "name": "Horaires de bus",
   "version": "1.0.0",
   "description": "Prochains passages à ton arrêt.",
-  "hosts": [
-    { "host": "api.exemple.ca", "why": "Lire les horaires" }
+  "permissions": [
+    { "name": "http", "why": "Lire les horaires", "hosts": ["api.exemple.ca"] },
+    { "name": "database", "why": "Garder tes arrêts" },
+    { "name": "location", "why": "Trouver l'arrêt le plus proche", "optional": true, "level": "exact" }
   ],
   "settings": [
     { "key": "stop", "label": "Numéro d'arrêt", "default": "" },
@@ -245,7 +256,6 @@ Règles à connaître :
         { "value": "clock", "label": "À 14 h 05" }
       ] }
   ],
-  "database": true,
   "refresh_seconds": 60,
   "tools": [{
     "name": "next_buses",
@@ -264,7 +274,7 @@ Règles à connaître :
 
 **`id`** : `auteur.module`, en minuscules sans accent, chiffres et tirets, 30 signes au plus. Choisis ton propre nom d'auteur ; `albertos` est réservé aux modules de ce dépôt. **Ne le change jamais :** c'est à lui qu'AlbertOS reconnaît une nouvelle version, et le module y perdrait ses réglages et ses jetons. AlbertOS lit ce champ depuis la 0.9.0.
 
-**`database`** : `true` pour avoir une base de données. La personne le lit avant d'autoriser le module.
+**`permissions`** : tout ce que le module peut faire hors de sa mémoire. Voir [les permissions](#les-permissions).
 
 **`theme`** : `true` pour recevoir les couleurs de l'écran, utiles seulement à un module qui dessine des images. `configure` reçoit alors un objet de plus, et le module est relancé quand la personne change de thème :
 
@@ -275,34 +285,12 @@ Règles à connaître :
 
 `surface` est le fond d'un widget, `canvas` celui de l'écran. Un AlbertOS d'avant la 0.14.0 ne l'envoie pas : prévois des couleurs par défaut, comme dans `modules/meteo/src/radar.rs`.
 
-**`hosts`** : `hôte` ou `hôte:port`, sans `https://` ni chemin. `why` est lu par la personne qui approuve : dis à quoi sert l'adresse. `for` dit par quels moyens tu la joins ; la personne approuve l'adresse et le moyen ensemble :
-
-```json
-"hosts": [
-  { "host": "api.exemple.ca", "why": "Chercher des stations" },
-  { "host": "https://*", "for": ["media"], "why": "Jouer la station choisie" }
-]
-```
-
-| `for` | Tu peux |
-| --- | --- |
-| `http`, `websocket` (les deux par défaut) | Envoyer et lire ce que tu veux |
-| `media` | Faire jouer, ou prendre une image. À demander toujours |
-
-| `host` | Permet | L'écran avertit |
-| --- | --- | --- |
-| `api.exemple.ca`, `serveur:8123` | Un hôte et un port | Non |
-| `192.168.1.49:*` | Tous les ports de cet appareil | Oui |
-| `https://*`, `http://*` | Toute adresse d'Internet, chiffrée ou non ; jamais celles de la maison | Oui |
-
-N'en demande pas plus qu'il ne faut : `*:*` et `192.168.1.*` n'existent pas.
-
 **`settings`** : `configure` les reçoit dans un objet JSON, tous en texte, avec `language` en plus, et `theme` si le module le demande.
 
 | `kind` | Champ affiché | Valeur reçue |
 | --- | --- | --- |
 | `text` (par défaut) | Texte | Le texte |
-| `secret` | Masqué, jamais réaffiché | Le texte ; caché dans le journal |
+| `secret` | Masqué, jamais réaffiché | Un identifiant, jamais le secret, ou un texte vide. Voir [les secrets](#les-secrets) |
 | `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte, pour les moyens de `"for"` ; `"ports": "all"` permet tous les ports de cet appareil |
 | `choice` | Liste, d'après `options` | Le `value` choisi |
 | `toggle` | Interrupteur | `yes` ou `no` |
@@ -320,6 +308,86 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 **`acts`** : mets `true` pour un outil qui fait quelque chose, au lieu de renseigner : un son bref dit alors que c'est réussi. Rien ne sonne si la réponse a un bouton `cancel`, puisque l'action attend encore un accord.
 
 **`refresh_seconds`** : 300 par défaut, 10 au moins. Choisis la plus longue période acceptable.
+
+## Les permissions
+
+| `name` | Permet | Interface |
+| --- | --- | --- |
+| `http` | Joindre les adresses de `hosts` | `http` |
+| `websocket` | Y garder une connexion ouverte | `websocket` |
+| `media` | En prendre une image, en jouer ou en proposer un média | `media` |
+| `notifications` | Prévenir la personne | `notifications` |
+| `database` | Une base SQLite | `database` |
+| `files` | Un dossier | `files` |
+| `location` | La position de la maison ; `"level": "exact"`, ou dix kilomètres près | `location` |
+| `credentials` | Demander un compte ou une clé que garde AlbertOS | `credentials` |
+| `background` | Réservée aux tâches longues | |
+
+- **Une permission s'accorde avec le module, ou plus tard.** Sans `optional`, elle s'accorde avec lui, et la refuser l'arrête. Avec `"optional": true`, AlbertOS la demande à l'écran la première fois que tu t'en sers, et l'appel échoue d'ici là. `on_permission` te dit la réponse.
+- **La personne change d'avis à tout moment**, dans **Modules > Permissions**, sans relancer le module. Un refus est une réponse normale : continue sans.
+- **`why`** est lu par la personne : dis à quoi sert la permission, pas ce qu'elle est.
+- **Demande le moins possible.** Se servir d'une interface sans demander sa permission fait échouer l'appel.
+- **La position peut manquer** (`unknown`) ou être arrondie même si tu l'as demandée exacte : regarde `exact`.
+
+**`hosts`** accompagne `http`, `websocket` et `media` : `hôte` ou `hôte:port`, sans `https://` ni chemin. Pour une raison propre à une adresse, écris `{ "host": "api.exemple.ca", "why": "Lire les horaires" }`. Une permission sans `hosts` suffit si les adresses viennent d'un réglage ou d'une liste `url`.
+
+```json
+"permissions": [
+  { "name": "http", "why": "Chercher des stations", "hosts": ["api.exemple.ca"] },
+  { "name": "media", "why": "Jouer la station choisie", "hosts": ["https://*"] }
+]
+```
+
+| Adresse | Permet | L'écran avertit |
+| --- | --- | --- |
+| `api.exemple.ca`, `serveur:8123` | Un hôte et un port | Non |
+| `192.168.1.49:*` | Tous les ports de cet appareil | Oui |
+| `https://*`, `http://*` | Toute adresse d'Internet, chiffrée ou non ; jamais celles de la maison | Oui |
+
+N'en demande pas plus qu'il ne faut : `*:*` et `192.168.1.*` n'existent pas.
+
+## Les secrets
+
+Un module ne voit jamais un mot de passe, une clé ou un jeton saisi par la personne. Il reçoit un identifiant, en fait une **marque**, et place cette marque dans sa requête. AlbertOS met le secret à la place au moment d'envoyer, et seulement vers les adresses liées à ce secret.
+
+```rust
+use bindings::albertos::module::credentials::{self, Form, Part};
+
+// `key` vient de `configure` : c'est l'identifiant du réglage `secret`.
+let token = credentials::marker(&key, Part::Secret, Form::Plain).map_err(|error| format!("{error:?}"))?;
+let headers = [("Authorization".to_owned(), format!("Bearer {token}"))];
+let body = http::request("GET", "https://api.exemple.ca/stops/52618", &headers, None)?;
+```
+
+| `form` | Où placer la marque |
+| --- | --- |
+| `plain` | Dans un en-tête |
+| `url` | Dans une adresse : paramètre, chemin, ou mot de passe d'un `rtsp://` ; jamais dans l'hôte |
+| `json` | Entre guillemets, dans un corps ou un message WebSocket |
+| `xml` | Entre deux balises |
+| `basic` | Après `Basic `, avec le compte |
+
+- **`digest`** place une empreinte de `before`, du secret et d'`after`, pour un service qui ne veut pas du secret lui-même, comme ONVIF. Pour un `hmac`, le secret est la clé. Tu ne vois pas l'empreinte : elle suffirait à retrouver un mot de passe trop simple.
+- **Un réglage `secret` sert vers les adresses du module**, un champ `secret` d'une liste vers celles de son élément. Ils ne demandent pas la permission `credentials`.
+- **Une marque ne se garde pas :** refais-la à chaque requête. Garde l'identifiant, vide si la personne n'a rien saisi.
+- **Une marque envoyée ailleurs fait échouer la requête.** Un secret que le serveur répète est retiré de sa réponse.
+- **Un jeton que ton module reçoit d'un service** n'est pas protégé ainsi : ne l'écris jamais avec `log`.
+
+**Un compte partagé entre modules** se demande avec `credentials.request`, et la permission `credentials`. La personne choisit un compte déjà enregistré ou en saisit un, dans **Modules > Identifiants** :
+
+```rust
+let need = Need {
+    name: "calendar".to_owned(), kind: Kind::Login, service: "Nextcloud".to_owned(),
+    hosts: vec!["nuage.exemple.ca".to_owned()], scopes: vec![], why: "Lire ton agenda".to_owned(),
+};
+match credentials::request(&need) {
+    Ok(id) => { /* prêt : `marker` accepte `id` */ }
+    Err(credentials::Error::Pending) => { /* `on_credential("calendar", …)` donnera la réponse */ }
+    Err(error) => return Err(format!("{error:?}")),
+}
+```
+
+Nomme des adresses précises, permises au module. Redemander le même `name` rend le même identifiant ; une adresse de plus demande un nouvel accord. Hors d'un geste de la personne, une demande ne s'affiche qu'une fois. Les comptes en ligne (`account`) ne s'ouvrent pas encore.
 
 ## Traduire
 
@@ -476,16 +544,15 @@ notifications::withdraw("soon", &event.id)?; // rendez-vous annulé
 ## Le réseau
 
 ```rust
-let headers = [("Authorization".to_owned(), format!("Bearer {token}"))];
-let body = http::request("GET", "https://api.exemple.ca/stops/52618", &headers, None)?;
+let body = http::request("GET", "https://api.exemple.ca/stops/52618", &[], None)?;
 ```
 
+- Une clé ou un mot de passe s'ajoute par une [marque](#les-secrets).
 - Seuls répondent les hôtes de `hosts` que la personne a approuvés, ceux qu'elle a ajoutés et l'hôte d'un réglage `url` enregistré.
 - Les redirections ne sont pas suivies : donne l'adresse finale.
 - Encode ce que tu mets dans une adresse (voir `encode` dans `modules/meteo`).
 - Pour une image, `http::fetch` donne ses octets : mets-les en base64 dans `data` d'un widget `image`. Tout statut est une réponse : vérifie `status` avant de lire `body`. Une réponse peut faire 16 Mo, une valeur de la base 1 Mo.
 - Garde en mémoire ce qui change peu, plutôt que de redemander à chaque appel.
-- Les secrets déclarés `secret` sont masqués dans le journal. Un jeton que le module fabrique ou reçoit ne l'est pas : ne l'écris jamais avec `log`.
 
 **Attendre sans bloquer.** Un module ne reçoit qu'un appel à la fois : attendre dix secondes un serveur l'empêche de répondre. `http::start` rend tout de suite un numéro, et la réponse arrive dans `on_response`. Elle dure 60 s au plus, et quatre peuvent courir à la fois. C'est ce qu'il faut pour un serveur qui répond quand il a du nouveau.
 
@@ -497,14 +564,15 @@ Le module demande, AlbertOS fait : `ffmpeg` tourne à part, et ne joint que les 
 - **Une photo, un son ou une vidéo se regarde ou s'écoute :** ouvre-le dans la page Média, avec `open`.
 
 ```rust
-let source = Origin { url: "rtsp://moi:mot%40depasse@192.168.1.49:554/stream1".to_owned(), headers: vec![] };
+let password = credentials::marker(&key, Part::Secret, Form::Url).map_err(|error| format!("{error:?}"))?;
+let source = Origin { url: format!("rtsp://moi:{password}@192.168.1.49:554/stream1"), headers: vec![] };
 let image = media::snapshot(&source, 960)?;
 let id = media::open(&source, &About { title: "Cour".to_owned(), subtitle: String::new(), cover: None, live: true })?;
 ```
 
 - **`open` demande `"media": { "open": true }`** dans `describe`, et ne marche que si la personne le demande : pendant un outil ou `on_action`. Depuis `refresh`, `on_response` ou une tâche en arrière-plan, il est refusé.
 - **AlbertOS reconnaît la sorte** de média. `live` dit qu'un flux n'a pas de fin : il se rouvre seul après une panne.
-- **Un compte et un mot de passe** vont dans l'adresse, encodés : `$` devient `%24`, `@` devient `%40`.
+- **Un compte et un mot de passe** vont dans l'adresse : le compte encodé (`@` devient `%40`), le mot de passe par une [marque](#les-secrets) `url`. Elle marche aussi dans la réponse à `@media/resolve`, et le lecteur ne suit alors aucune redirection vers un autre hôte.
 - **`update`, `close` et `status`** ne touchent que ce que ton module a ouvert.
 
 ### Être une source
@@ -529,7 +597,7 @@ Essaie chaque question sans appareil : `scripts/essayer-module.sh radio @media/s
 
 ## La base de données
 
-Avec `"database": true`, le module a une base SQLite dans son propre dossier. Aucun autre module ne la lit, et il n'en voit aucune autre.
+Avec la permission `database`, le module a une base SQLite dans son propre dossier. Aucun autre module ne la lit, et il n'en voit aucune autre.
 
 ```rust
 use bindings::albertos::module::database::{self, Statement, Value};
@@ -544,7 +612,7 @@ let found = database::execute("SELECT name FROM stops WHERE id = ?", &[Value::Te
 - **Pour changer tes tables d'une version à l'autre**, lis `PRAGMA user_version`, puis mets l'ajout et le nouveau numéro dans un même `batch`. Ajoute des colonnes sans en retirer : la personne peut revenir à la version précédente.
 - **La place est limitée :** 10 Mo au départ, au choix de la personne. Pleine, la base rend `full` ; lire et effacer marchent encore. Retire toi-même ce qui est vieux.
 - **Un jeton obtenu par le module** se garde avec l'adresse à laquelle il sert. Si la personne change d'adresse, n'envoie pas l'ancien jeton à la nouvelle.
-- **Ce n'est pas un coffre :** la base est sur le disque de l'appareil, protégée comme le reste. Un mot de passe demandé à la personne va dans un réglage `secret`, masqué dans le journal. Le journal garde les instructions, sans leurs valeurs.
+- **Ce n'est pas un coffre :** la base est sur le disque de l'appareil, protégée comme le reste. Un mot de passe demandé à la personne va dans un réglage [`secret`](#les-secrets). Le journal garde les instructions, sans leurs valeurs.
 - **Refusés :** `ATTACH`, `VACUUM`, les tables temporaires, `BEGIN` et `COMMIT` (prends `batch`), et la plupart des `PRAGMA`. La recherche `fts5` marche.
 
 Les réglages, eux, sont enregistrés par AlbertOS dans `modules/ID/settings.toml` ; le module les reçoit par `configure` et n'y écrit pas.
@@ -570,7 +638,7 @@ Un réglage a une seule valeur. Pour des éléments qu'on ajoute, change et reti
 `kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many`, `toggle` (`yes` ou `no`), `url` ou `secret`. `many` donne un tableau de textes, les autres un texte. Quatre listes au plus.
 
 - **`url`** permet son hôte, comme un réglage : pendant `check` et `save`, puis pour de bon une fois l'élément enregistré. Il prend les mêmes `for` et `ports`.
-- **`secret`** est gardé par AlbertOS, pas par toi. Il arrive dans les `values` de `check` et de `save`, puis dans `configure`, sous `lists.LISTE.ID.CHAMP`. Ne l'écris ni dans ta base, ni dans le journal. Il est oublié si l'adresse change.
+- **`secret`** est gardé par AlbertOS, pas par toi. Son identifiant arrive dans les `values` de `check` et de `save`, le temps de ce geste, puis dans `configure`, sous `lists.LISTE.ID.CHAMP`. Ne garde pas le premier. Il est oublié si l'adresse change.
 - **Avec l'un ou l'autre, `save` rend `{ "id": "1" }`**, et le module est relancé après l'enregistrement.
 
 Chaque geste arrive dans `call`, sous un nom que l'assistant ne peut pas appeler. Réponds en JSON dans `summary`, avec `widgets` vide :
@@ -651,7 +719,7 @@ Dans l'administration, **Modules > Installer un module**, choisis ton fichier, p
 
 AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorité que les mises à jour du système. Un module signé peut se mettre à jour la nuit, si la personne le veut. Le tien n'a pas besoin de signature : il s'installe et se met à jour à la main, après un accord.
 
-**Une version qui demande plus attend toujours un accord**, signée ou non : une adresse, un réglage `url`, la base de données, un canal ou un outil de plus, ou un outil dont `mode` ou `acts` change. Évite d'en ajouter sans raison.
+**Une version qui demande plus attend toujours un accord**, signée ou non : une permission, une adresse, un réglage `url`, un canal ou un outil de plus, un réglage qui n'est plus `secret`, ou un outil dont `mode` ou `acts` change. Évite d'en ajouter sans raison.
 
 ## Limites
 
@@ -662,6 +730,7 @@ AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorit
 | Outils | 32 |
 | Durée d'un appel | 30 s, puis le module est relancé |
 | Requête HTTP | 15 s, réponse de 16 Mo au plus |
+| Fichiers | 16 Mo chacun ; même limite que la base |
 | Base de données | 10 Mo au départ, 1 000 au plus ; 1 Mo par valeur ou par ligne |
 | Une instruction SQL | 2 s, 10 000 lignes et 4 Mo de réponse |
 | Un `batch` | 1 000 instructions |
@@ -678,7 +747,8 @@ AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorit
 
 - [ ] `id` est le même que dans la version précédente.
 - [ ] La version a monté, ses nouveautés sont écrites, et le module est compilé avec l'API actuelle.
-- [ ] `describe` marche sans réseau ni réglage, et chaque hôte dit à quoi il sert.
+- [ ] `describe` marche sans réseau ni réglage, et chaque permission dit à quoi elle sert.
+- [ ] Le module marche encore si une permission `optional` est refusée.
 - [ ] `configure` refuse un réglage inutilisable, avec une phrase claire.
 - [ ] Le module repart de rien si sa base est effacée, et aucune valeur n'est collée dans une instruction SQL.
 - [ ] Une panne du service donne une erreur lisible, pas une panique ni un widget vide.

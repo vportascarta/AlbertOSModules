@@ -8,10 +8,10 @@ import json
 from datetime import date
 
 from componentize_py_types import Err
-from wit.exports.albertos.module_v1_0_0_beta_2 import guest
-from wit.exports.albertos.module_v1_0_0_beta_2.guest import Reply
-from wit.imports.albertos.module_v1_0_0_beta_2 import database, http, log
-from wit.imports.albertos.module_v1_0_0_beta_2.database import Value_Text
+from wit.exports.albertos.module_v1_0_0_beta_3 import guest
+from wit.exports.albertos.module_v1_0_0_beta_3.guest import Reply
+from wit.imports.albertos.module_v1_0_0_beta_3 import database, http, log
+from wit.imports.albertos.module_v1_0_0_beta_3.database import Value_Text
 
 # Chaque texte français, et ses traductions.
 TEXTS = {
@@ -159,16 +159,16 @@ class Module:
             "name": all_languages("Jours fériés"),
             "version": "1.0.0",
             "description": all_languages("Prochains jours fériés de ta province."),
-            "hosts": [{
-                "host": "canada-holidays.ca",
-                "why": all_languages("Lire les jours fériés"),
-            }],
+            # Ce que la personne lui permet, avec la raison de chaque demande.
+            "permissions": [
+                {"name": "http", "why": all_languages("Lire les jours fériés"), "hosts": ["canada-holidays.ca"]},
+                # Une base SQLite privée, pour retenir la dernière réponse.
+                {"name": "database"},
+            ],
             "settings": [{
                 "key": "province", "label": "Province", "kind": "choice", "default": "QC",
                 "options": [{"value": value, "label": label} for value, label in PROVINCES.items()],
             }],
-            # Une base SQLite privée, pour retenir la dernière réponse.
-            "database": True,
             "refresh_seconds": 21600,
             "tools": [{
                 "name": "next_holidays",
@@ -221,6 +221,19 @@ class Module:
 
     def on_response(self, request: int, answer) -> bool:
         return False
+
+    # Permissions, identifiants et tâches : ce module ne s'en sert pas.
+    def on_permission(self, name: str, granted: bool) -> bool:
+        return False
+
+    def on_credential(self, need: str, credential: str | None) -> bool:
+        return False
+
+    def on_task(self, task: int, outcome, answer: str) -> bool:
+        return False
+
+    def run(self, name: str, args: str) -> str:
+        return ""
 
 
 def sql(text: str, *values: str) -> list:

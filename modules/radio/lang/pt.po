@@ -49,6 +49,9 @@ msgstr "Debates"
 msgid "Folk"
 msgstr "Folk"
 
+msgid "Garder tes stations"
+msgstr "Guardar suas estações"
+
 msgid "Hip-hop"
 msgstr "Hip-hop"
 

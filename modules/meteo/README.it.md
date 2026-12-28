@@ -20,7 +20,7 @@ RainViewer è gratuito per uso personale o educativo. Mappa: © [OpenStreetMap](
 
 ## Impostazioni
 
-- **Città:** quella della pagina di riposo, e delle domande in cui non ne nomini nessuna.
+- **Città:** quella della pagina di riposo, e delle domande in cui non ne nomini nessuna. Vuota, è dov'è la casa: impostala in **Casa > Posizione** e consenti al modulo di conoscerla.
 - **Estensione della mappa radar:** da vicina (circa 100 km intorno alla città) a molto ampia (circa 800 km).
 
 ## I tuoi dati

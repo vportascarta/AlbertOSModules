@@ -238,10 +238,10 @@ fn read_clock(text: &str) -> Result<Option<i64>, String> {
 }
 
 /// Interroge la caméra sur tout ce qui nous sert.
-pub fn discover(address: &str, name: &str, password: &str) -> Result<Found, String> {
+pub fn discover(address: &str, name: &str, key: &str) -> Result<Found, String> {
     let account = Account {
         name: name.to_owned(),
-        password: password.to_owned(),
+        key: key.to_owned(),
         ahead: ahead(address)?,
     };
     let get = |url: &str, body: String| ask(url, &body, Some(&account), None);
@@ -455,7 +455,7 @@ pub fn unsubscribe(place: &str, account: &Account) -> Result<(), String> {
 }
 
 /// Demande les prochains événements, à envoyer sans attendre la réponse.
-pub fn pull(place: &str, account: &Account) -> String {
+pub fn pull(place: &str, account: &Account) -> Result<String, String> {
     let body = format!(
         r#"<PullMessages xmlns="{EVENTS}"><Timeout>PT30S</Timeout><MessageLimit>20</MessageLimit></PullMessages>"#
     );
@@ -520,15 +520,15 @@ pub fn turn(found: &Found, account: &Account, preset: &str) -> Result<(), String
     ask(&found.turn, &body, Some(account), None).map(drop)
 }
 
-/// Ajoute le compte à l'adresse d'un flux.
-pub fn with_account(url: &str, account: &Account) -> String {
+/// Ajoute à l'adresse d'un flux le compte `name` et son mot de passe, déjà encodé.
+pub fn with_account(url: &str, name: &str, password: &str) -> String {
     let Some((scheme, place, path)) = parts(url) else {
         return url.to_owned();
     };
-    if account.name.is_empty() {
+    if name.is_empty() {
         return format!("{scheme}://{place}{path}");
     }
-    let (name, password) = (encode(&account.name), encode(&account.password));
+    let name = encode(name);
     format!("{scheme}://{name}:{password}@{place}{path}")
 }
 
@@ -663,16 +663,11 @@ mod tests {
     }
 
     #[test]
-    fn encode_le_mot_de_passe() {
-        let account = Account {
-            name: "moi".to_owned(),
-            password: "a$b@c/é".to_owned(),
-            ahead: 0,
-        };
-        let url = with_account("rtsp://192.168.1.49:554/stream1", &account);
+    fn encode_le_compte() {
+        let url = with_account("rtsp://192.168.1.49:554/stream1", "a$b@c/é", "MARQUE");
         assert_eq!(
             url,
-            "rtsp://moi:a%24b%40c%2F%C3%A9@192.168.1.49:554/stream1"
+            "rtsp://a%24b%40c%2F%C3%A9:MARQUE@192.168.1.49:554/stream1"
         );
     }
 

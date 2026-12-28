@@ -1,4 +1,11 @@
 {
+  "0.5.0": {
+    "fr": ["Laisse la ville vide : le module donne la météo de la maison, réglée dans Maison > Position, si tu lui en donnes la permission. Une dizaine de kilomètres de précision suffit.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
+    "en": ["Leave the city empty: the module gives the weather at home, set in Home > Location, if you give it permission. Knowing it to within ten kilometres is enough.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],
+    "es": ["Deja la ciudad vacía: el módulo da el tiempo de la casa, ajustada en Casa > Ubicación, si le das permiso. Basta con unos diez kilómetros de precisión.", "El módulo sigue el contrato v1.beta3: necesita AlbertOS 0.16.0. Tus ajustes se conservan."],
+    "it": ["Lascia vuota la città: il modulo dà il meteo di casa, impostata in Casa > Posizione, se gli dai il permesso. Basta una precisione di una decina di chilometri.", "Il modulo segue il contratto v1.beta3: richiede AlbertOS 0.16.0. Le tue impostazioni restano."],
+    "pt": ["Deixe a cidade vazia: o módulo dá a previsão da casa, ajustada em Casa > Localização, se você permitir. Uma precisão de dez quilômetros basta.", "O módulo segue o contrato v1.beta3: exige o AlbertOS 0.16.0. Suas configurações ficam."]
+  },
   "0.4.0": {
     "fr": ["Le module suit le contrat v1.beta2 : il demande AlbertOS 0.15.0. Tes réglages restent."],
     "en": ["The module follows contract v1.beta2: it needs AlbertOS 0.15.0. Your settings stay."],

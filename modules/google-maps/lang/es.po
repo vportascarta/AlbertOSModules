@@ -118,6 +118,9 @@ msgstr "Cerrado, abre a las {time}"
 msgid "Fermé, ouvre à {time}, {day}"
 msgstr "Cerrado, abre a las {time}, {day}"
 
+msgid "Garder tes trajets"
+msgstr "Guardar tus trayectos"
+
 msgid "Garder un trajet"
 msgstr "Guardar un trayecto"
 
@@ -231,6 +234,9 @@ msgstr "Quitar un trayecto"
 
 msgid "Site"
 msgstr "Sitio web"
+
+msgid "Te dire quand partir"
+msgstr "Decirte cuándo salir"
 
 msgid "Temps gardé en plus du trajet, pour sortir et se garer."
 msgstr "Tiempo añadido al trayecto, para salir y aparcar."

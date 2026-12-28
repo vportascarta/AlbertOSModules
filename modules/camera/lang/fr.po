@@ -49,6 +49,9 @@ msgstr "Court, comme « Cour » : c'est lui que tu diras."
 msgid "D'où vient l'image"
 msgstr "D'où vient l'image"
 
+msgid "Demander à tes caméras ce qu'elles savent faire"
+msgstr "Demander à tes caméras ce qu'elles savent faire"
+
 msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
 msgstr "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
 
@@ -60,6 +63,9 @@ msgstr "Entre deux alertes, au moins"
 
 msgid "Flux du direct"
 msgstr "Flux du direct"
+
+msgid "Garder leurs réglages"
+msgstr "Garder leurs réglages"
 
 msgid "Image de la caméra {name}"
 msgstr "Image de la caméra {name}"
@@ -97,6 +103,9 @@ msgstr "Lister les caméras"
 msgid "Me prévenir"
 msgstr "Me prévenir"
 
+msgid "Montrer leur image"
+msgstr "Montrer leur image"
+
 msgid "Montrer une caméra"
 msgstr "Montrer une caméra"
 
@@ -133,6 +142,9 @@ msgstr "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle per
 msgid "Sonnette"
 msgstr "Sonnette"
 
+msgid "Te prévenir quand quelque chose bouge"
+msgstr "Te prévenir quand quelque chose bouge"
+
 msgid "Tes caméras"
 msgstr "Tes caméras"
 
@@ -160,11 +172,11 @@ msgstr "aucune alerte"
 msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
 msgstr "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
 
-msgid "cette caméra n'est plus là"
-msgstr "cette caméra n'est plus là"
-
 msgid "cet appareil ONVIF n'est pas une caméra"
 msgstr "cet appareil ONVIF n'est pas une caméra"
+
+msgid "cette caméra n'est plus là"
+msgstr "cette caméra n'est plus là"
 
 msgid "cette caméra n'existe plus"
 msgstr "cette caméra n'existe plus"

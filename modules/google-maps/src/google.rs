@@ -5,7 +5,7 @@ use std::fmt::Write;
 use jiff::Timestamp;
 use serde_json::{Value, json};
 
-use crate::bindings::albertos::module::{http, log};
+use crate::bindings::albertos::module::{credentials, http, log};
 use crate::traductions::tr;
 
 /// Faux serveur, `hôte:port`, choisi à la compilation : voir `essais/faux_google.py`.
@@ -25,7 +25,8 @@ const DETAILS: &str = "places.id,places.displayName,places.formattedAddress,plac
      places.timeZone,places.businessStatus,places.rating,places.userRatingCount,\
      places.nationalPhoneNumber,places.websiteUri,places.currentOpeningHours";
 
-/// Accès à Google : la clé et la langue des réponses.
+/// Accès à Google : l'identifiant de la clé, que ce module ne voit pas, et la langue des
+/// réponses.
 #[derive(Clone, Default)]
 pub struct Google {
     pub key: String,
@@ -150,10 +151,12 @@ impl Google {
             path.push_str("&zoom=15");
         }
         let line = format!("&path=weight:5%7Ccolor:0x1a73e8%7Cenc:{}", encode(line));
-        if ends.len() > 1 && path.len() + line.len() + self.key.len() < MAX_URL {
+        // La clé prend la place de sa marque à l'envoi ; celles de Google ont 39 signes.
+        let key = self.mark(credentials::Form::Url).ok()?;
+        if ends.len() > 1 && path.len() + line.len() + key.len().max(60) < MAX_URL {
             path.push_str(&line);
         }
-        write!(path, "&key={}", encode(&self.key)).ok()?;
+        write!(path, "&key={key}").ok()?;
         match http::fetch("GET", &address(MAPS, &path), &[], None) {
             Ok(answer) if answer.status == 200 && is_picture(&answer.body) => {
                 Some(base64(&answer.body))
@@ -171,10 +174,21 @@ impl Google {
         }
     }
 
+    /// Marque qu'AlbertOS remplace par la clé à l'envoi.
+    fn mark(&self, form: credentials::Form) -> Result<String, String> {
+        credentials::marker(&self.key, credentials::Part::Secret, form).map_err(|error| {
+            log::write(&format!("{error:?}"));
+            tr("indique la clé Google Maps").to_owned()
+        })
+    }
+
     fn post(&self, host: &str, path: &str, mask: &str, body: &Value) -> Result<Value, String> {
         let headers = [
             ("Content-Type".to_owned(), "application/json".to_owned()),
-            ("X-Goog-Api-Key".to_owned(), self.key.clone()),
+            (
+                "X-Goog-Api-Key".to_owned(),
+                self.mark(credentials::Form::Plain)?,
+            ),
             ("X-Goog-FieldMask".to_owned(), mask.to_owned()),
         ];
         let body = body.to_string().into_bytes();

@@ -1,4 +1,11 @@
 {
+  "0.4.0": {
+    "fr": ["Le module ne voit plus ta clé : AlbertOS la place lui-même dans chaque demande, et seulement vers Google.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
+    "en": ["The module no longer sees your key: AlbertOS puts it in each request itself, and only for Google.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],
+    "es": ["El módulo ya no ve tu clave: AlbertOS la coloca en cada petición, y solo hacia Google.", "El módulo sigue el contrato v1.beta3: necesita AlbertOS 0.16.0. Tus ajustes se conservan."],
+    "it": ["Il modulo non vede più la tua chiave: AlbertOS la inserisce da sé in ogni richiesta, e solo verso Google.", "Il modulo segue il contratto v1.beta3: richiede AlbertOS 0.16.0. Le tue impostazioni restano."],
+    "pt": ["O módulo não vê mais a sua chave: o próprio AlbertOS a coloca em cada pedido, e só para o Google.", "O módulo segue o contrato v1.beta3: exige o AlbertOS 0.16.0. Suas configurações ficam."]
+  },
   "0.3.0": {
     "fr": ["Le module suit le contrat v1.beta2 : il demande AlbertOS 0.15.0. Tes réglages restent."],
     "en": ["The module follows contract v1.beta2: it needs AlbertOS 0.15.0. Your settings stay."],

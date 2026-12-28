@@ -49,6 +49,9 @@ msgstr "Breve, come «Cortile»: è quello che dirai."
 msgid "D'où vient l'image"
 msgstr "Da dove viene l'immagine"
 
+msgid "Demander à tes caméras ce qu'elles savent faire"
+msgstr "Chiedere alle tue telecamere che cosa sanno fare"
+
 msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
 msgstr "Fornisce i nomi delle telecamere, se rispondono, e le loro posizioni salvate."
 
@@ -60,6 +63,9 @@ msgstr "Tra due avvisi, almeno"
 
 msgid "Flux du direct"
 msgstr "Flusso in diretta"
+
+msgid "Garder leurs réglages"
+msgstr "Conservare le loro impostazioni"
 
 msgid "Image de la caméra {name}"
 msgstr "Immagine della telecamera {name}"
@@ -97,6 +103,9 @@ msgstr "Elencare le telecamere"
 msgid "Me prévenir"
 msgstr "Avvisami"
 
+msgid "Montrer leur image"
+msgstr "Mostrare la loro immagine"
+
 msgid "Montrer une caméra"
 msgstr "Mostrare una telecamera"
 
@@ -133,6 +142,9 @@ msgstr "Quattro al massimo, tramite ONVIF. Verifica una telecamera per vedere co
 msgid "Sonnette"
 msgstr "Campanello"
 
+msgid "Te prévenir quand quelque chose bouge"
+msgstr "Avvisarti quando qualcosa si muove"
+
 msgid "Tes caméras"
 msgstr "Le tue telecamere"
 
@@ -160,11 +172,11 @@ msgstr "nessun avviso"
 msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
 msgstr "nessuna telecamera è configurata: aggiungila nella pagina di amministrazione"
 
-msgid "cette caméra n'est plus là"
-msgstr "questa telecamera non c'è più"
-
 msgid "cet appareil ONVIF n'est pas une caméra"
 msgstr "questo dispositivo ONVIF non è una telecamera"
+
+msgid "cette caméra n'est plus là"
+msgstr "questa telecamera non c'è più"
 
 msgid "cette caméra n'existe plus"
 msgstr "questa telecamera non esiste più"

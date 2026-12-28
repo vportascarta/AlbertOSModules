@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.3.0
+
+- Le module ne voit plus le mot de passe de tes caméras : AlbertOS le place lui-même dans chaque demande, et seulement vers la caméra concernée.
+- Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent.
+
 ## 0.2.3
 
 - Les alertes reprennent tout de suite après un redémarrage ou une mise à jour : le module reprend son abonnement au lieu d'en ouvrir un second, que certaines caméras refusent.

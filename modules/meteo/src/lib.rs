@@ -14,8 +14,8 @@ mod radar;
 use std::cell::{Cell, RefCell};
 use std::fmt::Write;
 
-use bindings::albertos::module::{http, log};
-use bindings::exports::albertos::module::guest::{Guest, Reply};
+use bindings::albertos::module::{http, location, log};
+use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use serde_json::{Value, json};
 use traductions::{all, speak, tr};
 
@@ -44,15 +44,19 @@ impl Guest for Meteo {
             "name": all("Météo"),
             "version": env!("CARGO_PKG_VERSION"),
             "description": all("Conditions actuelles, prévisions et image radar."),
-            "hosts": [
-                { "host": "api.open-meteo.com", "why": all("Prévisions") },
-                { "host": "geocoding-api.open-meteo.com", "why": all("Trouver une ville par son nom") },
-                { "host": "api.rainviewer.com", "why": all("Trouver la dernière image radar") },
-                { "host": "tilecache.rainviewer.com", "why": all("Image radar") },
-                { "host": "ows.terrestris.de", "why": all("Carte sous l'image radar") },
+            "permissions": [
+                { "name": "http", "hosts": [
+                    { "host": "api.open-meteo.com", "why": all("Prévisions") },
+                    { "host": "geocoding-api.open-meteo.com", "why": all("Trouver une ville par son nom") },
+                    { "host": "api.rainviewer.com", "why": all("Trouver la dernière image radar") },
+                    { "host": "tilecache.rainviewer.com", "why": all("Image radar") },
+                    { "host": "ows.terrestris.de", "why": all("Carte sous l'image radar") },
+                ] },
+                { "name": "location", "optional": true, "why": all("Donner la météo de la maison sans demander la ville") },
             ],
             "settings": [
-                { "key": "city", "label": all("Ville"), "default": "Montréal" },
+                { "key": "city", "label": all("Ville"),
+                  "hint": all("Vide : là où est la maison, réglé dans Maison > Position.") },
                 {
                     "key": "map", "label": all("Étendue de la carte radar"), "kind": "choice",
                     "default": "region",
@@ -98,9 +102,6 @@ impl Guest for Meteo {
         LANGUAGE.set(language);
         STYLE.set(Some(radar::Style::read(&config)));
         let name = config["city"].as_str().unwrap_or_default().trim();
-        if name.is_empty() {
-            return Err(tr("indique une ville").to_owned());
-        }
         // Les coordonnées viendront au premier besoin : le réseau peut être encore absent.
         HOME.set(None);
         CITY.set(name.to_owned());
@@ -163,6 +164,24 @@ impl Guest for Meteo {
     ) -> bool {
         false
     }
+
+    fn on_permission(name: String, _granted: bool) -> bool {
+        // Accordée, retirée, ou la maison a changé de place.
+        HOME.set(None);
+        name == "location"
+    }
+
+    fn on_credential(_need: String, _credential: Option<String>) -> bool {
+        false
+    }
+
+    fn on_task(_task: u32, _outcome: Outcome, _answer: String) -> bool {
+        false
+    }
+
+    fn run(_name: String, _args: String) -> Result<String, String> {
+        Ok(String::new())
+    }
 }
 
 bindings::export!(Meteo with_types_in bindings);
@@ -193,9 +212,37 @@ fn home() -> Result<Place, String> {
     if let Some(place) = HOME.with_borrow(Clone::clone) {
         return Ok(place);
     }
-    let place = locate(&CITY.with_borrow(Clone::clone))?;
+    let city = CITY.with_borrow(Clone::clone);
+    let place = if city.is_empty() {
+        here()?
+    } else {
+        locate(&city)?
+    };
     HOME.set(Some(place.clone()));
     Ok(place)
+}
+
+/// Là où est la maison, si la personne l'a indiqué et le permet.
+fn here() -> Result<Place, String> {
+    let place = location::current().map_err(|error| match error {
+        location::Error::Denied => tr(
+            "indique une ville dans les réglages, ou permets de connaître la position de la maison",
+        )
+        .to_owned(),
+        location::Error::Unknown => {
+            tr("indique une ville dans les réglages, ou la position de la maison").to_owned()
+        }
+    })?;
+    let name = if place.name.is_empty() {
+        tr("Maison").to_owned()
+    } else {
+        place.name
+    };
+    Ok(Place {
+        name,
+        latitude: place.latitude,
+        longitude: place.longitude,
+    })
 }
 
 fn locate(city: &str) -> Result<Place, String> {

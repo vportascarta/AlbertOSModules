@@ -118,6 +118,9 @@ msgstr "Raffrescamento"
 msgid "Commande un appareil de la maison. Une serrure, une alarme ou un garage attend ensuite une confirmation à l'écran."
 msgstr "Comanda un dispositivo della casa. Una serratura, un allarme o un garage attende poi una conferma sullo schermo."
 
+msgid "Commander tes appareils"
+msgstr "Comandare i tuoi dispositivi"
+
 msgid "Commander un appareil"
 msgstr "Comanda un dispositivo"
 
@@ -276,6 +279,9 @@ msgstr "Scene, script e pulsanti"
 
 msgid "Suivant"
 msgstr "Successivo"
+
+msgid "Suivre leur état sans attendre"
+msgstr "Seguire il loro stato senza attendere"
 
 msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
 msgstr "Nella pagina iniziale, tra le entità visibili o comandabili. Vuoto: le prime 40."

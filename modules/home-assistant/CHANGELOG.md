@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.5.0
+
+- Le module ne voit plus ton jeton : AlbertOS le place lui-même dans chaque demande, et seulement vers l’adresse de Home Assistant.
+- Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent.
+
 ## 0.4.0
 
 - Le module suit le contrat v1.beta2 : il demande AlbertOS 0.15.0. Tes réglages restent.

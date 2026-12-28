@@ -49,6 +49,9 @@ msgstr "Curto, como “Quintal”: é o que você vai dizer."
 msgid "D'où vient l'image"
 msgstr "De onde vem a imagem"
 
+msgid "Demander à tes caméras ce qu'elles savent faire"
+msgstr "Perguntar às suas câmeras o que elas sabem fazer"
+
 msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
 msgstr "Dá os nomes das câmeras, se respondem, e suas posições salvas."
 
@@ -60,6 +63,9 @@ msgstr "Entre dois alertas, pelo menos"
 
 msgid "Flux du direct"
 msgstr "Fluxo ao vivo"
+
+msgid "Garder leurs réglages"
+msgstr "Guardar as configurações delas"
 
 msgid "Image de la caméra {name}"
 msgstr "Imagem da câmera {name}"
@@ -97,6 +103,9 @@ msgstr "Listar as câmeras"
 msgid "Me prévenir"
 msgstr "Me avisar"
 
+msgid "Montrer leur image"
+msgstr "Mostrar a imagem delas"
+
 msgid "Montrer une caméra"
 msgstr "Mostrar uma câmera"
 
@@ -133,6 +142,9 @@ msgstr "Quatro no máximo, por ONVIF. Verifique uma câmera para ver o que ela p
 msgid "Sonnette"
 msgstr "Campainha"
 
+msgid "Te prévenir quand quelque chose bouge"
+msgstr "Avisar você quando algo se mover"
+
 msgid "Tes caméras"
 msgstr "Suas câmeras"
 
@@ -160,11 +172,11 @@ msgstr "nenhum alerta"
 msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
 msgstr "nenhuma câmera está configurada: adicione na página de administração"
 
-msgid "cette caméra n'est plus là"
-msgstr "esta câmera não está mais aqui"
-
 msgid "cet appareil ONVIF n'est pas une caméra"
 msgstr "este dispositivo ONVIF não é uma câmera"
+
+msgid "cette caméra n'est plus là"
+msgstr "esta câmera não está mais aqui"
 
 msgid "cette caméra n'existe plus"
 msgstr "esta câmera não existe mais"

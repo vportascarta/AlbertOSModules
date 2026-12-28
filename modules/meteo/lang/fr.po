@@ -58,6 +58,9 @@ msgstr "Dimanche"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 
+msgid "Donner la météo de la maison sans demander la ville"
+msgstr "Donner la météo de la maison sans demander la ville"
+
 msgid "Image radar"
 msgstr "Image radar"
 
@@ -81,6 +84,9 @@ msgstr "Le radar ne montre aucune précipitation à moins de {km} km de {place}.
 
 msgid "Lundi"
 msgstr "Lundi"
+
+msgid "Maison"
+msgstr "Maison"
 
 msgid "Mardi"
 msgstr "Mardi"
@@ -139,6 +145,9 @@ msgstr "Très large (environ 800 km autour)"
 msgid "Vendredi"
 msgstr "Vendredi"
 
+msgid "Vide : là où est la maison, réglé dans Maison > Position."
+msgstr "Vide : là où est la maison, réglé dans Maison > Position."
+
 msgid "Ville"
 msgstr "Ville"
 
@@ -151,8 +160,11 @@ msgstr "image radar absente"
 msgid "image radar illisible"
 msgstr "image radar illisible"
 
-msgid "indique une ville"
-msgstr "indique une ville"
+msgid "indique une ville dans les réglages, ou la position de la maison"
+msgstr "indique une ville dans les réglages, ou la position de la maison"
+
+msgid "indique une ville dans les réglages, ou permets de connaître la position de la maison"
+msgstr "indique une ville dans les réglages, ou permets de connaître la position de la maison"
 
 msgid "maintenant : "
 msgstr "maintenant : "

@@ -19,8 +19,11 @@ msgstr "Cole o endereço do feed RSS, que a maioria dos podcasts informa no site
 msgid "Derniers épisodes"
 msgstr "Últimos episódios"
 
-msgid "Jouer les épisodes que l'hébergeur ne chiffre pas"
-msgstr "Tocar os episódios que o servidor não criptografa"
+msgid "Garder tes balados"
+msgstr "Guardar seus podcasts"
+
+msgid "Jouer les épisodes : certains hébergeurs ne les chiffrent pas"
+msgstr "Reproduzir os episódios: alguns servidores não os criptografam"
 
 msgid "Lire tes balados : leurs épisodes, images et chapitres sont chez divers hébergeurs"
 msgstr "Ler seus podcasts: episódios, imagens e capítulos estão em vários servidores"

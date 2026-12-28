@@ -118,6 +118,9 @@ msgstr "Fermé, ouvre à {time}"
 msgid "Fermé, ouvre à {time}, {day}"
 msgstr "Fermé, ouvre à {time}, {day}"
 
+msgid "Garder tes trajets"
+msgstr "Garder tes trajets"
+
 msgid "Garder un trajet"
 msgstr "Garder un trajet"
 
@@ -231,6 +234,9 @@ msgstr "Retirer un trajet"
 
 msgid "Site"
 msgstr "Site"
+
+msgid "Te dire quand partir"
+msgstr "Te dire quand partir"
 
 msgid "Temps gardé en plus du trajet, pour sortir et se garer."
 msgstr "Temps gardé en plus du trajet, pour sortir et se garer."

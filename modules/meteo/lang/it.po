@@ -58,6 +58,9 @@ msgstr "Domenica"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Dà il meteo attuale e le previsioni dei prossimi giorni. Senza città, usa quella di casa."
 
+msgid "Donner la météo de la maison sans demander la ville"
+msgstr "Dare il meteo di casa senza chiedere la città"
+
 msgid "Image radar"
 msgstr "Immagine radar"
 
@@ -81,6 +84,9 @@ msgstr "Il radar non mostra precipitazioni entro {km} km da {place}."
 
 msgid "Lundi"
 msgstr "Lunedì"
+
+msgid "Maison"
+msgstr "Casa"
 
 msgid "Mardi"
 msgstr "Martedì"
@@ -139,6 +145,9 @@ msgstr "Molto ampia (circa 800 km intorno)"
 msgid "Vendredi"
 msgstr "Venerdì"
 
+msgid "Vide : là où est la maison, réglé dans Maison > Position."
+msgstr "Vuoto: dov'è la casa, impostato in Casa > Posizione."
+
 msgid "Ville"
 msgstr "Città"
 
@@ -151,8 +160,11 @@ msgstr "immagine radar assente"
 msgid "image radar illisible"
 msgstr "immagine radar illeggibile"
 
-msgid "indique une ville"
-msgstr "indica una città"
+msgid "indique une ville dans les réglages, ou la position de la maison"
+msgstr "indica una città nelle impostazioni, o la posizione della casa"
+
+msgid "indique une ville dans les réglages, ou permets de connaître la position de la maison"
+msgstr "indica una città nelle impostazioni, o consenti di conoscere la posizione della casa"
 
 msgid "maintenant : "
 msgstr "adesso: "

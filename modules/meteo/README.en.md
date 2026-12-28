@@ -20,7 +20,7 @@ RainViewer is free for personal or educational use. Map: © [OpenStreetMap](http
 
 ## Settings
 
-- **City:** the one on the home page, and for questions where you don't name any.
+- **City:** the one on the home page, and for questions where you don't name any. Empty, it is where home is: set it in **Home > Location**, and allow the module to know it.
 - **Radar map area:** from near (about 100 km around the city) to very wide (about 800 km).
 
 ## Your data

@@ -58,6 +58,9 @@ msgstr "Sunday"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Gives the current weather and the forecast for the coming days. Without a city, uses the one of the home."
 
+msgid "Donner la météo de la maison sans demander la ville"
+msgstr "Give the weather at home without asking for the city"
+
 msgid "Image radar"
 msgstr "Radar image"
 
@@ -81,6 +84,9 @@ msgstr "The radar shows no precipitation within {km} km of {place}."
 
 msgid "Lundi"
 msgstr "Monday"
+
+msgid "Maison"
+msgstr "Home"
 
 msgid "Mardi"
 msgstr "Tuesday"
@@ -139,6 +145,9 @@ msgstr "Very wide (about 800 km around)"
 msgid "Vendredi"
 msgstr "Friday"
 
+msgid "Vide : là où est la maison, réglé dans Maison > Position."
+msgstr "Empty: where home is, set in Home > Location."
+
 msgid "Ville"
 msgstr "City"
 
@@ -151,8 +160,11 @@ msgstr "radar image missing"
 msgid "image radar illisible"
 msgstr "unreadable radar image"
 
-msgid "indique une ville"
-msgstr "enter a city"
+msgid "indique une ville dans les réglages, ou la position de la maison"
+msgstr "enter a city in the settings, or where home is"
+
+msgid "indique une ville dans les réglages, ou permets de connaître la position de la maison"
+msgstr "enter a city in the settings, or allow access to your home location"
 
 msgid "maintenant : "
 msgstr "now: "

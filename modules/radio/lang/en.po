@@ -49,6 +49,9 @@ msgstr "Talk"
 msgid "Folk"
 msgstr "Folk"
 
+msgid "Garder tes stations"
+msgstr "Keep your stations"
+
 msgid "Hip-hop"
 msgstr "Hip-hop"
 
