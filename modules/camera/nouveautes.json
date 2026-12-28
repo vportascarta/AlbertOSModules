@@ -1,0 +1,9 @@
+{
+  "0.1.0": {
+    "fr": ["Montre l'image de tes caméras ONVIF sur la page de repos, et leur direct dans la page Média.", "Te prévient d'un mouvement, d'une personne ou d'une sonnette, avec l'image du moment, selon ce que la caméra annonce.", "Demande AlbertOS 0.15.0."],
+    "en": ["Shows the image of your ONVIF cameras on the home page, and their live view in the Media page.", "Alerts you to motion, a person or a doorbell, with the image of the moment, depending on what the camera announces.", "Needs AlbertOS 0.15.0."],
+    "es": ["Muestra la imagen de tus cámaras ONVIF en la página de reposo, y su directo en la página Multimedia.", "Te avisa de un movimiento, una persona o un timbre, con la imagen del momento, según lo que la cámara anuncia.", "Necesita AlbertOS 0.15.0."],
+    "it": ["Mostra l'immagine delle tue telecamere ONVIF nella pagina di riposo, e la diretta nella pagina Media.", "Ti avvisa di un movimento, una persona o un campanello, con l'immagine del momento, secondo ciò che la telecamera annuncia.", "Richiede AlbertOS 0.15.0."],
+    "pt": ["Mostra a imagem das suas câmeras ONVIF na página de descanso, e a imagem ao vivo na página Mídia.", "Avisa sobre movimento, pessoa ou campainha, com a imagem do momento, conforme o que a câmera anuncia.", "Exige o AlbertOS 0.15.0."]
+  }
+}

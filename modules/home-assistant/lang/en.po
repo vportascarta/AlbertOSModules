@@ -16,11 +16,11 @@ msgstr "Activate"
 msgid "Adresse de Home Assistant"
 msgstr "Home Assistant address"
 
-msgid "Affichées et lues par l'assistant, sans bouton, par exemple « sensor.*, weather.* »."
-msgstr "Shown, and read by the assistant, without buttons, for example “sensor.*, weather.*”."
-
 msgid "Affichées avec leurs boutons, et commandées par l'assistant. Un appareil absent d'ici est en lecture seule."
 msgstr "Shown with their buttons, and controlled by the assistant. A device missing from here is read-only."
+
+msgid "Affichées et lues par l'assistant, sans bouton, par exemple « sensor.*, weather.* »."
+msgstr "Shown, and read by the assistant, without buttons, for example “sensor.*, weather.*”."
 
 msgid "Allumer"
 msgstr "Turn on"

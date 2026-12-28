@@ -1316,13 +1316,16 @@ version = "0.0.0"
 dependencies = [
  "albertos-core",
  "albertos-host",
+ "albertos-media",
  "anyhow",
+ "async-trait",
  "futures-util",
  "rspolib 0.1.2",
  "serde_json",
  "tempfile",
  "tokio",
  "tokio-tungstenite",
+ "wyoming",
 ]
 
 [[package]]

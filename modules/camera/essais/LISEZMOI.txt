@@ -1,0 +1,2 @@
+Réponses d'essai, écrites d'après la norme ONVIF et les noms d'une Tapo C100.
+Ce ne sont pas des captures : une vraie réponse peut différer.

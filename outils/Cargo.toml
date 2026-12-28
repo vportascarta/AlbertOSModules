@@ -13,15 +13,18 @@ publish = false
 [dependencies]
 albertos-core = { path = "../../AlbertOSCore/crates/core" }
 albertos-host = { path = "../../AlbertOSCore/crates/host" }
+albertos-media = { path = "../../AlbertOSCore/crates/media" }
 anyhow = "1"
 serde_json = "1"
 tempfile = "3"
 tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
 
 [dev-dependencies]
+async-trait = "0.1"
 futures-util = "0.3"
 rspolib = { version = "0.1.2", default-features = false }
 tokio-tungstenite = "0.30"
+wyoming = { path = "../../AlbertOSCore/crates/wyoming" }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

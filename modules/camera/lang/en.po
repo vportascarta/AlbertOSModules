@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid ", positions : {names}"
+msgstr ", positions: {names}"
+
+msgid "30 secondes"
+msgstr "30 seconds"
+
+msgid "Adresse"
+msgstr "Address"
+
+msgid "Ajoute une caméra dans la page d'administration : Modules > Caméras > Tes caméras."
+msgstr "Add a camera in the admin page: Modules > Cameras > Your cameras."
+
+msgid "Aucune caméra."
+msgstr "No cameras."
+
+msgid "Aucune image"
+msgstr "No image"
+
+msgid "Avec le port ONVIF, comme http://192.168.1.49:2020. Beaucoup de caméras prennent 80, les Tapo 2020."
+msgstr "With the ONVIF port, like http://192.168.1.49:2020. Many cameras use 80, Tapo ones 2020."
+
+msgid "Caméra déplacée ou masquée"
+msgstr "Camera moved or covered"
+
+msgid "Caméras"
+msgstr "Cameras"
+
+msgid "Celui de la caméra ou d'ONVIF, souvent à créer dans son application. Ce n'est pas ton compte chez la marque."
+msgstr "The camera or ONVIF account, often created in its app. It is not your account with the brand."
+
+msgid "Chaque minute"
+msgstr "Every minute"
+
+msgid "Compte de la caméra"
+msgstr "Camera account"
+
+msgid "Court, comme « Cour » : c'est lui que tu diras."
+msgstr "Short, like “Yard”: it is what you will say."
+
+msgid "D'où vient l'image"
+msgstr "Where the image comes from"
+
+msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
+msgstr "Gives the names of the cameras, whether they respond, and their saved positions."
+
+msgid "Elle n'annonce aucune alerte."
+msgstr "It does not announce any alerts."
+
+msgid "Entre deux alertes, au moins"
+msgstr "Between two alerts, at least"
+
+msgid "Flux du direct"
+msgstr "Live stream"
+
+msgid "Image de la caméra {name}"
+msgstr "Image from the {name} camera"
+
+msgid "Image fixe de la caméra"
+msgstr "Still image from the camera"
+
+msgid "Image sur la page de repos"
+msgstr "Image on the home page"
+
+msgid "Intrusion"
+msgstr "Intrusion"
+
+msgid "L'image arrive."
+msgstr "The image is coming."
+
+msgid "L'image de la caméra arrive bien."
+msgstr "The camera image is coming through."
+
+msgid "La caméra annonce ces sortes. Certaines demandent aussi d'être activées dans son application."
+msgstr "The camera announces these kinds. Some must also be turned on in its app."
+
+msgid "La caméra {name} s'ouvre à l'écran."
+msgstr "The {name} camera is opening on the screen."
+
+msgid "La caméra {name} se tourne vers {position}."
+msgstr "The {name} camera is turning to {position}."
+
+msgid "Ligne franchie"
+msgstr "Line crossed"
+
+msgid "Lister les caméras"
+msgstr "List cameras"
+
+msgid "Me prévenir"
+msgstr "Alert me"
+
+msgid "Montrer une caméra"
+msgstr "Show a camera"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Mouvement"
+msgstr "Motion"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Nom de la caméra ; vide s'il n'y en a qu'une"
+msgstr "Name of the camera; empty if there is only one"
+
+msgid "Nom de la position, tel que donné par list_cameras"
+msgstr "Name of the position, as given by list_cameras"
+
+msgid "Orienter une caméra"
+msgstr "Aim a camera"
+
+msgid "Ouvre le direct d'une caméra à l'écran, pour que la personne la regarde. Ne dit pas ce qu'on y voit."
+msgstr "Opens a camera's live view on the screen, for the person to watch. Does not say what can be seen."
+
+msgid "Personne"
+msgstr "Person"
+
+msgid "Positions enregistrées : {names}."
+msgstr "Saved positions: {names}."
+
+msgid "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
+msgstr "Four at most, over ONVIF. Check a camera to see what it lets you set."
+
+msgid "Sonnette"
+msgstr "Doorbell"
+
+msgid "Tes caméras"
+msgstr "Your cameras"
+
+msgid "Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."
+msgstr "Your ONVIF cameras: an image on the home page, the live view, and an alert when something moves."
+
+msgid "Tourne une caméra vers une de ses positions enregistrées."
+msgstr "Turns a camera to one of its saved positions."
+
+msgid "Toutes les {n} minutes"
+msgstr "Every {n} minutes"
+
+msgid "Voir"
+msgstr "View"
+
+msgid "Voir en direct"
+msgstr "Watch live"
+
+msgid "Véhicule"
+msgstr "Vehicle"
+
+msgid "aucune alerte"
+msgstr "no alerts"
+
+msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
+msgstr "no camera is set up: add it in the admin page"
+
+msgid "cet appareil ONVIF n'est pas une caméra"
+msgstr "this ONVIF device is not a camera"
+
+msgid "cette caméra n'existe plus"
+msgstr "this camera no longer exists"
+
+msgid "donne un nom court à cette caméra"
+msgstr "give this camera a short name"
+
+msgid "en marche"
+msgstr "running"
+
+msgid "il y a {n} h"
+msgstr "{n} h ago"
+
+msgid "il y a {n} j"
+msgstr "{n} d ago"
+
+msgid "il y a {n} min"
+msgstr "{n} min ago"
+
+msgid "la base du module refuse : {reason}"
+msgstr "the module's database refuses: {reason}"
+
+msgid "la caméra a répondu autre chose que de l'ONVIF"
+msgstr "the camera answered with something other than ONVIF"
+
+msgid "la caméra n'a pas donné d'adresse pour ses alertes"
+msgstr "the camera gave no address for its alerts"
+
+msgid "la caméra n'annonce aucun flux"
+msgstr "the camera does not announce any stream"
+
+msgid "la caméra refuse ce compte ou ce mot de passe"
+msgstr "the camera refuses this account or password"
+
+msgid "la caméra refuse la demande : {reason}"
+msgstr "the camera refuses the request: {reason}"
+
+msgid "la caméra répond, mais son image ne vient pas : {reason}"
+msgstr "the camera responds, but its image does not come: {reason}"
+
+msgid "la caméra {name} ne s'oriente pas, ou n'a aucune position enregistrée"
+msgstr "the {name} camera cannot turn, or has no saved position"
+
+msgid "la place accordée au module est pleine"
+msgstr "the space given to the module is full"
+
+msgid "outil inconnu : {name}"
+msgstr "unknown tool: {name}"
+
+msgid "précise la caméra : {names}"
+msgstr "say which camera: {names}"
+
+msgid "précise la position : {names}"
+msgstr "say which position: {names}"
+
+msgid "quatre caméras au plus : retires-en une"
+msgstr "four cameras at most: remove one"
+
+msgid "une autre caméra s'appelle déjà « {name} »"
+msgstr "another camera is already called “{name}”"
+
+msgid "vérifie d'abord la caméra"
+msgstr "check the camera first"
+
+msgid "{kind} : {camera}"
+msgstr "{kind}: {camera}"
+
+msgid "{n} minutes"
+msgstr "{n} minutes"
+
+msgid "écris l'adresse comme http://192.168.1.49:2020"
+msgstr "write the address like http://192.168.1.49:2020"

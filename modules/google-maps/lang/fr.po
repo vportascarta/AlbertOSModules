@@ -10,6 +10,9 @@ msgstr " : "
 msgid ","
 msgstr ","
 
+msgid "Adresse avec la ville, ou nom précis d'un commerce."
+msgstr "Adresse avec la ville, ou nom précis d'un commerce."
+
 msgid "Adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
 msgstr "Adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
 
@@ -21,6 +24,9 @@ msgstr "Adresse de la maison"
 
 msgid "Ajoute un trajet régulier, ou change celui du même nom. La personne est ensuite prévenue quand partir, selon le trafic."
 msgstr "Ajoute un trajet régulier, ou change celui du même nom. La personne est ensuite prévenue quand partir, selon le trafic."
+
+msgid "AlbertOS suit le trafic avant chaque départ et te dit quand partir. Dix trajets au plus."
+msgstr "AlbertOS suit le trafic avant chaque départ et te dit quand partir. Dix trajets au plus."
 
 msgid "Arrivée"
 msgstr "Arrivée"
@@ -64,11 +70,17 @@ msgstr "Clé Google Maps"
 msgid "Coordonnées"
 msgstr "Coordonnées"
 
+msgid "Court, comme « Travail »."
+msgstr "Court, comme « Travail »."
+
 msgid "De {from} à {to} ({address}), en voiture : {traffic}, {distance}. En partant maintenant, arrivée vers {arrival}."
 msgstr "De {from} à {to} ({address}), en voiture : {traffic}, {distance}. En partant maintenant, arrivée vers {arrival}."
 
 msgid "Dessiner la carte"
 msgstr "Dessiner la carte"
+
+msgid "Destination"
+msgstr "Destination"
 
 msgid "Dis par exemple : « Ajoute un trajet Travail vers le 100 rue Principale, arrivée à 9 h en semaine »."
 msgstr "Dis par exemple : « Ajoute un trajet Travail vers le 100 rue Principale, arrivée à 9 h en semaine »."
@@ -109,6 +121,9 @@ msgstr "Fermé, ouvre à {time}, {day}"
 msgid "Garder un trajet"
 msgstr "Garder un trajet"
 
+msgid "Google Maps"
+msgstr "Google Maps"
+
 msgid "Google Maps ne répond pas"
 msgstr "Google Maps ne répond pas"
 
@@ -117,6 +132,9 @@ msgstr "Google Maps refuse la clé : vérifie-la, et les services qu'elle permet
 
 msgid "Google Maps répond par l'erreur {code}"
 msgstr "Google Maps répond par l'erreur {code}"
+
+msgid "Heure d'arrivée"
+msgstr "Heure d'arrivée"
 
 msgid "Heure d'arrivée voulue, HH:MM sur 24 heures ; demande-la si elle manque"
 msgstr "Heure d'arrivée voulue, HH:MM sur 24 heures ; demande-la si elle manque"
@@ -153,6 +171,9 @@ msgstr "Lieu trouvé : {name}, {address}."
 
 msgid "Lieux, durées de trajet avec le trafic et heure de départ de tes trajets réguliers, par Google Maps."
 msgstr "Lieux, durées de trajet avec le trafic et heure de départ de tes trajets réguliers, par Google Maps."
+
+msgid "Nom"
+msgstr "Nom"
 
 msgid "Nom court, comme « Travail »"
 msgstr "Nom court, comme « Travail »"
@@ -244,6 +265,9 @@ msgstr "Téléphone"
 msgid "Une clé de Google Cloud qui permet Places API (New), Routes API et Maps Static API. Mets-y une limite d'appels par jour : une alerte de budget n'arrête pas la dépense."
 msgstr "Une clé de Google Cloud qui permet Places API (New), Routes API et Maps Static API. Mets-y une limite d'appels par jour : une alerte de budget n'arrête pas la dépense."
 
+msgid "Vide : la maison."
+msgstr "Vide : la maison."
+
 msgid "aucun trajet ne s'appelle « {name} »"
 msgstr "aucun trajet ne s'appelle « {name} »"
 
@@ -258,6 +282,12 @@ msgstr "bouton inconnu : {name}"
 
 msgid "ce nom désigne déjà la maison : choisis-en un autre"
 msgstr "ce nom désigne déjà la maison : choisis-en un autre"
+
+msgid "ce trajet n'existe plus"
+msgstr "ce trajet n'existe plus"
+
+msgid "choisis au moins un jour"
+msgstr "choisis au moins un jour"
 
 msgid "demain"
 msgstr "demain"
@@ -340,8 +370,14 @@ msgstr "texte trop long : {name}"
 msgid "tous les jours"
 msgstr "tous les jours"
 
+msgid "un autre trajet s'appelle déjà « {name} »"
+msgstr "un autre trajet s'appelle déjà « {name} »"
+
 msgid "vendredi"
 msgstr "vendredi"
+
+msgid "vérifie d'abord les lieux"
+msgstr "vérifie d'abord les lieux"
 
 msgid "{hour} h"
 msgstr "{hour} h"
@@ -372,39 +408,3 @@ msgstr "{traffic}. Pars à {leave}."
 
 msgid "« {place} » est trop vague : il faut l'adresse"
 msgstr "« {place} » est trop vague : il faut l'adresse"
-
-msgid "AlbertOS suit le trafic avant chaque départ et te dit quand partir. Dix trajets au plus."
-msgstr "AlbertOS suit le trafic avant chaque départ et te dit quand partir. Dix trajets au plus."
-
-msgid "Nom"
-msgstr "Nom"
-
-msgid "Court, comme « Travail »."
-msgstr "Court, comme « Travail »."
-
-msgid "Destination"
-msgstr "Destination"
-
-msgid "Adresse avec la ville, ou nom précis d'un commerce."
-msgstr "Adresse avec la ville, ou nom précis d'un commerce."
-
-msgid "Vide : la maison."
-msgstr "Vide : la maison."
-
-msgid "Heure d'arrivée"
-msgstr "Heure d'arrivée"
-
-msgid "ce trajet n'existe plus"
-msgstr "ce trajet n'existe plus"
-
-msgid "un autre trajet s'appelle déjà « {name} »"
-msgstr "un autre trajet s'appelle déjà « {name} »"
-
-msgid "choisis au moins un jour"
-msgstr "choisis au moins un jour"
-
-msgid "vérifie d'abord les lieux"
-msgstr "vérifie d'abord les lieux"
-
-msgid "Google Maps"
-msgstr "Google Maps"

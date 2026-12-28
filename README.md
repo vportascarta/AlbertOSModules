@@ -8,6 +8,7 @@ https://albertos.nivtech.app
 | --- | --- | --- |
 | [Météo](modules/meteo) | Conditions et prévisions d'Open-Meteo, image radar de RainViewer | [CHANGELOG](modules/meteo/CHANGELOG.md) |
 | [Home Assistant](modules/home-assistant) | Lumières, capteurs, chauffage, serrures et autres appareils | [CHANGELOG](modules/home-assistant/CHANGELOG.md) |
+| [Caméras](modules/camera) | Image, direct et alertes de caméras ONVIF | [CHANGELOG](modules/camera/CHANGELOG.md) |
 | [Google Maps](modules/google-maps) | Lieux, durées de trajet avec le trafic et heure de départ | [CHANGELOG](modules/google-maps/CHANGELOG.md) |
 
 Chaque dossier de `modules/` est un projet indépendant, dans le langage de son choix : il se compile et se contrôle seul, par son `compiler.sh` et son `verifier.sh`.

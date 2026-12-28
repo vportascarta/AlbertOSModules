@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid ", positions : {names}"
+msgstr ", posizioni: {names}"
+
+msgid "30 secondes"
+msgstr "30 secondi"
+
+msgid "Adresse"
+msgstr "Indirizzo"
+
+msgid "Ajoute une caméra dans la page d'administration : Modules > Caméras > Tes caméras."
+msgstr "Aggiungi una telecamera nella pagina di amministrazione: Moduli > Telecamere > Le tue telecamere."
+
+msgid "Aucune caméra."
+msgstr "Nessuna telecamera."
+
+msgid "Aucune image"
+msgstr "Nessuna immagine"
+
+msgid "Avec le port ONVIF, comme http://192.168.1.49:2020. Beaucoup de caméras prennent 80, les Tapo 2020."
+msgstr "Con la porta ONVIF, come http://192.168.1.49:2020. Molte telecamere usano 80, le Tapo 2020."
+
+msgid "Caméra déplacée ou masquée"
+msgstr "Telecamera spostata o coperta"
+
+msgid "Caméras"
+msgstr "Telecamere"
+
+msgid "Celui de la caméra ou d'ONVIF, souvent à créer dans son application. Ce n'est pas ton compte chez la marque."
+msgstr "Quello della telecamera o di ONVIF, spesso da creare nella sua app. Non è il tuo account presso la marca."
+
+msgid "Chaque minute"
+msgstr "Ogni minuto"
+
+msgid "Compte de la caméra"
+msgstr "Account della telecamera"
+
+msgid "Court, comme « Cour » : c'est lui que tu diras."
+msgstr "Breve, come «Cortile»: è quello che dirai."
+
+msgid "D'où vient l'image"
+msgstr "Da dove viene l'immagine"
+
+msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
+msgstr "Fornisce i nomi delle telecamere, se rispondono, e le loro posizioni salvate."
+
+msgid "Elle n'annonce aucune alerte."
+msgstr "Non annuncia alcun avviso."
+
+msgid "Entre deux alertes, au moins"
+msgstr "Tra due avvisi, almeno"
+
+msgid "Flux du direct"
+msgstr "Flusso in diretta"
+
+msgid "Image de la caméra {name}"
+msgstr "Immagine della telecamera {name}"
+
+msgid "Image fixe de la caméra"
+msgstr "Immagine fissa della telecamera"
+
+msgid "Image sur la page de repos"
+msgstr "Immagine nella pagina di riposo"
+
+msgid "Intrusion"
+msgstr "Intrusione"
+
+msgid "L'image arrive."
+msgstr "L'immagine sta arrivando."
+
+msgid "L'image de la caméra arrive bien."
+msgstr "L'immagine della telecamera arriva bene."
+
+msgid "La caméra annonce ces sortes. Certaines demandent aussi d'être activées dans son application."
+msgstr "La telecamera annuncia questi tipi. Alcuni vanno attivati anche nella sua app."
+
+msgid "La caméra {name} s'ouvre à l'écran."
+msgstr "La telecamera {name} si apre sullo schermo."
+
+msgid "La caméra {name} se tourne vers {position}."
+msgstr "La telecamera {name} si gira verso {position}."
+
+msgid "Ligne franchie"
+msgstr "Linea attraversata"
+
+msgid "Lister les caméras"
+msgstr "Elencare le telecamere"
+
+msgid "Me prévenir"
+msgstr "Avvisami"
+
+msgid "Montrer une caméra"
+msgstr "Mostrare una telecamera"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Mouvement"
+msgstr "Movimento"
+
+msgid "Nom"
+msgstr "Nome"
+
+msgid "Nom de la caméra ; vide s'il n'y en a qu'une"
+msgstr "Nome della telecamera; vuoto se ce n'è una sola"
+
+msgid "Nom de la position, tel que donné par list_cameras"
+msgstr "Nome della posizione, come fornito da list_cameras"
+
+msgid "Orienter une caméra"
+msgstr "Orientare una telecamera"
+
+msgid "Ouvre le direct d'une caméra à l'écran, pour que la personne la regarde. Ne dit pas ce qu'on y voit."
+msgstr "Apre la diretta di una telecamera sullo schermo, perché la persona la guardi. Non dice cosa si vede."
+
+msgid "Personne"
+msgstr "Persona"
+
+msgid "Positions enregistrées : {names}."
+msgstr "Posizioni salvate: {names}."
+
+msgid "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
+msgstr "Quattro al massimo, tramite ONVIF. Verifica una telecamera per vedere cosa permette di regolare."
+
+msgid "Sonnette"
+msgstr "Campanello"
+
+msgid "Tes caméras"
+msgstr "Le tue telecamere"
+
+msgid "Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."
+msgstr "Le tue telecamere ONVIF: un'immagine nella pagina di riposo, la diretta e un avviso quando qualcosa si muove."
+
+msgid "Tourne une caméra vers une de ses positions enregistrées."
+msgstr "Gira una telecamera verso una delle sue posizioni salvate."
+
+msgid "Toutes les {n} minutes"
+msgstr "Ogni {n} minuti"
+
+msgid "Voir"
+msgstr "Vedi"
+
+msgid "Voir en direct"
+msgstr "Guarda in diretta"
+
+msgid "Véhicule"
+msgstr "Veicolo"
+
+msgid "aucune alerte"
+msgstr "nessun avviso"
+
+msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
+msgstr "nessuna telecamera è configurata: aggiungila nella pagina di amministrazione"
+
+msgid "cet appareil ONVIF n'est pas une caméra"
+msgstr "questo dispositivo ONVIF non è una telecamera"
+
+msgid "cette caméra n'existe plus"
+msgstr "questa telecamera non esiste più"
+
+msgid "donne un nom court à cette caméra"
+msgstr "dai un nome breve a questa telecamera"
+
+msgid "en marche"
+msgstr "in funzione"
+
+msgid "il y a {n} h"
+msgstr "{n} h fa"
+
+msgid "il y a {n} j"
+msgstr "{n} g fa"
+
+msgid "il y a {n} min"
+msgstr "{n} min fa"
+
+msgid "la base du module refuse : {reason}"
+msgstr "il database del modulo rifiuta: {reason}"
+
+msgid "la caméra a répondu autre chose que de l'ONVIF"
+msgstr "la telecamera ha risposto qualcosa di diverso da ONVIF"
+
+msgid "la caméra n'a pas donné d'adresse pour ses alertes"
+msgstr "la telecamera non ha fornito un indirizzo per i suoi avvisi"
+
+msgid "la caméra n'annonce aucun flux"
+msgstr "la telecamera non annuncia alcun flusso"
+
+msgid "la caméra refuse ce compte ou ce mot de passe"
+msgstr "la telecamera rifiuta questo account o questa password"
+
+msgid "la caméra refuse la demande : {reason}"
+msgstr "la telecamera rifiuta la richiesta: {reason}"
+
+msgid "la caméra répond, mais son image ne vient pas : {reason}"
+msgstr "la telecamera risponde, ma la sua immagine non arriva: {reason}"
+
+msgid "la caméra {name} ne s'oriente pas, ou n'a aucune position enregistrée"
+msgstr "la telecamera {name} non si orienta, o non ha posizioni salvate"
+
+msgid "la place accordée au module est pleine"
+msgstr "lo spazio concesso al modulo è pieno"
+
+msgid "outil inconnu : {name}"
+msgstr "strumento sconosciuto: {name}"
+
+msgid "précise la caméra : {names}"
+msgstr "precisa la telecamera: {names}"
+
+msgid "précise la position : {names}"
+msgstr "precisa la posizione: {names}"
+
+msgid "quatre caméras au plus : retires-en une"
+msgstr "quattro telecamere al massimo: rimuovine una"
+
+msgid "une autre caméra s'appelle déjà « {name} »"
+msgstr "un'altra telecamera si chiama già «{name}»"
+
+msgid "vérifie d'abord la caméra"
+msgstr "verifica prima la telecamera"
+
+msgid "{kind} : {camera}"
+msgstr "{kind}: {camera}"
+
+msgid "{n} minutes"
+msgstr "{n} minuti"
+
+msgid "écris l'adresse comme http://192.168.1.49:2020"
+msgstr "scrivi l'indirizzo come http://192.168.1.49:2020"

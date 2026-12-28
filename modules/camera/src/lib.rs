@@ -1,0 +1,695 @@
+//! Caméras ONVIF : une image dans une tuile, le direct dans la page Média, et les alertes.
+
+#[allow(clippy::pedantic, reason = "code généré")]
+mod bindings {
+    wit_bindgen::generate!({ path: "wit", world: "module" });
+}
+
+mod traductions {
+    include!(concat!(env!("OUT_DIR"), "/traductions.rs"));
+}
+
+mod lists;
+mod onvif;
+mod soap;
+mod store;
+
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+
+use base64::Engine as _;
+use base64::prelude::BASE64_STANDARD;
+use bindings::albertos::module::http::{self, Response};
+use bindings::albertos::module::log;
+use bindings::albertos::module::media::{self, About, Origin};
+use bindings::albertos::module::notifications::{self, Button, Notification};
+use bindings::exports::albertos::module::guest::{Guest, Reply};
+use onvif::{Found, Kind};
+use serde_json::{Value, json};
+use soap::{Account, now};
+use traductions::{all, speak, tr};
+
+/// Caméras au plus : chacune qui alerte tient une demande ouverte, et AlbertOS en permet
+/// quatre à la fois.
+const MAX_CAMERAS: usize = 4;
+/// Largeur d'une image de tuile et de notification.
+const WIDTH: u32 = 960;
+/// Âge où prolonger un abonnement de dix minutes.
+const RENEW: i64 = 300;
+/// Première attente après un échec ; elle double, jusqu'à dix minutes.
+const RETRY: i64 = 30;
+const LONGEST_RETRY: i64 = 600;
+
+/// Une caméra enregistrée.
+#[derive(Debug, Clone, Default)]
+struct Camera {
+    id: i64,
+    name: String,
+    found: Found,
+    account: Account,
+    /// Secondes entre deux images ; zéro, sans tuile.
+    every: i64,
+    /// Adresse de l'image, et du direct.
+    image: String,
+    live: String,
+    alerts: Vec<Kind>,
+    /// Secondes entre deux alertes.
+    pause: i64,
+}
+
+/// Ce qui change pendant que le module tourne.
+#[derive(Debug, Default)]
+struct Life {
+    /// Dernière image, et son heure.
+    picture: Option<(String, i64)>,
+    /// Prochaine image à prendre.
+    due: i64,
+    failures: u32,
+    /// Raison du dernier échec, à montrer sur la tuile.
+    trouble: String,
+    /// Abonnement en cours, et l'heure où le prolonger.
+    place: String,
+    renew: i64,
+    /// Demande en attente.
+    pending: Option<u32>,
+    /// Prochain essai d'abonnement.
+    retry: i64,
+    refusals: u32,
+    /// Dernière alerte montrée, par sorte.
+    told: BTreeMap<Kind, i64>,
+}
+
+thread_local! {
+    static CAMERAS: RefCell<Vec<Camera>> = const { RefCell::new(Vec::new()) };
+    static LIVES: RefCell<BTreeMap<i64, Life>> = const { RefCell::new(BTreeMap::new()) };
+}
+
+struct Cameras;
+
+impl Guest for Cameras {
+    fn describe() -> String {
+        let named = |more: Value| {
+            let mut properties = json!({ "camera": { "type": "string", "description": all("Nom de la caméra ; vide s'il n'y en a qu'une") } });
+            if let (Some(all), Value::Object(more)) = (properties.as_object_mut(), more) {
+                all.extend(more);
+            }
+            json!({ "type": "object", "properties": properties })
+        };
+        let channel = |kind: Kind, title: Value| json!({ "name": kind.name(), "title": title });
+        json!({
+            "id": "albertos.camera",
+            "name": all("Caméras"),
+            "version": env!("CARGO_PKG_VERSION"),
+            "description": all("Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."),
+            "database": true,
+            "refresh_seconds": 15,
+            "media": { "open": true },
+            "lists": [lists::describe()],
+            "channels": [
+                channel(Kind::Motion, all("Mouvement")),
+                channel(Kind::Person, all("Personne")),
+                channel(Kind::Vehicle, all("Véhicule")),
+                channel(Kind::Intrusion, all("Intrusion")),
+                channel(Kind::Line, all("Ligne franchie")),
+                channel(Kind::Tamper, all("Caméra déplacée ou masquée")),
+                channel(Kind::Bell, all("Sonnette")),
+            ],
+            "tools": [
+                {
+                    "name": "show_camera",
+                    "title": all("Montrer une caméra"),
+                    "description": all("Ouvre le direct d'une caméra à l'écran, pour que la personne la regarde. Ne dit pas ce qu'on y voit."),
+                    "acts": true,
+                    "parameters": named(json!({})),
+                },
+                {
+                    "name": "list_cameras",
+                    "title": all("Lister les caméras"),
+                    "description": all("Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."),
+                    "parameters": { "type": "object", "properties": {} },
+                },
+                {
+                    "name": "move_camera",
+                    "title": all("Orienter une caméra"),
+                    "description": all("Tourne une caméra vers une de ses positions enregistrées."),
+                    "acts": true,
+                    "parameters": named(json!({ "position": { "type": "string", "description": all("Nom de la position, tel que donné par list_cameras") } })),
+                },
+            ],
+        })
+        .to_string()
+    }
+
+    fn configure(config: String) -> Result<(), String> {
+        let config: Value = serde_json::from_str(&config).unwrap_or_default();
+        speak(config["language"].as_str().unwrap_or_default());
+        store::open()?;
+        let stored = store::cameras()?;
+        let cameras = stored.iter().map(|(id, content)| {
+            let password = config["lists"]["cameras"][id.to_string()]["password"].as_str();
+            camera(*id, content, password.unwrap_or_default())
+        });
+        CAMERAS.set(cameras.collect());
+        Ok(())
+    }
+
+    fn call(tool: String, args: String) -> Result<Reply, String> {
+        let args: Value = serde_json::from_str(&args).unwrap_or_default();
+        match tool.as_str() {
+            "show_camera" => show(&args),
+            "list_cameras" => Ok(list()),
+            "move_camera" => turn(&args),
+            // Appelés par la page d'administration ; AlbertOS les refuse à l'assistant.
+            "@cameras/list" => lists::list(),
+            "@cameras/check" => lists::check(&args),
+            "@cameras/save" => lists::save(&args),
+            "@cameras/delete" => lists::delete(&args),
+            _ => Err(fill(tr("outil inconnu : {name}"), &[("name", &tool)])),
+        }
+    }
+
+    fn refresh() -> Result<String, String> {
+        let cameras = CAMERAS.with_borrow(Clone::clone);
+        if cameras.is_empty() {
+            let hint = tr(
+                "Ajoute une caméra dans la page d'administration : Modules > Caméras > Tes caméras.",
+            );
+            return Ok(
+                json!([{ "type": "text", "id": "empty", "title": tr("Caméras"), "body": hint }])
+                    .to_string(),
+            );
+        }
+        for camera in &cameras {
+            listen(camera);
+        }
+        // Une seule image par passage : une caméra muette ne doit pas retarder les outils.
+        let late = LIVES.with_borrow_mut(|lives| {
+            let late = cameras.iter().filter(|camera| camera.every > 0);
+            let late = late.map(|camera| (lives.entry(camera.id).or_default().due, camera));
+            late.min_by_key(|(due, _)| *due)
+                .filter(|(due, _)| *due <= now())
+                .map(|(_, camera)| camera)
+        });
+        if let Some(camera) = late {
+            look(camera);
+        }
+        Ok(tile(&cameras).to_string())
+    }
+
+    fn on_action(id: String) -> Result<(), String> {
+        let camera = id
+            .strip_prefix("live:")
+            .and_then(|id| id.parse().ok())
+            .and_then(|id: i64| {
+                CAMERAS
+                    .with_borrow(|cameras| cameras.iter().find(|camera| camera.id == id).cloned())
+            });
+        let camera = camera.ok_or_else(|| tr("cette caméra n'existe plus").to_owned())?;
+        open(&camera).map(drop)
+    }
+
+    fn on_message(_socket: u32, _message: String) -> bool {
+        false
+    }
+
+    fn on_close(_socket: u32) {}
+
+    fn on_response(request: u32, answer: Result<Response, String>) -> bool {
+        let camera = CAMERAS.with_borrow(|cameras| {
+            let waiting = |camera: &&Camera| {
+                LIVES.with_borrow(|lives| {
+                    lives
+                        .get(&camera.id)
+                        .is_some_and(|life| life.pending == Some(request))
+                })
+            };
+            cameras.iter().find(waiting).cloned()
+        });
+        let Some(camera) = camera else {
+            return false;
+        };
+        with(&camera, |life| life.pending = None);
+        let events = answer
+            .and_then(|answer| soap::read(&answer))
+            .and_then(|text| onvif::events(&text));
+        match events {
+            Ok(events) => {
+                with(&camera, |life| life.refusals = 0);
+                // La demande suivante part d'abord : rien ne se perd pendant l'image.
+                listen(&camera);
+                tell(&camera, &events)
+            }
+            Err(error) => {
+                give_up(&camera, &error);
+                false
+            }
+        }
+    }
+}
+
+/// Met chaque valeur à la place de son nom entre accolades.
+fn fill(text: &str, values: &[(&str, &str)]) -> String {
+    let mut filled = String::new();
+    let mut rest = text;
+    // Une valeur reçue d'une caméra peut contenir des accolades : ne les relis pas.
+    while let Some((before, after)) = rest.split_once('{') {
+        filled.push_str(before);
+        let (name, after) = after.split_once('}').unwrap_or((after, ""));
+        let value = values.iter().find(|(known, _)| *known == name);
+        filled.push_str(value.map_or(name, |(_, value)| value));
+        rest = after;
+    }
+    filled + rest
+}
+
+fn origin(url: &str, account: &Account) -> Origin {
+    Origin {
+        url: onvif::with_account(url, account),
+        headers: Vec::new(),
+    }
+}
+
+/// Relit une caméra enregistrée.
+fn camera(id: i64, content: &Value, password: &str) -> Camera {
+    let values = &content["values"];
+    let text = |key: &str| values[key].as_str().unwrap_or_default().to_owned();
+    let found = Found::from_json(&content["found"]);
+    let first = found.streams.first().map_or("", |stream| &stream.url);
+    let stream = |token: &str| {
+        found
+            .stream(token)
+            .map_or(first, |stream| &stream.url)
+            .to_owned()
+    };
+    let image = match text("image").as_str() {
+        lists::FIXED if !found.still.is_empty() => found.still.clone(),
+        token => stream(token),
+    };
+    Camera {
+        id,
+        name: text("name"),
+        account: Account {
+            name: text("user"),
+            password: password.to_owned(),
+            ahead: found.ahead,
+        },
+        every: text("tile").parse().unwrap_or(60),
+        image,
+        live: stream(&text("live")),
+        alerts: values["alerts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|kind| Kind::read(kind.as_str()?))
+            .collect(),
+        pause: text("pause").parse().unwrap_or(120),
+        found,
+    }
+}
+
+fn with<T>(camera: &Camera, change: impl FnOnce(&mut Life) -> T) -> T {
+    LIVES.with_borrow_mut(|lives| change(lives.entry(camera.id).or_default()))
+}
+
+/// Attente après `failures` échecs de suite.
+fn patience(failures: u32) -> i64 {
+    (RETRY << failures.min(5)).min(LONGEST_RETRY)
+}
+
+/// Prend l'image d'une tuile.
+fn look(camera: &Camera) {
+    let result = media::snapshot(&origin(&camera.image, &camera.account), WIDTH);
+    with(camera, |life| match result {
+        Ok(image) => {
+            life.picture = Some((BASE64_STANDARD.encode(image), now()));
+            life.due = now() + camera.every;
+            life.failures = 0;
+            life.trouble.clear();
+        }
+        Err(error) => {
+            life.due = now() + patience(life.failures).max(camera.every);
+            life.failures += 1;
+            life.trouble = error;
+        }
+    });
+}
+
+/// Tient l'abonnement aux alertes d'une caméra : l'ouvre, le prolonge, et attend la suite.
+fn listen(camera: &Camera) {
+    if camera.alerts.is_empty() || camera.found.events.is_empty() {
+        return;
+    }
+    let (busy, mut place, renew) = with(camera, |life| {
+        let busy = life.pending.is_some() || life.retry > now();
+        (busy, life.place.clone(), life.renew)
+    });
+    if busy {
+        return;
+    }
+    let started = (|| {
+        // L'horloge de la caméra a pu changer : elle est relue à chaque abonnement.
+        let mut account = camera.account.clone();
+        if place.is_empty() {
+            account.ahead = onvif::ahead(&camera.found.address)?;
+            place = onvif::subscribe(&camera.found, &account)?;
+            with(camera, |life| life.renew = now() + RENEW);
+        } else if renew <= now() {
+            onvif::renew(&place, &account)?;
+            with(camera, |life| life.renew = now() + RENEW);
+        }
+        let body = onvif::pull(&place, &account);
+        http::start("POST", &place, &soap::headers(), Some(body.as_bytes()))
+    })();
+    match started {
+        Ok(request) => with(camera, |life| {
+            life.place = place;
+            life.pending = Some(request);
+        }),
+        Err(error) => give_up(camera, &error),
+    }
+}
+
+/// Abandonne un abonnement ; un autre sera ouvert plus tard.
+fn give_up(camera: &Camera, error: &str) {
+    let wait = with(camera, |life| {
+        life.place.clear();
+        let wait = if life.refusals == 0 {
+            1
+        } else {
+            patience(life.refusals)
+        };
+        life.refusals += 1;
+        life.retry = now() + wait;
+        wait
+    });
+    log::write(&format!(
+        "alertes de « {} » interrompues, nouvel essai dans {wait} s : {error}",
+        camera.name
+    ));
+}
+
+/// Prévient de ce qui commence, si la personne l'a demandé et pas trop souvent. Rend vrai
+/// si la tuile a une image plus récente.
+fn tell(camera: &Camera, events: &[(Kind, bool)]) -> bool {
+    let time = now();
+    let mut new: Vec<Kind> = Vec::new();
+    for (kind, started) in events {
+        let wanted = *started && camera.alerts.contains(kind) && !new.contains(kind);
+        let rested = with(camera, |life| {
+            life.told
+                .get(kind)
+                .is_none_or(|last| time - last >= camera.pause)
+        });
+        if wanted && rested {
+            new.push(*kind);
+        }
+    }
+    if new.is_empty() {
+        return false;
+    }
+    let image = media::snapshot(&origin(&camera.image, &camera.account), WIDTH).ok();
+    for kind in new {
+        let id = format!("{}:{}", camera.id, kind.name());
+        // La précédente de la même sorte a servi : une seule à la fois dans le volet.
+        drop(notifications::withdraw(kind.name(), &id));
+        let title = fill(
+            tr("{kind} : {camera}"),
+            &[("kind", lists::title(kind)), ("camera", &camera.name)],
+        );
+        let sent = notifications::post(&Notification {
+            channel: kind.name().to_owned(),
+            id,
+            title,
+            body: String::new(),
+            image: image.clone().filter(|image| image.len() < 1_000_000),
+            buttons: vec![Button {
+                id: format!("live:{}", camera.id),
+                label: tr("Voir").to_owned(),
+            }],
+        });
+        match sent {
+            Ok(()) => {
+                with(camera, |life| life.told.insert(kind, time));
+            }
+            Err(error) => log::write(&format!("alerte perdue : {error}")),
+        }
+    }
+    let fresh = image.is_some();
+    if let Some(image) = image {
+        with(camera, |life| {
+            life.picture = Some((BASE64_STANDARD.encode(image), time));
+        });
+    }
+    fresh && camera.every > 0
+}
+
+/// Âge d'une image qui aurait dû être remplacée.
+fn age(seconds: i64) -> String {
+    let (number, text) = match seconds {
+        ..3_600 => (seconds / 60, tr("il y a {n} min")),
+        3_600..86_400 => (seconds / 3_600, tr("il y a {n} h")),
+        _ => (seconds / 86_400, tr("il y a {n} j")),
+    };
+    fill(text, &[("n", &number.to_string())])
+}
+
+fn tile(cameras: &[Camera]) -> Value {
+    let mut widgets = Vec::new();
+    for camera in cameras.iter().filter(|camera| camera.every > 0) {
+        let id = format!("camera:{}", camera.id);
+        let (picture, trouble) = with(camera, |life| (life.picture.clone(), life.trouble.clone()));
+        let Some((data, time)) = picture else {
+            let body = if trouble.is_empty() {
+                tr("L'image arrive.").to_owned()
+            } else {
+                trouble
+            };
+            widgets.push(json!({ "type": "text", "id": id, "title": camera.name, "body": body }));
+            continue;
+        };
+        let title = if trouble.is_empty() {
+            camera.name.clone()
+        } else {
+            format!("{} ({})", camera.name, age(now() - time))
+        };
+        let alt = fill(tr("Image de la caméra {name}"), &[("name", &camera.name)]);
+        widgets
+            .push(json!({ "type": "image", "id": id, "title": title, "alt": alt, "data": data }));
+    }
+    let buttons: Vec<Value> = cameras
+        .iter()
+        .map(|camera| json!({ "id": format!("live:{}", camera.id), "label": camera.name }))
+        .collect();
+    widgets.push(json!({ "type": "actions", "id": "live", "title": tr("Voir en direct"), "actions": buttons }));
+    Value::Array(widgets)
+}
+
+/// Caméra que la personne désigne ; la seule, si elle n'en nomme aucune.
+fn choose(args: &Value) -> Result<Camera, String> {
+    let wanted = args["camera"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase();
+    CAMERAS.with_borrow(|cameras| {
+        let names = || {
+            cameras
+                .iter()
+                .map(|camera| camera.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
+        let found = match (wanted.as_str(), cameras.as_slice()) {
+            (_, []) => {
+                return Err(tr(
+                    "aucune caméra n'est réglée : ajoute-la dans la page d'administration",
+                )
+                .to_owned());
+            }
+            (_, [only]) => Some(only),
+            ("", _) => None,
+            (wanted, _) => {
+                let exact = cameras
+                    .iter()
+                    .find(|camera| camera.name.to_lowercase() == wanted);
+                exact.or_else(|| {
+                    let close = |camera: &&Camera| {
+                        let name = camera.name.to_lowercase();
+                        name.contains(wanted) || wanted.contains(&name)
+                    };
+                    cameras.iter().find(close)
+                })
+            }
+        };
+        found
+            .cloned()
+            .ok_or_else(|| fill(tr("précise la caméra : {names}"), &[("names", &names())]))
+    })
+}
+
+fn reply(summary: String) -> Reply {
+    Reply {
+        summary,
+        widgets: String::new(),
+        images: Vec::new(),
+    }
+}
+
+fn open(camera: &Camera) -> Result<u32, String> {
+    let about = About {
+        title: camera.name.clone(),
+        subtitle: camera.found.model.clone(),
+        cover: None,
+        live: true,
+    };
+    media::open(&origin(&camera.live, &camera.account), &about)
+}
+
+fn show(args: &Value) -> Result<Reply, String> {
+    let camera = choose(args)?;
+    open(&camera)?;
+    Ok(reply(fill(
+        tr("La caméra {name} s'ouvre à l'écran."),
+        &[("name", &camera.name)],
+    )))
+}
+
+fn list() -> Reply {
+    let cameras = CAMERAS.with_borrow(Clone::clone);
+    if cameras.is_empty() {
+        return reply(tr("Aucune caméra.").to_owned());
+    }
+    let lines = cameras.iter().map(|camera| {
+        let trouble = with(camera, |life| life.trouble.clone());
+        let state = if trouble.is_empty() {
+            tr("en marche").to_owned()
+        } else {
+            trouble
+        };
+        let mut line = format!("{}{}{state}", camera.name, tr(" : "));
+        if !camera.found.presets.is_empty() {
+            let names: Vec<&str> = camera
+                .found
+                .presets
+                .iter()
+                .map(|(_, name)| name.as_str())
+                .collect();
+            line.push_str(&fill(
+                tr(", positions : {names}"),
+                &[("names", &names.join(", "))],
+            ));
+        }
+        line
+    });
+    reply(lines.collect::<Vec<_>>().join("\n"))
+}
+
+fn turn(args: &Value) -> Result<Reply, String> {
+    let camera = choose(args)?;
+    if camera.found.presets.is_empty() {
+        return Err(fill(
+            tr("la caméra {name} ne s'oriente pas, ou n'a aucune position enregistrée"),
+            &[("name", &camera.name)],
+        ));
+    }
+    let wanted = args["position"]
+        .as_str()
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase();
+    let preset = camera
+        .found
+        .presets
+        .iter()
+        .find(|(_, name)| name.to_lowercase() == wanted);
+    let Some((token, name)) = preset else {
+        let names: Vec<&str> = camera
+            .found
+            .presets
+            .iter()
+            .map(|(_, name)| name.as_str())
+            .collect();
+        return Err(fill(
+            tr("précise la position : {names}"),
+            &[("names", &names.join(", "))],
+        ));
+    };
+    onvif::turn(&camera.found, &camera.account, token)?;
+    Ok(reply(fill(
+        tr("La caméra {name} se tourne vers {position}."),
+        &[("name", &camera.name), ("position", name)],
+    )))
+}
+
+bindings::export!(Cameras with_types_in bindings);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stored() -> Value {
+        json!({
+            "values": { "name": "Cour", "user": "moi", "tile": "300", "image": "b", "live": "a",
+                "alerts": ["motion", "inconnu"], "pause": "30" },
+            "found": { "model": "Tapo", "streams": [
+                { "token": "a", "url": "rtsp://h/1" }, { "token": "b", "url": "rtsp://h/8" }] },
+        })
+    }
+
+    #[test]
+    fn relit_une_camera() {
+        let camera = camera(3, &stored(), "x");
+        assert_eq!(
+            (camera.image.as_str(), camera.live.as_str()),
+            ("rtsp://h/8", "rtsp://h/1")
+        );
+        assert_eq!((camera.every, camera.pause), (300, 30));
+        assert_eq!(camera.alerts, [Kind::Motion]);
+        assert_eq!(camera.account.password, "x");
+        // Un flux disparu laisse place au premier.
+        let mut changed = stored();
+        changed["values"]["image"] = json!("disparu");
+        assert_eq!(super::camera(3, &changed, "").image, "rtsp://h/1");
+    }
+
+    #[test]
+    fn montre_l_age_d_une_image_perdue() {
+        let camera = camera(9, &stored(), "");
+        assert_eq!(
+            tile(std::slice::from_ref(&camera))[0]["body"],
+            "L'image arrive."
+        );
+        with(&camera, |life| {
+            life.picture = Some(("AAAA".to_owned(), now() - 725))
+        });
+        assert_eq!(tile(std::slice::from_ref(&camera))[0]["title"], "Cour");
+        with(&camera, |life| "muette".clone_into(&mut life.trouble));
+        let shown = tile(std::slice::from_ref(&camera));
+        assert_eq!(shown[0]["title"], "Cour (il y a 12 min)");
+        assert_eq!(shown[1]["actions"][0]["id"], "live:9");
+        assert_eq!(age(7_300), "il y a 2 h");
+    }
+
+    #[test]
+    fn choisit_la_camera_nommee() {
+        let named = |id, name: &str| Camera {
+            id,
+            name: name.to_owned(),
+            ..Camera::default()
+        };
+        let choose = |name: &str| super::choose(&json!({ "camera": name })).map(|camera| camera.id);
+        choose("").unwrap_err();
+        CAMERAS.set(vec![named(1, "Cour")]);
+        assert_eq!(choose(""), Ok(1));
+        CAMERAS.set(vec![named(1, "Cour"), named(2, "Cour arrière")]);
+        assert_eq!(choose("cour arrière"), Ok(2));
+        assert_eq!(choose("COUR"), Ok(1));
+        assert!(choose("").unwrap_err().contains("Cour, Cour arrière"));
+        choose("garage").unwrap_err();
+    }
+
+    #[test]
+    fn espace_ses_essais() {
+        assert_eq!([0, 1, 2, 9].map(patience), [30, 60, 120, 600]);
+    }
+}

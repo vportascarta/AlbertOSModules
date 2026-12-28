@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " : "
+msgstr ": "
+
+msgid ", positions : {names}"
+msgstr ", posiciones: {names}"
+
+msgid "30 secondes"
+msgstr "30 segundos"
+
+msgid "Adresse"
+msgstr "Dirección"
+
+msgid "Ajoute une caméra dans la page d'administration : Modules > Caméras > Tes caméras."
+msgstr "Añade una cámara en la página de administración: Módulos > Cámaras > Tus cámaras."
+
+msgid "Aucune caméra."
+msgstr "Ninguna cámara."
+
+msgid "Aucune image"
+msgstr "Ninguna imagen"
+
+msgid "Avec le port ONVIF, comme http://192.168.1.49:2020. Beaucoup de caméras prennent 80, les Tapo 2020."
+msgstr "Con el puerto ONVIF, como http://192.168.1.49:2020. Muchas cámaras usan el 80, las Tapo el 2020."
+
+msgid "Caméra déplacée ou masquée"
+msgstr "Cámara movida o tapada"
+
+msgid "Caméras"
+msgstr "Cámaras"
+
+msgid "Celui de la caméra ou d'ONVIF, souvent à créer dans son application. Ce n'est pas ton compte chez la marque."
+msgstr "La de la cámara o de ONVIF, que a menudo se crea en su aplicación. No es tu cuenta con la marca."
+
+msgid "Chaque minute"
+msgstr "Cada minuto"
+
+msgid "Compte de la caméra"
+msgstr "Cuenta de la cámara"
+
+msgid "Court, comme « Cour » : c'est lui que tu diras."
+msgstr "Corto, como «Patio»: es lo que dirás."
+
+msgid "D'où vient l'image"
+msgstr "De dónde viene la imagen"
+
+msgid "Donne le nom des caméras, si elles répondent, et leurs positions enregistrées."
+msgstr "Da los nombres de las cámaras, si responden, y sus posiciones guardadas."
+
+msgid "Elle n'annonce aucune alerte."
+msgstr "No anuncia ninguna alerta."
+
+msgid "Entre deux alertes, au moins"
+msgstr "Entre dos alertas, al menos"
+
+msgid "Flux du direct"
+msgstr "Flujo en directo"
+
+msgid "Image de la caméra {name}"
+msgstr "Imagen de la cámara {name}"
+
+msgid "Image fixe de la caméra"
+msgstr "Imagen fija de la cámara"
+
+msgid "Image sur la page de repos"
+msgstr "Imagen en la página de reposo"
+
+msgid "Intrusion"
+msgstr "Intrusión"
+
+msgid "L'image arrive."
+msgstr "La imagen está llegando."
+
+msgid "L'image de la caméra arrive bien."
+msgstr "La imagen de la cámara llega bien."
+
+msgid "La caméra annonce ces sortes. Certaines demandent aussi d'être activées dans son application."
+msgstr "La cámara anuncia estos tipos. Algunos también deben activarse en su aplicación."
+
+msgid "La caméra {name} s'ouvre à l'écran."
+msgstr "La cámara {name} se abre en la pantalla."
+
+msgid "La caméra {name} se tourne vers {position}."
+msgstr "La cámara {name} gira hacia {position}."
+
+msgid "Ligne franchie"
+msgstr "Línea cruzada"
+
+msgid "Lister les caméras"
+msgstr "Listar las cámaras"
+
+msgid "Me prévenir"
+msgstr "Avisarme"
+
+msgid "Montrer une caméra"
+msgstr "Mostrar una cámara"
+
+msgid "Mot de passe"
+msgstr "Contraseña"
+
+msgid "Mouvement"
+msgstr "Movimiento"
+
+msgid "Nom"
+msgstr "Nombre"
+
+msgid "Nom de la caméra ; vide s'il n'y en a qu'une"
+msgstr "Nombre de la cámara; vacío si solo hay una"
+
+msgid "Nom de la position, tel que donné par list_cameras"
+msgstr "Nombre de la posición, tal como lo da list_cameras"
+
+msgid "Orienter une caméra"
+msgstr "Orientar una cámara"
+
+msgid "Ouvre le direct d'une caméra à l'écran, pour que la personne la regarde. Ne dit pas ce qu'on y voit."
+msgstr "Abre el directo de una cámara en la pantalla, para que la persona la mire. No dice lo que se ve."
+
+msgid "Personne"
+msgstr "Persona"
+
+msgid "Positions enregistrées : {names}."
+msgstr "Posiciones guardadas: {names}."
+
+msgid "Quatre au plus, par ONVIF. Vérifie une caméra pour voir ce qu'elle permet de régler."
+msgstr "Cuatro como máximo, por ONVIF. Comprueba una cámara para ver lo que permite ajustar."
+
+msgid "Sonnette"
+msgstr "Timbre"
+
+msgid "Tes caméras"
+msgstr "Tus cámaras"
+
+msgid "Tes caméras ONVIF : une image sur la page de repos, le direct, et une alerte quand quelque chose bouge."
+msgstr "Tus cámaras ONVIF: una imagen en la página de reposo, el directo y una alerta cuando algo se mueve."
+
+msgid "Tourne une caméra vers une de ses positions enregistrées."
+msgstr "Gira una cámara hacia una de sus posiciones guardadas."
+
+msgid "Toutes les {n} minutes"
+msgstr "Cada {n} minutos"
+
+msgid "Voir"
+msgstr "Ver"
+
+msgid "Voir en direct"
+msgstr "Ver en directo"
+
+msgid "Véhicule"
+msgstr "Vehículo"
+
+msgid "aucune alerte"
+msgstr "ninguna alerta"
+
+msgid "aucune caméra n'est réglée : ajoute-la dans la page d'administration"
+msgstr "no hay ninguna cámara configurada: añádela en la página de administración"
+
+msgid "cet appareil ONVIF n'est pas une caméra"
+msgstr "este dispositivo ONVIF no es una cámara"
+
+msgid "cette caméra n'existe plus"
+msgstr "esta cámara ya no existe"
+
+msgid "donne un nom court à cette caméra"
+msgstr "ponle un nombre corto a esta cámara"
+
+msgid "en marche"
+msgstr "en marcha"
+
+msgid "il y a {n} h"
+msgstr "hace {n} h"
+
+msgid "il y a {n} j"
+msgstr "hace {n} d"
+
+msgid "il y a {n} min"
+msgstr "hace {n} min"
+
+msgid "la base du module refuse : {reason}"
+msgstr "la base de datos del módulo rechaza: {reason}"
+
+msgid "la caméra a répondu autre chose que de l'ONVIF"
+msgstr "la cámara respondió algo que no es ONVIF"
+
+msgid "la caméra n'a pas donné d'adresse pour ses alertes"
+msgstr "la cámara no dio ninguna dirección para sus alertas"
+
+msgid "la caméra n'annonce aucun flux"
+msgstr "la cámara no anuncia ningún flujo"
+
+msgid "la caméra refuse ce compte ou ce mot de passe"
+msgstr "la cámara rechaza esta cuenta o contraseña"
+
+msgid "la caméra refuse la demande : {reason}"
+msgstr "la cámara rechaza la solicitud: {reason}"
+
+msgid "la caméra répond, mais son image ne vient pas : {reason}"
+msgstr "la cámara responde, pero su imagen no llega: {reason}"
+
+msgid "la caméra {name} ne s'oriente pas, ou n'a aucune position enregistrée"
+msgstr "la cámara {name} no se orienta, o no tiene ninguna posición guardada"
+
+msgid "la place accordée au module est pleine"
+msgstr "el espacio concedido al módulo está lleno"
+
+msgid "outil inconnu : {name}"
+msgstr "herramienta desconocida: {name}"
+
+msgid "précise la caméra : {names}"
+msgstr "precisa la cámara: {names}"
+
+msgid "précise la position : {names}"
+msgstr "precisa la posición: {names}"
+
+msgid "quatre caméras au plus : retires-en une"
+msgstr "cuatro cámaras como máximo: quita una"
+
+msgid "une autre caméra s'appelle déjà « {name} »"
+msgstr "otra cámara ya se llama «{name}»"
+
+msgid "vérifie d'abord la caméra"
+msgstr "comprueba primero la cámara"
+
+msgid "{kind} : {camera}"
+msgstr "{kind}: {camera}"
+
+msgid "{n} minutes"
+msgstr "{n} minutos"
+
+msgid "écris l'adresse comme http://192.168.1.49:2020"
+msgstr "escribe la dirección como http://192.168.1.49:2020"
