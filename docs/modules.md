@@ -196,7 +196,8 @@ Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la f
 | `on_response(demande, réponse)` | La réponse d'un `http.start` arrive | Vrai pour rafraîchir la tuile |
 | `on_permission(nom, accordée)` | La personne accorde, refuse ou retire une permission, ou change la position de la maison | Vrai pour rafraîchir la tuile |
 | `on_credential(besoin, identifiant)` | La personne répond à `credentials.request`, ou supprime l'identifiant | Vrai pour rafraîchir la tuile |
-| `on_task(tâche, issue, réponse)`, `run(nom, args)` | Réservées aux tâches longues, pas encore offertes : rends faux, et un texte vide | |
+| `on_task(tâche, issue, réponse)` | Une tâche que tu as lancée est finie | Vrai pour rafraîchir la tuile |
+| `run(nom, args)` | Le travail d'une tâche, dans un second exemplaire du module | Sa réponse, donnée à `on_task` |
 
 Fournies, une interface par capacité :
 
@@ -217,6 +218,7 @@ Fournies, une interface par capacité :
 | `database.batch(instructions)` | Les exécute toutes, ou aucune |
 | `files.write(nom, octets)`, `read`, `delete`, `list` | Garde des fichiers dans le dossier du module, 16 Mo au plus chacun |
 | `location.current()` | Rend la position de la maison, exacte ou à dix kilomètres près |
+| `tasks.start(nom, args, titre)`, `stop`, `progress` | Travaille plusieurs minutes, voir [les tâches longues](#les-tâches-longues) |
 | `credentials.marker(identifiant, partie, forme)` | Rend une marque à placer dans une requête, voir [les secrets](#les-secrets) |
 | `credentials.digest(…)` | La même chose, avec une empreinte du secret |
 | `credentials.request(besoin)`, `granted`, `release` | Demande un identifiant à la personne, voir [les secrets](#les-secrets) |
@@ -321,7 +323,7 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 | `files` | Un dossier | `files` |
 | `location` | La position de la maison ; `"level": "exact"`, ou dix kilomètres près | `location` |
 | `credentials` | Demander un compte ou une clé que garde AlbertOS | `credentials` |
-| `background` | Réservée aux tâches longues | |
+| `background` | Travailler plusieurs minutes, sans bloquer le module | `tasks` |
 
 - **Une permission s'accorde avec le module, ou plus tard.** Sans `optional`, elle s'accorde avec lui, et la refuser l'arrête. Avec `"optional": true`, AlbertOS la demande à l'écran la première fois que tu t'en sers, et l'appel échoue d'ici là. `on_permission` te dit la réponse.
 - **La personne change d'avis à tout moment**, dans **Modules > Permissions**, sans relancer le module. Un refus est une réponse normale : continue sans.
@@ -618,6 +620,19 @@ let found = database::execute("SELECT name FROM stops WHERE id = ?", &[Value::Te
 - **Refusés :** `ATTACH`, `VACUUM`, les tables temporaires, `BEGIN` et `COMMIT` (prends `batch`), et la plupart des `PRAGMA`. La recherche `fts5` marche.
 
 Les réglages, eux, sont enregistrés par AlbertOS dans `modules/ID/settings.toml` ; le module les reçoit par `configure` et n'y écrit pas.
+
+## Les tâches longues
+
+Un appel ordinaire a 30 secondes au plus, et bloque le module. Pour un calcul de plusieurs minutes, demande la permission `background`, avec un `why` et `"optional": true` si tu peux t'en passer :
+
+1. **`tasks.start("analyse", args, "Analyser la nuit")`** rend un numéro tout de suite. Le titre est montré à la personne, dans **Activité > Tâches**.
+2. **`run("analyse", args)`** est appelée dans un second exemplaire du module. Il a la même base, le même dossier, les mêmes réglages et permissions, mais **sa propre mémoire** : passe ce qu'il lui faut dans `args`, 1 Mo au plus.
+3. **`tasks.progress(part, message)`** dit où tu en es, et rend vrai quand il faut s'arrêter. Appelle-la souvent : cinq secondes après la demande, la tâche est arrêtée de force.
+4. **`on_task(numéro, issue, réponse)`** arrive dans le premier exemplaire. La réponse est ce que `run` a rendu ; garde les gros résultats dans la base.
+
+- **Une tâche à la fois par module** (`busy`), et une tâche n'en lance pas d'autres (`denied`).
+- **La durée permise** est de 30 minutes. La personne peut la changer sur la page du module.
+- **Rien ne repart seul.** Après une panne, un redémarrage ou un réglage changé, `on_task` reçoit `interrupted` : à toi de voir si le travail vaut d'être repris.
 
 ## Les listes
 
