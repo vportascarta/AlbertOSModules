@@ -2,6 +2,10 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.2.3
+
+- Les alertes reprennent tout de suite après un redémarrage ou une mise à jour : le module reprend son abonnement au lieu d'en ouvrir un second, que certaines caméras refusent.
+
 ## 0.2.2
 
 - Une Tapo C100 coupe les demandes d'alertes tant qu'elle n'a rien détecté : le module ne le prend plus pour une panne, et n'en manque plus en attendant de réessayer.

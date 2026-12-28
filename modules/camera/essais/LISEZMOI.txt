@@ -1,5 +1,7 @@
 Réponses d'essai, écrites d'après la norme ONVIF et les noms d'une Tapo C100.
-Ce ne sont pas des captures : une vraie réponse peut différer. Vu sur une vraie C100 : une
-détection par réponse, plusieurs par seconde ; et tant qu'elle n'a encore rien détecté, elle
-ferme la connexion de chaque PullMessages sans répondre, mais accepte Unsubscribe. Pour
-l'interroger : scripts/essayer-alertes.py.
+Ce ne sont pas des captures : une vraie réponse peut différer. Vu sur une vraie C100 :
+- une détection par réponse, plusieurs par seconde ;
+- son état s'annonce ainsi : tns1:RuleEngine/CellMotionDetector/Motion Initialized IsMotion=false ;
+- quand deux abonnements vivent, elle ferme la connexion de chaque PullMessages sans répondre,
+  mais accepte Renew et Unsubscribe. Un abonnement oublié vit dix minutes.
+Pour l'interroger : scripts/essayer-alertes.py.

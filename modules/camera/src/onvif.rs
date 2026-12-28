@@ -447,11 +447,11 @@ pub fn renew(place: &str, account: &Account) -> Result<(), String> {
     ask(place, &body, Some(account), Some((action, place))).map(drop)
 }
 
-/// Referme un abonnement, à envoyer sans attendre la réponse.
-pub fn unsubscribe(place: &str, account: &Account) -> String {
+/// Referme un abonnement.
+pub fn unsubscribe(place: &str, account: &Account) -> Result<(), String> {
     let body = format!(r#"<Unsubscribe xmlns="{NOTIFY}"/>"#);
     let action = "http://docs.oasis-open.org/wsn/bw-2/SubscriptionManager/UnsubscribeRequest";
-    crate::soap::envelope(&body, Some(account), Some((action, place)))
+    ask(place, &body, Some(account), Some((action, place))).map(drop)
 }
 
 /// Demande les prochains événements, à envoyer sans attendre la réponse.

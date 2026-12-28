@@ -1,4 +1,11 @@
 {
+  "0.2.3": {
+    "fr": ["Les alertes reprennent tout de suite après un redémarrage ou une mise à jour : le module reprend son abonnement au lieu d'en ouvrir un second, que certaines caméras refusent."],
+    "en": ["Alerts resume right after a restart or an update: the module takes up its subscription again instead of opening a second one, which some cameras refuse."],
+    "es": ["Los avisos se reanudan enseguida tras un reinicio o una actualización: el módulo retoma su suscripción en vez de abrir una segunda, que algunas cámaras rechazan."],
+    "it": ["Gli avvisi riprendono subito dopo un riavvio o un aggiornamento: il modulo riprende la sua sottoscrizione invece di aprirne una seconda, che alcune telecamere rifiutano."],
+    "pt": ["Os alertas voltam logo após uma reinicialização ou atualização: o módulo retoma sua assinatura em vez de abrir uma segunda, que algumas câmeras recusam."]
+  },
   "0.2.2": {
     "fr": ["Une Tapo C100 coupe les demandes d'alertes tant qu'elle n'a rien détecté : le module ne le prend plus pour une panne, et n'en manque plus en attendant de réessayer."],
     "en": ["A Tapo C100 cuts alert requests until it has detected something: the module no longer takes this for a failure, and no longer misses any while waiting to retry."],

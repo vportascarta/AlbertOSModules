@@ -5,10 +5,36 @@ use serde_json::Value as Json;
 use crate::bindings::albertos::module::database::{self, Answer, Error, Value};
 use crate::traductions::tr;
 
-/// Crée la table. La personne peut tout effacer : le module repart alors de rien.
+/// Crée les tables. La personne peut tout effacer : le module repart alors de rien.
 pub fn open() -> Result<(), String> {
     let sql = "CREATE TABLE IF NOT EXISTS cameras (id INTEGER PRIMARY KEY AUTOINCREMENT, content TEXT NOT NULL)";
+    run(sql, &[])?;
+    // Abonnement ouvert dans chaque caméra, pour le reprendre après un redémarrage.
+    let sql = "CREATE TABLE IF NOT EXISTS subscriptions (camera INTEGER PRIMARY KEY, place TEXT NOT NULL)";
     run(sql, &[]).map(drop)
+}
+
+/// Adresse de l'abonnement laissé ouvert dans une caméra.
+pub fn subscription(camera: i64) -> Option<String> {
+    let sql = "SELECT place FROM subscriptions WHERE camera = ?";
+    let answer = run(sql, &[Value::Integer(camera)]).ok()?;
+    match answer.rows.into_iter().next()?.into_iter().next()? {
+        Value::Text(place) => Some(place),
+        _ => None,
+    }
+}
+
+/// Retient l'abonnement ouvert dans une caméra ; rien l'oublie.
+pub fn keep_subscription(camera: i64, place: Option<&str>) -> Result<(), String> {
+    let camera = Value::Integer(camera);
+    match place {
+        Some(place) => {
+            let sql = "INSERT OR REPLACE INTO subscriptions (camera, place) VALUES (?, ?)";
+            run(sql, &[camera, Value::Text(place.to_owned())])
+        }
+        None => run("DELETE FROM subscriptions WHERE camera = ?", &[camera]),
+    }
+    .map(drop)
 }
 
 fn run(sql: &str, params: &[Value]) -> Result<Answer, String> {

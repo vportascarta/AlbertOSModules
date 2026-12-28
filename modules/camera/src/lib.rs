@@ -91,6 +91,8 @@ struct Life {
     /// Première demande de l'abonnement : ce qui arrive aussitôt est l'état de la caméra, pas
     /// une alerte.
     since: i64,
+    /// Plus aucune alerte voulue : l'abonnement est refermé.
+    closed: bool,
     /// L'abonnement a déjà répondu.
     heard: bool,
     /// Ce que la caméra a déjà envoyé, écrit une fois chacun au journal.
@@ -188,7 +190,19 @@ impl Guest for Cameras {
             "@cameras/list" => lists::list(),
             "@cameras/check" => lists::check(&args),
             "@cameras/save" => lists::save(&args),
-            "@cameras/delete" => lists::delete(&args),
+            "@cameras/delete" => {
+                let camera = CAMERAS.with_borrow(|cameras| {
+                    let wanted = args["id"].as_str().unwrap_or_default();
+                    let mut cameras = cameras.iter();
+                    cameras
+                        .find(|camera| camera.id.to_string() == wanted)
+                        .cloned()
+                });
+                if let Some(camera) = camera {
+                    leave(&camera);
+                }
+                lists::delete(&args)
+            }
             _ => Err(fill(tr("outil inconnu : {name}"), &[("name", &tool)])),
         }
     }
@@ -255,8 +269,8 @@ impl Guest for Cameras {
         };
         with(&camera, |life| life.pending = None);
         let Ok(answer) = answer else {
-            // Une Tapo coupe la demande tant qu'elle n'a encore rien vu, puis répond dès la
-            // première détection : l'abonnement est bon, et sert au prochain passage.
+            // Une Tapo coupe les demandes tant qu'un autre abonnement vit chez elle. Le nôtre
+            // reste bon, et sert au prochain passage.
             with(&camera, |life| life.cuts += 1);
             return false;
         };
@@ -372,8 +386,17 @@ fn look(camera: &Camera) {
 }
 
 /// Tient l'abonnement aux alertes d'une caméra : l'ouvre, le prolonge, et attend la suite.
+///
+/// Un seul à la fois : une Tapo coupe les demandes dès qu'elle en a deux, et garde dix minutes
+/// celui qu'on oublie. Il est donc repris après un redémarrage, et refermé quand il ne sert plus.
 fn listen(camera: &Camera) {
-    if camera.alerts.is_empty() || camera.found.events.is_empty() {
+    if camera.found.events.is_empty() {
+        return;
+    }
+    if camera.alerts.is_empty() {
+        if !with(camera, |life| std::mem::replace(&mut life.closed, true)) {
+            leave(camera);
+        }
         return;
     }
     let (busy, place, renew) = with(camera, |life| {
@@ -384,13 +407,7 @@ fn listen(camera: &Camera) {
         return;
     }
     if place.is_empty() {
-        // L'horloge de la caméra a pu changer : elle est relue à chaque abonnement.
-        let mut account = camera.account.clone();
-        let opened = onvif::ahead(&camera.found.address).and_then(|ahead| {
-            account.ahead = ahead;
-            onvif::subscribe(&camera.found, &account)
-        });
-        match opened {
+        match subscribe(camera) {
             // Au prochain passage : la caméra garde les événements d'ici là.
             Ok(place) => with(camera, |life| {
                 life.place = place;
@@ -426,7 +443,32 @@ fn listen(camera: &Camera) {
     }
 }
 
-/// Abandonne un abonnement ; un autre sera ouvert plus tard.
+/// Reprend l'abonnement laissé ouvert, ou en demande un.
+fn subscribe(camera: &Camera) -> Result<String, String> {
+    if let Some(place) = store::subscription(camera.id)
+        && onvif::renew(&place, &camera.account).is_ok()
+    {
+        return Ok(place);
+    }
+    // L'horloge de la caméra a pu changer : elle est relue à chaque abonnement.
+    let mut account = camera.account.clone();
+    account.ahead = onvif::ahead(&camera.found.address)?;
+    let place = onvif::subscribe(&camera.found, &account)?;
+    // Sans la base, il sera seulement oublié au prochain redémarrage.
+    let _ = store::keep_subscription(camera.id, Some(&place));
+    Ok(place)
+}
+
+/// Referme l'abonnement d'une caméra dont on n'attend plus rien.
+fn leave(camera: &Camera) {
+    if let Some(place) = store::subscription(camera.id) {
+        // Éteinte, elle l'oubliera seule.
+        let _ = onvif::unsubscribe(&place, &camera.account);
+        let _ = store::keep_subscription(camera.id, None);
+    }
+}
+
+/// Note un échec. L'abonnement reste retenu : s'il vit encore, il sera repris.
 fn give_up(camera: &Camera, error: &str) {
     // Trop d'essais avec un mauvais mot de passe bloquent le compte de la caméra.
     let refused = error == tr("la caméra refuse ce compte ou ce mot de passe");
@@ -435,23 +477,14 @@ fn give_up(camera: &Camera, error: &str) {
     } else {
         LONGEST_SILENCE
     };
-    let (dropped, new) = with(camera, |life| {
+    let new = with(camera, |life| {
         life.retry = now() + patience(life.refusals).min(longest);
         life.refusals += 1;
+        life.place.clear();
         let new = life.complaint != error;
         error.clone_into(&mut life.complaint);
-        (std::mem::take(&mut life.place), new)
+        new
     });
-    if !dropped.is_empty() {
-        // Une caméra garde un abonnement oublié dix minutes, et n'en a que quelques-uns.
-        let body = onvif::unsubscribe(&dropped, &camera.account);
-        drop(http::start(
-            "POST",
-            &dropped,
-            &soap::headers(),
-            Some(body.as_bytes()),
-        ));
-    }
     if new {
         log::write(&format!(
             "alertes de « {} » interrompues, nouvel essai bientôt : {error}",

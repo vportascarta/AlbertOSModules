@@ -2,10 +2,12 @@
 """Montre ce qu'une vraie caméra ONVIF répond quand on lui demande ses alertes.
 
     scripts/essayer-alertes.py http://192.168.1.49:2020
+    scripts/essayer-alertes.py --fermer http://192.168.1.49:1025/event-1025_1025
 
 Demande le compte et le mot de passe, sans les afficher ni les garder. S'abonne, demande les
 événements de plusieurs façons, puis se désabonne. Dure environ une minute : passe devant la
-caméra quand il le dit. Le résultat peut être partagé, le compte n'y est jamais écrit.
+caméra quand il le dit. `--fermer` referme seulement un abonnement oublié, dont l'adresse est
+dans le journal : une Tapo coupe les demandes tant qu'elle en a deux. Le résultat peut être partagé, le compte n'y est jamais écrit.
 """
 import base64
 import datetime
@@ -23,9 +25,11 @@ NOTIFY = "http://docs.oasis-open.org/wsn/b-2"
 GESTION = "http://docs.oasis-open.org/wsn/bw-2/SubscriptionManager"
 WSS = "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss"
 
-if len(sys.argv) != 2 or "@" in sys.argv[1]:
+fermer_seul = sys.argv[1:2] == ["--fermer"]
+adresses = sys.argv[2:] if fermer_seul else sys.argv[1:]
+if len(adresses) != 1 or "@" in adresses[0] or not adresses[0].startswith("http"):
     sys.exit(__doc__)
-base = sys.argv[1].rstrip("/")
+base = adresses[0].rstrip("/")
 hote = urllib.parse.urlsplit(base).hostname
 compte = input("Compte de la caméra : ")
 secret = getpass.getpass("Mot de passe : ")
@@ -137,6 +141,10 @@ def tirer(place, secondes=5, limite=20, **options):
 def quitter(place):
     raconter("désabonnement", envoyer(place, enveloppe(f'<Unsubscribe xmlns="{NOTIFY}"/>', f"{GESTION}/UnsubscribeRequest", place), 10))
 
+
+if fermer_seul:
+    quitter(base)
+    sys.exit()
 
 # L'heure de la caméra se demande sans compte.
 reponse = envoyer(f"{base}/onvif/device_service", '<?xml version="1.0"?><s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"><s:Body><GetSystemDateAndTime xmlns="http://www.onvif.org/ver10/device/wsdl"/></s:Body></s:Envelope>')

@@ -32,11 +32,12 @@ use tokio::sync::{Notify, mpsc};
 use tokio::time::{sleep, timeout};
 use wyoming::AudioFormat;
 
-/// La fausse caméra n'a encore rien vu : comme une vraie C100, elle coupe chaque demande.
+/// Un autre abonnement vit : comme une vraie C100, la fausse caméra coupe chaque demande.
 static QUIET: AtomicBool = AtomicBool::new(true);
 /// Demandes coupées ainsi, et abonnements prolongés.
 static CUT: AtomicUsize = AtomicUsize::new(0);
 static RENEWED: AtomicUsize = AtomicUsize::new(0);
+static LEFT: AtomicUsize = AtomicUsize::new(0);
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
 struct Mute;
@@ -174,6 +175,9 @@ async fn reply(
     } else if body.contains("<Renew ") {
         RENEWED.fetch_add(1, Ordering::Relaxed);
         envelope("<RenewResponse/>")
+    } else if body.contains("<Unsubscribe ") {
+        LEFT.fetch_add(1, Ordering::Relaxed);
+        envelope("<UnsubscribeResponse/>")
     } else if body.contains("PullMessages") {
         moves.notified().await;
         // Comme une vraie C100 semble le faire : tout est dit « état de départ ».
@@ -327,7 +331,7 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .expect("une image");
     assert_eq!(camera.subscribed.load(Ordering::Relaxed), 1);
 
-    // Tant qu'elle n'a rien vu, elle coupe chaque demande : l'abonnement reste le même.
+    // Tant que l'autre vit, elle coupe chaque demande : le nôtre reste le même.
     let cut = async {
         while CUT.load(Ordering::Relaxed) < 4 {
             sleep(Duration::from_millis(100)).await;
@@ -420,6 +424,55 @@ async fn une_camera_s_ajoute_se_montre_et_previent() {
         .answer;
     assert_eq!(listed[0]["detail"], "tp-link Tapo C100, Mouvement");
     assert_eq!(listed[0]["secrets"], json!(["password"]));
+
+    // Redémarré, comme pour une mise à jour, le module reprend son abonnement : un second
+    // ferait couper toutes les demandes.
+    let renewed = RENEWED.load(Ordering::Relaxed);
+    for enabled in [false, true] {
+        config.modules.get_mut(id).unwrap().enabled = enabled;
+        modules.set_config(&config);
+        let wanted = async {
+            while modules
+                .status()
+                .iter()
+                .any(|status| (status.state == State::Running) != enabled)
+            {
+                sleep(Duration::from_millis(20)).await;
+            }
+        };
+        timeout(Duration::from_secs(20), wanted)
+            .await
+            .expect("prêt");
+    }
+    // Son état d'abord, ignoré ; puis un mouvement.
+    camera.moves.notify_one();
+    sleep(Duration::from_secs(24)).await;
+    while events.try_recv().is_ok() {}
+    camera.moves.notify_one();
+    let alert = async {
+        loop {
+            if let Some(Event::Rang(notice)) = events.recv().await {
+                return notice;
+            }
+        }
+    };
+    timeout(Duration::from_secs(5), alert)
+        .await
+        .expect("une alerte après le redémarrage");
+    assert_eq!(camera.subscribed.load(Ordering::Relaxed), 1);
+    assert!(RENEWED.load(Ordering::Relaxed) > renewed);
+    // Supprimer la caméra referme l'abonnement chez elle.
+    assert_eq!(LEFT.load(Ordering::Relaxed), 0);
+    modules
+        .edit(
+            id,
+            "cameras",
+            Gesture::Delete,
+            &json!({ "id": listed[0]["id"] }),
+        )
+        .await
+        .unwrap();
+    assert_eq!(LEFT.load(Ordering::Relaxed), 1);
 
     // Ni tapé, ni dans l'adresse du direct, le mot de passe n'est écrit au journal.
     let written = journal.since(0);
