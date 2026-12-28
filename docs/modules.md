@@ -178,7 +178,7 @@ scripts/verifier.sh
 
 Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta2** (`1.0.0-beta.2`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
 
-**Tant que l'API est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre l'API de chaque module, dans l'administration, le magasin et **Réglages > Modules**. Il refuse celle qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
+**Tant que l'API est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre l'API de chaque module, dans le magasin et dans **Réglages > Installés**, à l'écran et dans l'administration. Il refuse celle qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
 
 Le module reste chargé et garde sa mémoire ; il ne reçoit qu'un appel à la fois.
 
