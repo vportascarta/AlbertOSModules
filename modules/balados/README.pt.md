@@ -37,6 +37,6 @@ Podcasts reservados a um só aplicativo, como alguns do Spotify, não têm feed 
 
 ## Privacidade
 
-O servidor de cada podcast vê o endereço de Internet da sua casa e os episódios que você ouve, como com qualquer reprodutor. Sua lista fica no aparelho.
+O servidor de cada podcast vê o endereço de Internet da sua casa e os episódios que você ouve, como com qualquer reprodutor. Sua lista fica no dispositivo.
 
-Este módulo pode ler **qualquer endereço da Internet**: os episódios, imagens e capítulos de um mesmo podcast costumam estar em vários servidores. Ele não alcança os aparelhos da sua casa, a menos que você mesmo coloque um feed lá.
+Este módulo pode ler **qualquer endereço da Internet**: os episódios, imagens e capítulos de um mesmo podcast costumam estar em vários servidores. Ele não alcança os dispositivos da sua casa, a menos que você mesmo coloque um feed lá.

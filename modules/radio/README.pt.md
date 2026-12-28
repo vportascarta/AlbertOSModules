@@ -18,7 +18,7 @@ Dezenas de milhares de rádios do mundo todo na página Mídia, pelo diretório 
 
 O título da música aparece se a estação o envia. Depois de uma queda, a rádio volta sozinha.
 
-## Ajustes
+## Configurações
 
 - **País:** duas letras, como `CA`, `FR` ou `US`. As estações desse país vêm primeiro. Vazio, o mundo todo. O AlbertOS nunca o adivinha.
 - **Minhas estações:** para uma rádio ausente do diretório, ou a sua em casa. Informe um nome e o endereço do fluxo, não o do site.
@@ -33,6 +33,6 @@ O título da música aparece se a estação o envia. Depois de uma queda, a rád
 
 ## Privacidade
 
-O Radio Browser vê suas buscas e as estações que você abre, que ele conta para classificá-las. Cada estação vê o endereço de Internet da sua casa, como com qualquer reprodutor. Nada mais sai do aparelho.
+O Radio Browser vê suas buscas e as estações que você abre, que ele conta para classificá-las. Cada estação vê o endereço de Internet da sua casa, como com qualquer reprodutor. Nada mais sai do dispositivo.
 
-Este módulo pode tocar **qualquer endereço da Internet**, porque cada estação tem o seu. Ele não pode ler o que o endereço responde, nem alcançar os aparelhos da sua casa, exceto os que você puser em **Minhas estações**.
+Este módulo pode tocar **qualquer endereço da Internet**, porque cada estação tem o seu. Ele não pode ler o que o endereço responde, nem alcançar os dispositivos da sua casa, exceto os que você puser em **Minhas estações**.
