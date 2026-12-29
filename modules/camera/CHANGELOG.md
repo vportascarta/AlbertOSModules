@@ -4,6 +4,7 @@
 
 ## 0.3.0
 
+- Ajoute une caméra sans taper son adresse : « Rechercher sur le réseau » montre celles qui s’annoncent.
 - Demande « qui est à la porte ? » : l’assistant regarde l’image, si son modèle sait les lire.
 - Le module ne voit plus le mot de passe de tes caméras : AlbertOS le place lui-même dans chaque demande, et seulement vers la caméra concernée.
 - Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent.

@@ -4,6 +4,7 @@
 
 ## 0.5.0
 
+- Trouve ton serveur sans taper son adresse, avec « Rechercher sur le réseau ».
 - Le module ne voit plus ton jeton : AlbertOS le place lui-même dans chaque demande, et seulement vers l’adresse de Home Assistant.
 - Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent.
 
