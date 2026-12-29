@@ -13,13 +13,14 @@ dependencies = [
 
 [[package]]
 name = "albertos-core"
-version = "0.16.0-beta.1"
+version = "0.16.0-beta.2"
 dependencies = [
  "albertos-i18n",
  "async-trait",
  "aws-lc-rs",
  "if-addrs",
  "jiff",
+ "roxmltree",
  "rusqlite",
  "serde",
  "serde_json",
@@ -32,7 +33,7 @@ dependencies = [
 
 [[package]]
 name = "albertos-host"
-version = "0.16.0-beta.1"
+version = "0.16.0-beta.2"
 dependencies = [
  "albertos-core",
  "albertos-i18n",
@@ -58,14 +59,14 @@ dependencies = [
 
 [[package]]
 name = "albertos-i18n"
-version = "0.16.0-beta.1"
+version = "0.16.0-beta.2"
 dependencies = [
  "rspolib 0.2.0",
 ]
 
 [[package]]
 name = "albertos-link"
-version = "0.16.0-beta.1"
+version = "0.16.0-beta.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -73,7 +74,7 @@ dependencies = [
 
 [[package]]
 name = "albertos-media"
-version = "0.16.0-beta.1"
+version = "0.16.0-beta.2"
 dependencies = [
  "albertos-core",
  "albertos-i18n",
@@ -1604,6 +1605,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "roxmltree"
+version = "0.21.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "rspolib"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2955,7 +2965,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "wyoming"
-version = "0.16.0-beta.1"
+version = "0.16.0-beta.2"
 dependencies = [
  "albertos-i18n",
  "serde_json",
