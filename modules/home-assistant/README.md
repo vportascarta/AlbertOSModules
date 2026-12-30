@@ -20,7 +20,7 @@ Lumières, capteurs, chauffage, serrures et autres appareils de ton [Home Assist
 
 - **Entités visibles :** affichées et lues par l'assistant, sans bouton.
 - **Entités commandables :** affichées avec leurs boutons, et commandées par l'assistant.
-- **Entités affichées en permanence :** celles de la page de repos. Vide, elle montre les 40 premières.
+- **Entités affichées en permanence :** celles de la page de repos. Vide, elle montre les scènes, les scripts et les 40 premiers appareils.
 
 ## Sécurité
 

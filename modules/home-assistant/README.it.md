@@ -20,7 +20,7 @@ Luci, sensori, riscaldamento, serrature e altri apparecchi del tuo [Home Assista
 
 - **Entità visibili:** mostrate e lette dall'assistente, senza pulsanti.
 - **Entità comandabili:** mostrate con i loro pulsanti e comandate dall'assistente.
-- **Entità sempre mostrate:** quelle della pagina di riposo. Se vuoto, mostra le prime 40.
+- **Entità sempre mostrate:** quelle della pagina di riposo. Se vuoto, mostra le scene, gli script e i primi 40 apparecchi.
 
 ## Sicurezza
 

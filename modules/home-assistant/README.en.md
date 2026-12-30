@@ -20,7 +20,7 @@ Lights, sensors, heating, locks and other devices from your [Home Assistant](htt
 
 - **Visible entities:** shown, and read by the assistant, without buttons.
 - **Controllable entities:** shown with their buttons, and controlled by the assistant.
-- **Entities always shown:** those on the home page. If empty, it shows the first 40.
+- **Entities always shown:** those on the home page. If empty, it shows scenes, scripts and the first 40 devices.
 
 ## Security
 

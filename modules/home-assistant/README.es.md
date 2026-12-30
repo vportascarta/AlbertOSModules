@@ -20,7 +20,7 @@ Luces, sensores, calefacción, cerraduras y otros aparatos de tu [Home Assistant
 
 - **Entidades visibles:** mostradas y leídas por el asistente, sin botones.
 - **Entidades controlables:** mostradas con sus botones y controladas por el asistente.
-- **Entidades mostradas permanentemente:** las de la página de reposo. Vacío, muestra las 40 primeras.
+- **Entidades mostradas permanentemente:** las de la página de reposo. Vacío, muestra las escenas, los scripts y los 40 primeros aparatos.
 
 ## Seguridad
 

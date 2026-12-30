@@ -38,6 +38,13 @@ const REGISTRIES: [&str; 3] = ["area", "device", "entity"];
 
 /// Entités de la tuile tant que la personne n'en a pas choisi.
 const DEFAULT_TILES: usize = 40;
+/// Scènes et scripts montrés en plus, dans leur carte.
+const DEFAULT_LAUNCHES: usize = 40;
+/// Blocs d'une tuile ; l'hôte en refuse davantage.
+const MOST_BLOCKS: usize = 24;
+/// Entités commandables au départ, et ce qu'elles étaient avant les scripts.
+const CONTROLLABLE: &str = "light.*, scene.*, script.*, fan.*";
+const OLD_CONTROLLABLE: &str = "light.*, scene.*, fan.*";
 
 /// Liste dont les options attendent un toucher.
 struct Choice {
@@ -105,7 +112,7 @@ impl Guest for HomeAssistant {
                   "default": "climate.*, weather.*" },
                 { "key": "controllable", "label": all("Entités commandables"),
                   "hint": all("Affichées avec leurs boutons, et commandées par l'assistant. Un appareil absent d'ici est en lecture seule."),
-                  "default": "light.*, scene.*, fan.*" },
+                  "default": CONTROLLABLE },
                 { "key": "scenes", "label": all("Scènes, scripts et boutons"), "kind": "choice", "default": "ask", "tool": "control",
                   "options": [
                       { "value": "ask", "label": all("Demander à l'écran : ils peuvent déverrouiller une porte") },
@@ -113,7 +120,7 @@ impl Guest for HomeAssistant {
                   ] },
                 { "key": "confirm", "label": all("Autres entités à confirmer à l'écran"), "tool": "control" },
                 { "key": "tiles", "label": all("Entités affichées en permanence"),
-                  "hint": all("Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières.") }
+                  "hint": all("Sur la page de repos, parmi les entités visibles ou commandables. Vide : les scènes, les scripts et les 40 premiers appareils.") }
             ],
             "tools": [
                 {
@@ -156,6 +163,11 @@ impl Guest for HomeAssistant {
         if !url.starts_with("http://") && !url.starts_with("https://") {
             return Err(tr("l'adresse doit commencer par http:// ou https://").to_owned());
         }
+        // Qui n'a jamais touché à ce réglage gagne aussi les scripts.
+        let controllable = match text("controllable") {
+            old if old == OLD_CONTROLLABLE => CONTROLLABLE.to_owned(),
+            chosen => chosen,
+        };
         if token.is_empty() {
             return Err(tr("indique un jeton d'accès").to_owned());
         }
@@ -164,7 +176,7 @@ impl Guest for HomeAssistant {
             token,
             rules: Rules {
                 visible: Patterns::parse(&text("visible")),
-                controllable: Patterns::parse(&text("controllable")),
+                controllable: Patterns::parse(&controllable),
                 confirm: Patterns::parse(&text("confirm")),
                 // Tout autre réglage que « free » demande : le doute protège.
                 free_scenes: text("scenes") == "free",
@@ -396,12 +408,19 @@ impl Home {
                 .filter(|entity| self.tiles.matches(&entity.id))
                 .collect();
         }
-        let mut shown: Vec<&Entity> = entities
-            .filter(|entity| !matches!(entity.state.as_str(), "unavailable" | "unknown"))
-            .collect();
+        // Une scène jamais lancée est « unknown », et se lance pourtant.
+        let (mut launches, mut shown): (Vec<&Entity>, Vec<&Entity>) = entities
+            .filter(|entity| match entity.state.as_str() {
+                "unavailable" => false,
+                "unknown" => is_launch(entity),
+                _ => true,
+            })
+            .partition(|entity| is_launch(entity));
         shown.sort_by_key(|entity| tap(entity).is_some());
         shown.truncate(DEFAULT_TILES);
-        shown
+        launches.truncate(DEFAULT_LAUNCHES);
+        launches.extend(shown);
+        launches
     }
 
     fn is_shown(&self, id: &str) -> bool {
@@ -619,6 +638,11 @@ fn confirmation(id: u64, label: &str) -> Value {
     ]})
 }
 
+/// Vrai pour ce qui se lance au lieu de s'allumer : une scène ou un script.
+fn is_launch(entity: &Entity) -> bool {
+    matches!(entity.domain(), "scene" | "script")
+}
+
 fn tile(home: &Home) -> Value {
     if home.rejected {
         return json!([{ "type": "text", "title": "Home Assistant",
@@ -641,11 +665,13 @@ fn tile(home: &Home) -> Value {
     }
     // Par nom puis identifiant : deux pièces peuvent porter le même nom.
     let mut rooms: BTreeMap<(&str, &str), Vec<Value>> = BTreeMap::new();
-    let mut others = Vec::new();
+    let (mut others, mut launches) = (Vec::new(), Vec::new());
     for entity in shown {
         let controllable = home.rules.controllable.matches(&entity.id);
         let mut entity = home.display.rounded(entity);
         let groups = match home.rooms.of(&entity.id) {
+            // Rarement rangés dans une pièce : tous ensemble, on les trouve.
+            _ if is_launch(&entity) => &mut launches,
             Some(room) => {
                 entity.name = short(&entity.name, room.0);
                 rooms.entry(room).or_default()
@@ -666,13 +692,16 @@ fn tile(home: &Home) -> Value {
     let rooms = rooms
         .into_iter()
         .map(|((title, id), groups)| (format!("room:{id}"), title, groups));
-    for (id, title, groups) in rooms.chain([("others".to_owned(), rest, others)]) {
-        if !groups.is_empty() {
-            widgets.push(json!({ "type": "controls", "id": id, "title": title, "groups": groups }));
-        }
-    }
-    // L'hôte refuse une tuile de plus de 24 blocs.
-    widgets.truncate(24);
+    let card = |id: &str, title: &str, groups: &[Value]| {
+        (!groups.is_empty())
+            .then(|| json!({ "type": "controls", "id": id, "title": title, "groups": groups }))
+    };
+    widgets.extend(card("launches", tr("Scènes et scripts"), &launches));
+    let last = card("others", rest, &others);
+    widgets.extend(rooms.filter_map(|(id, title, groups)| card(&id, title, &groups)));
+    // Trop de pièces : la dernière carte reste, elle dit ce qui n'est rangé nulle part.
+    widgets.truncate(MOST_BLOCKS - usize::from(last.is_some()));
+    widgets.extend(last);
     Value::Array(widgets)
 }
 
@@ -699,6 +728,36 @@ mod tests {
         ];
         home.replace(&others.into_iter().chain(lights).collect());
         home
+    }
+
+    #[test]
+    fn scenes_et_scripts_en_tete_meme_sans_piece() {
+        let mut home = home("");
+        home.rules.controllable = Patterns::parse(CONTROLLABLE);
+        let mut states: Vec<Value> = (0..60)
+            .map(|n| json!({ "entity_id": format!("light.l{n:02}"), "state": "on" }))
+            .collect();
+        states.push(json!({ "entity_id": "scene.film", "state": "unknown" }));
+        states.push(json!({ "entity_id": "script.nuit", "state": "off" }));
+        states.push(json!({ "entity_id": "script.panne", "state": "unavailable" }));
+        home.replace(&Value::Array(states));
+        // Trente pièces : la carte de tête et celle de la fin restent.
+        let areas: Vec<Value> = (0..30)
+            .map(|n| json!({ "area_id": format!("a{n:02}"), "name": format!("Pièce {n:02}") }))
+            .collect();
+        home.rooms.read("area", &Value::Array(areas));
+        let places: Vec<Value> = (0..30)
+            .map(
+                |n| json!({ "entity_id": format!("light.l{n:02}"), "area_id": format!("a{n:02}") }),
+            )
+            .collect();
+        home.rooms.read("entity", &Value::Array(places));
+        let tile = tile(&home);
+        let cards = tile.as_array().unwrap();
+        assert_eq!(cards.len(), MOST_BLOCKS);
+        assert_eq!(cards[0]["title"], "Scènes et scripts");
+        assert_eq!(cards[0]["groups"].as_array().unwrap().len(), 2);
+        assert_eq!(cards[MOST_BLOCKS - 1]["title"], "Autres");
     }
 
     #[test]

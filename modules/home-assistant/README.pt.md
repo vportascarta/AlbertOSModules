@@ -20,7 +20,7 @@ Luzes, sensores, aquecimento, fechaduras e outros aparelhos do seu [Home Assista
 
 - **Entidades visíveis:** mostradas e lidas pelo assistente, sem botões.
 - **Entidades controláveis:** mostradas com seus botões e controladas pelo assistente.
-- **Entidades sempre mostradas:** as da página de repouso. Vazio, mostra as 40 primeiras.
+- **Entidades sempre mostradas:** as da página de repouso. Vazio, mostra as cenas, os scripts e os 40 primeiros aparelhos.
 
 ## Segurança
 

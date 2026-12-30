@@ -283,9 +283,6 @@ msgstr "Próximo"
 msgid "Suivre leur état sans attendre"
 msgstr "Acompanhar o estado deles sem esperar"
 
-msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
-msgstr "Na página inicial, entre as entidades visíveis ou controláveis. Vazio: as 40 primeiras."
-
 msgid "Ventilation"
 msgstr "Ventilação"
 
@@ -528,3 +525,9 @@ msgstr "na base"
 
 msgid "éteint"
 msgstr "desligado"
+
+msgid "Scènes et scripts"
+msgstr "Cenas e scripts"
+
+msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les scènes, les scripts et les 40 premiers appareils."
+msgstr "Na página de repouso, entre as entidades visíveis ou controláveis. Vazio: as cenas, os scripts e os 40 primeiros aparelhos."

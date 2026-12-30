@@ -283,9 +283,6 @@ msgstr "Suivant"
 msgid "Suivre leur état sans attendre"
 msgstr "Suivre leur état sans attendre"
 
-msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
-msgstr "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
-
 msgid "Ventilation"
 msgstr "Ventilation"
 
@@ -528,3 +525,9 @@ msgstr "à sa base"
 
 msgid "éteint"
 msgstr "éteint"
+
+msgid "Scènes et scripts"
+msgstr "Scènes et scripts"
+
+msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les scènes, les scripts et les 40 premiers appareils."
+msgstr "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les scènes, les scripts et les 40 premiers appareils."

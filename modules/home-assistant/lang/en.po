@@ -283,9 +283,6 @@ msgstr "Next"
 msgid "Suivre leur état sans attendre"
 msgstr "Follow their state without waiting"
 
-msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les 40 premières."
-msgstr "On the home page, among the visible or controllable entities. Empty: the first 40."
-
 msgid "Ventilation"
 msgstr "Fan only"
 
@@ -528,3 +525,9 @@ msgstr "docked"
 
 msgid "éteint"
 msgstr "off"
+
+msgid "Scènes et scripts"
+msgstr "Scenes and scripts"
+
+msgid "Sur la page de repos, parmi les entités visibles ou commandables. Vide : les scènes, les scripts et les 40 premiers appareils."
+msgstr "On the home page, among the visible or controllable entities. Empty: scenes, scripts and the first 40 devices."
