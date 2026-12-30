@@ -1,4 +1,11 @@
 {
+  "0.5.0": {
+    "fr": ["Laisse l’adresse de la maison vide : tes trajets partent de celle de Maison > Position, si tu le permets.", "Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent."],
+    "en": ["Leave the home address empty: your routes start from the one in Home > Location, if you allow it.", "The module follows contract v1.beta4: it needs AlbertOS 0.17.0. Your settings stay."],
+    "es": ["Deja vacía la dirección de casa: tus trayectos salen de la de Casa > Ubicación, si lo permites.", "El módulo sigue el contrato v1.beta4: necesita AlbertOS 0.17.0. Tus ajustes se conservan."],
+    "it": ["Lascia vuoto l’indirizzo di casa: i tuoi tragitti partono da quello di Casa > Posizione, se lo permetti.", "Il modulo segue il contratto v1.beta4: richiede AlbertOS 0.17.0. Le tue impostazioni restano."],
+    "pt": ["Deixe o endereço de casa vazio: seus trajetos partem do de Casa > Localização, se você permitir.", "O módulo segue o contrato v1.beta4: exige o AlbertOS 0.17.0. Suas configurações ficam."]
+  },
   "0.4.0": {
     "fr": ["Le module ne voit plus ta clé : AlbertOS la place lui-même dans chaque demande, et seulement vers Google.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
     "en": ["The module no longer sees your key: AlbertOS puts it in each request itself, and only for Google.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],

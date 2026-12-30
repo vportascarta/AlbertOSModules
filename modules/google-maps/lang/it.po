@@ -13,9 +13,6 @@ msgstr ","
 msgid "Adresse avec la ville, ou nom précis d'un commerce."
 msgstr "Indirizzo con la città, o nome preciso di un'attività."
 
-msgid "Adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
-msgstr "Indirizzo completo, con la città. Serve da partenza e dà il fuso orario."
-
 msgid "Adresse d'arrivée, ou nom précis d'un commerce ; « bureau », « travail » ou « école » ne suffisent pas, demande l'adresse. Facultatif pour changer un trajet existant"
 msgstr "Indirizzo di arrivo, o nome preciso di un'attività; «ufficio», «lavoro» o «scuola» non bastano, chiedi l'indirizzo. Facoltativo per cambiare un tragitto esistente"
 
@@ -322,9 +319,6 @@ msgstr "manca la destinazione"
 msgid "il manque « {name} »"
 msgstr "manca «{name}»"
 
-msgid "indique l'adresse de la maison"
-msgstr "indica l'indirizzo di casa"
-
 msgid "indique la clé Google Maps"
 msgstr "indica la chiave Google Maps"
 
@@ -414,3 +408,12 @@ msgstr "{traffic}. Parti alle {leave}."
 
 msgid "« {place} » est trop vague : il faut l'adresse"
 msgstr "«{place}» è troppo vago: serve l'indirizzo"
+
+msgid "Vide : celle de Maison > Position, si tu la permets. Sinon, l'adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
+msgstr "Vuoto: quello di Casa > Posizione, se lo permetti. Altrimenti, l'indirizzo completo, con la città. Serve da partenza e dà il fuso orario."
+
+msgid "indique l'adresse de la maison dans les réglages, ou permets à ce module de la connaître"
+msgstr "indica l'indirizzo di casa nelle impostazioni, o permetti a questo modulo di conoscerlo"
+
+msgid "Partir de l'adresse de la maison sans l'écrire de nouveau"
+msgstr "Partire dall'indirizzo di casa senza riscriverlo"

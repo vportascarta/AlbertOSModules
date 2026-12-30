@@ -7,6 +7,7 @@
 - Tes scripts se lancent comme tes scènes, dans une carte « Scènes et scripts » en tête, même s’ils ne sont dans aucune pièce.
 - Si tu n’as jamais changé « Entités commandables », les scripts y sont ajoutés. Ils demandent un toucher à l’écran, sauf si tu as choisi « Lancer sans demander ».
 - Dans une maison de plus de 20 pièces, la carte « Autres » n’est plus coupée.
+- Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent.
 
 ## 0.5.0
 

@@ -18,7 +18,7 @@ Suas câmeras ONVIF: uma imagem na página de descanso, a imagem ao vivo na pág
 ## Adicionar uma câmera
 
 1. No aplicativo da câmera, ative o **ONVIF** se houver essa opção, e crie uma **conta da câmera**. Numa Tapo: **Configurações avançadas > Conta da câmera**. Não é a sua conta na marca.
-2. Na administração, abra **Módulos > Câmeras > Suas câmeras** e depois **Adicionar**.
+2. Na administração, abra **Aplicativos > Câmeras > Suas câmeras** e depois **Adicionar**.
 3. Dê um nome, o endereço com a porta ONVIF (`http://192.168.1.49:2020` para uma Tapo, muitas vezes a porta 80 nas outras), a conta e a senha.
 4. **Verificar** consulta a câmera e captura uma imagem. Depois, o formulário mostra só o que esta câmera permite.
 5. Ajuste e **Salve**. Quatro câmeras no máximo.

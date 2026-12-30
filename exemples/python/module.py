@@ -8,10 +8,10 @@ import json
 from datetime import date
 
 from componentize_py_types import Err
-from wit.exports.albertos.module_v1_0_0_beta_3 import guest
-from wit.exports.albertos.module_v1_0_0_beta_3.guest import Reply
-from wit.imports.albertos.module_v1_0_0_beta_3 import database, http, log
-from wit.imports.albertos.module_v1_0_0_beta_3.database import Value_Text
+from wit.exports.albertos.module_v1_0_0_beta_4 import guest
+from wit.exports.albertos.module_v1_0_0_beta_4.guest import Reply
+from wit.imports.albertos.module_v1_0_0_beta_4 import database, http, log
+from wit.imports.albertos.module_v1_0_0_beta_4.database import Value_Text
 
 # Chaque texte français, et ses traductions.
 TEXTS = {

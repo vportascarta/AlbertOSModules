@@ -89,7 +89,7 @@ Le reste de ce guide montre du Rust. Voici ce qui change ailleurs :
 
 | | Rust | JavaScript | Python |
 | --- | --- | --- | --- |
-| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.3"` | `from wit.imports.albertos.module_v1_0_0_beta_3 import http` |
+| Fonctions fournies | `bindings::albertos::module::http::request(…)` | `import { request } from "albertos:module/http@1.0.0-beta.4"` | `from wit.imports.albertos.module_v1_0_0_beta_4 import http` |
 | Fonctions à écrire | `impl Guest` | `export function onAction(id)` | Classe marquée `@guest` |
 | Rendre une erreur | `Err("…".to_owned())` | `throw "…"`, un texte et non un `Error` | `raise Err("…")` |
 | Lire l'erreur de l'hôte | `Err(message)` | `catch (error)`, dans `error.payload` | `except Err as error`, dans `error.value` |
@@ -176,7 +176,7 @@ scripts/verifier.sh
 
 ## L'API des modules
 
-Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta3** (`1.0.0-beta.3`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
+Elle est dans `wit/module.wit`, écrite par `albertos module contrat`, et porte un numéro : c'est la **v1.beta4** (`1.0.0-beta.4`). Le module n'a rien à déclarer : son API est inscrite dans le fichier compilé.
 
 **Tant que l'API est en bêta, un module ne marche qu'avec la bêta pour laquelle il est compilé.** Quand elle change, reprends `wit/module.wit`, recompile et publie une nouvelle version. AlbertOS montre l'API de chaque module, dans le magasin et dans **Réglages > Installés**, à l'écran et dans l'administration. Il refuse celle qu'il ne lit pas et dit quoi mettre à jour : le module ou l'appareil.
 
@@ -217,7 +217,7 @@ Fournies, une interface par capacité :
 | `database.execute(sql, valeurs)` | Exécute une instruction dans la base du module, voir plus bas |
 | `database.batch(instructions)` | Les exécute toutes, ou aucune |
 | `files.write(nom, octets)`, `read`, `delete`, `list` | Garde des fichiers dans le dossier du module, 16 Mo au plus chacun |
-| `location.current()` | Rend la position de la maison, exacte ou à dix kilomètres près |
+| `location.current()` | Rend la position de la maison, au niveau que la personne accorde : l'adresse, la ville, ou à dix kilomètres près |
 | `tasks.start(nom, args, titre)`, `stop`, `progress` | Travaille plusieurs minutes, voir [les tâches longues](#les-tâches-longues) |
 | `credentials.marker(identifiant, partie, forme)` | Rend une marque à placer dans une requête, voir [les secrets](#les-secrets) |
 | `credentials.digest(…)` | La même chose, avec une empreinte du secret |
@@ -329,15 +329,15 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 | `notifications` | Prévenir la personne | `notifications` |
 | `database` | Une base SQLite | `database` |
 | `files` | Un dossier | `files` |
-| `location` | La position de la maison ; `"level": "exact"`, ou dix kilomètres près | `location` |
+| `location` | La position de la maison ; `"level"` vaut `"exact"` (l'adresse), `"city"` (la ville), ou rien (à dix kilomètres près) | `location` |
 | `credentials` | Demander un compte ou une clé que garde AlbertOS | `credentials` |
 | `background` | Travailler plusieurs minutes, sans bloquer le module | `tasks` |
 
 - **Une permission s'accorde avec le module, ou plus tard.** Sans `optional`, elle s'accorde avec lui, et la refuser l'arrête. Avec `"optional": true`, AlbertOS la demande à l'écran la première fois que tu t'en sers, et l'appel échoue d'ici là. `on_permission` te dit la réponse.
-- **La personne change d'avis à tout moment**, dans **Modules > Permissions**, sans relancer le module. Un refus est une réponse normale : continue sans.
+- **La personne change d'avis à tout moment**, dans **Applications > Permissions**, sans relancer le module. Un refus est une réponse normale : continue sans.
 - **`why`** est lu par la personne : dis à quoi sert la permission, pas ce qu'elle est.
 - **Demande le moins possible.** Se servir d'une interface sans demander sa permission fait échouer l'appel.
-- **La position peut manquer** (`unknown`) ou être arrondie même si tu l'as demandée exacte : regarde `exact`.
+- **La position peut manquer** (`unknown`) ou être moins précise que demandé : regarde `level`. L'adresse est vide sans `exact`, le nom de la ville aussi sans `city`.
 
 **`hosts`** accompagne `http`, `websocket` et `media` : `hôte` ou `hôte:port`, sans `https://` ni chemin. Pour une raison propre à une adresse, écris `{ "host": "api.exemple.ca", "why": "Lire les horaires" }`. Une permission sans `hosts` suffit si les adresses viennent d'un réglage ou d'une liste `url`.
 
@@ -400,7 +400,7 @@ let body = http::request("GET", "https://api.exemple.ca/stops/52618", &headers, 
 - **Une marque envoyée ailleurs fait échouer la requête.** Un secret que le serveur répète est retiré de sa réponse.
 - **Un jeton que ton module reçoit d'un service** n'est pas protégé ainsi : ne l'écris jamais avec `log`.
 
-**Un compte partagé entre modules** se demande avec `credentials.request`, et la permission `credentials`. La personne choisit un compte déjà enregistré ou en saisit un, dans **Modules > Identifiants** :
+**Un compte partagé entre modules** se demande avec `credentials.request`, et la permission `credentials`. La personne choisit un compte déjà enregistré ou en saisit un, dans **Applications > Comptes** :
 
 ```rust
 let need = Need {
@@ -760,7 +760,7 @@ Ajoute des tests pour ce qui ne demande pas de réseau : lecture des réponses, 
 
 L'`id` déclaré par `describe` désigne le module : une nouvelle version remplace l'ancienne et garde ses réglages, quel que soit le nom du fichier. Avant AlbertOS 0.9.0, ou sans `id`, c'est le nom du fichier `.wasm` qui compte : lettres sans accent, chiffres, `-` et `_`, 30 au plus, le même d'une version à l'autre.
 
-Dans l'administration, **Modules > Installer un module**, choisis ton fichier, puis **Autoriser ce module**. Une nouvelle version redemande l'accord. **Retirer ce module** efface aussi ses réglages et ses secrets.
+Dans l'administration, **Applications > Mes applications > Installer un fichier .wasm**, choisis ton fichier, puis **Autoriser**. Une nouvelle version redemande l'accord. **Retirer cette application** efface aussi ses réglages et ses secrets.
 
 ## Fiche du magasin
 

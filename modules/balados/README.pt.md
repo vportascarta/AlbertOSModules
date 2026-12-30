@@ -13,7 +13,7 @@ Seus podcasts na página Mídia, pelo feed RSS, com os capítulos. Sem conta.
 ## Adicionar um podcast
 
 1. Encontre o endereço do **feed RSS**: a maioria dos podcasts o informa no site.
-2. Na administração, abra **Módulos > Podcasts > Meus podcasts**, depois **Adicionar**.
+2. Na administração, abra **Aplicativos > Podcasts > Meus podcasts**, depois **Adicionar**.
 3. Cole o endereço. **Verificar** lê o feed e mostra o último episódio.
 4. **Salve.** O nome é o do podcast se você não escrever nada. Cinquenta podcasts no máximo.
 

@@ -32,12 +32,12 @@ Para Maps Static API, ajusta las dos líneas «por día», con y sin firma. Al l
 ## Ajustes
 
 - **Clave de Google Maps:** la clave que acabas de crear.
-- **Dirección de casa:** completa, con la ciudad. Sirve de salida y da la zona horaria.
+- **Dirección de casa:** vacía, es la de **Casa > Ubicación**, si permites que el módulo la conozca. Si no, escríbela completa, con la ciudad. Sirve de salida y da la zona horaria.
 - **Margen:** el tiempo añadido al trayecto, para salir y aparcar.
 
 ## Tus trayectos habituales
 
-- Añádelos con la voz, o en la administración: **Módulos > Google Maps > Trayectos habituales**. La página te muestra el lugar encontrado por Google antes de guardar.
+- Añádelos con la voz, o en la administración: **Aplicaciones > Google Maps > Trayectos habituales**. La página te muestra el lugar encontrado por Google antes de guardar.
 - El módulo sigue el tráfico desde 90 minutos antes de la salida, y suena cuando hay que salir.
 - **Ya salgo** y **Esta vez no** detienen los avisos de ese trayecto durante el día.
 - Las notificaciones **Hora de salir** y **Tráfico inusual** se ajustan por separado. La segunda es silenciosa al principio.

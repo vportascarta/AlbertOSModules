@@ -18,7 +18,7 @@ mod store;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use bindings::albertos::module::{log, notifications};
+use bindings::albertos::module::{location, log, notifications};
 use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use google::{Google, Place};
 use jiff::civil::Date;
@@ -94,12 +94,14 @@ impl Guest for GoogleMaps {
                 ] },
                 { "name": "database", "why": all("Garder tes trajets") },
                 { "name": "notifications", "why": all("Te dire quand partir") },
+                { "name": "location", "level": "exact", "optional": true,
+                  "why": all("Partir de l'adresse de la maison sans l'écrire de nouveau") },
             ],
             "settings": [
                 { "key": "key", "label": all("Clé Google Maps"), "kind": "secret",
                   "hint": all("Une clé de Google Cloud qui permet Places API (New), Routes API et Maps Static API. Mets-y une limite d'appels par jour : une alerte de budget n'arrête pas la dépense.") },
                 { "key": "home", "label": all("Adresse de la maison"),
-                  "hint": all("Adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire.") },
+                  "hint": all("Vide : celle de Maison > Position, si tu la permets. Sinon, l'adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire.") },
                 { "key": "margin", "label": all("Avance"), "kind": "choice", "default": "10",
                   "hint": all("Temps gardé en plus du trajet, pour sortir et se garer."),
                   "options": [
@@ -200,9 +202,6 @@ impl Guest for GoogleMaps {
         if settings.google.key.is_empty() {
             return Err(tr("indique la clé Google Maps").to_owned());
         }
-        if settings.home.is_empty() {
-            return Err(tr("indique l'adresse de la maison").to_owned());
-        }
         store::open()?;
         SETTINGS.set(settings);
         Ok(())
@@ -270,8 +269,11 @@ impl Guest for GoogleMaps {
         false
     }
 
-    fn on_permission(_name: String, _granted: bool) -> bool {
-        false
+    fn on_permission(name: String, _granted: bool) -> bool {
+        // Accordée, retirée, ou la maison a changé de place.
+        HOME.set(None);
+        LOST.set(None);
+        name == "location"
     }
 
     fn on_credential(_need: String, _credential: Option<String>) -> bool {
@@ -327,17 +329,29 @@ fn needed<'a>(args: &'a Value, name: &str) -> Result<&'a str, String> {
     argument(args, name)?.ok_or_else(|| fill(tr("il manque « {name} »"), &[("name", name)]))
 }
 
+/// Adresse de la maison : celle des réglages, sinon celle de l'appareil, si elle est permise.
+fn address() -> Result<String, String> {
+    let written = settings().home;
+    if !written.is_empty() {
+        return Ok(written);
+    }
+    location::current()
+        .ok()
+        .map(|place| place.address)
+        .filter(|address| !address.is_empty())
+        .ok_or_else(|| {
+            tr("indique l'adresse de la maison dans les réglages, ou permets à ce module de la connaître")
+                .to_owned()
+        })
+}
+
 /// Lieu de la maison. Sans `insist`, un échec récent est rendu sans rappeler Google.
 fn home(insist: bool) -> Result<Place, String> {
     let now = Timestamp::now();
     if let Some(home) = HOME.with_borrow(Clone::clone) {
         return Ok(home);
     }
-    let Settings {
-        google,
-        home: address,
-        ..
-    } = settings();
+    let (google, address) = (settings().google, address()?);
     let since = (now - HOME_AGE).as_second();
     let recent = LOST.with_borrow(Clone::clone);
     let home = if let Some(home) = store::home(&address, since)? {
@@ -468,7 +482,7 @@ fn travel_time(args: &Value) -> Result<Reply, String> {
         if is_home(text) {
             return Ok(Place {
                 name: tr("la maison").to_owned(),
-                address: settings().home,
+                address: address()?,
                 ..home.clone()
             });
         }

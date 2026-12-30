@@ -18,7 +18,7 @@ Your ONVIF cameras: an image on the home page, the live view in the Media page, 
 ## Add a camera
 
 1. In the camera's app, turn on **ONVIF** if there is such a setting, and create a **camera account**. For a Tapo: **Advanced Settings > Camera Account**. It is not your account with the brand.
-2. In the admin page, open **Modules > Cameras > Your cameras**, then **Add**.
+2. In the admin page, open **Applications > Cameras > Your cameras**, then **Add**.
 3. Give a name, the address with the ONVIF port (`http://192.168.1.49:2020` for a Tapo, often port 80 elsewhere), the account and the password.
 4. **Check** asks the camera and takes an image. The form then shows only what this camera allows.
 5. Set it up, then **Save**. Four cameras at most.

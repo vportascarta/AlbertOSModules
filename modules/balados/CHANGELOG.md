@@ -2,6 +2,10 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.3.0
+
+- Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent.
+
 ## 0.2.0
 
 - Il demande ses permissions une à une, dans les réglages du module.

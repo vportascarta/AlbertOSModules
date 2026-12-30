@@ -18,7 +18,7 @@ Tes caméras ONVIF : une image sur la page de repos, le direct dans la page Méd
 ## Ajouter une caméra
 
 1. Dans l'application de la caméra, active **ONVIF** si c'est un réglage, et crée un **compte de caméra**. Pour une Tapo : **Paramètres avancés > Compte de la caméra**. Ce n'est pas ton compte chez la marque.
-2. Dans l'administration, ouvre **Modules > Caméras > Tes caméras**, puis **Ajouter**.
+2. Dans l'administration, ouvre **Applications > Caméras > Tes caméras**, puis **Ajouter**.
 3. Donne un nom, l'adresse avec le port ONVIF (`http://192.168.1.49:2020` pour une Tapo, souvent le port 80 ailleurs), le compte et le mot de passe.
 4. **Vérifier** interroge la caméra et prend une image. Le formulaire montre ensuite seulement ce que cette caméra permet.
 5. Règle, puis **Enregistrer**. Quatre caméras au plus.

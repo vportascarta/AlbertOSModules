@@ -32,12 +32,12 @@ For Maps Static API, set both “per day” rows, with and without a signature. 
 ## Settings
 
 - **Google Maps key:** the key you just created.
-- **Home address:** complete, with the city. It is the starting point and gives the time zone.
+- **Home address:** empty, it is the one in **Home > Location**, if you allow the module to know it. Otherwise, write it in full, with the city. It is the starting point and gives the time zone.
 - **Extra time:** the time kept on top of the route, to get out and park.
 
 ## Your regular routes
 
-- Add them by voice, or in the admin page: **Modules > Google Maps > Regular routes**. The page shows you the place Google found before saving.
+- Add them by voice, or in the admin page: **Applications > Google Maps > Regular routes**. The page shows you the place Google found before saving.
 - The module follows traffic from 90 minutes before departure, and rings when it's time to leave.
 - **On my way** and **Not this time** stop the reminders for that route for the day.
 - The **Time to leave** and **Unusual traffic** notifications are set separately. The second is silent by default.

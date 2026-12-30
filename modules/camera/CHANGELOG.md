@@ -2,6 +2,10 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.4.0
+
+- Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent.
+
 ## 0.3.0
 
 - Ajoute une caméra sans taper son adresse : « Rechercher sur le réseau » montre celles qui s’annoncent.

@@ -18,7 +18,7 @@ Le tue telecamere ONVIF: un'immagine nella pagina di riposo, la diretta nella pa
 ## Aggiungere una telecamera
 
 1. Nell'app della telecamera, attiva **ONVIF** se è un'impostazione, e crea un **account della telecamera**. Per una Tapo: **Impostazioni avanzate > Account videocamera**. Non è il tuo account presso la marca.
-2. Nell'amministrazione, apri **Moduli > Telecamere > Le tue telecamere**, poi **Aggiungi**.
+2. Nell'amministrazione, apri **Applicazioni > Telecamere > Le tue telecamere**, poi **Aggiungi**.
 3. Indica un nome, l'indirizzo con la porta ONVIF (`http://192.168.1.49:2020` per una Tapo, spesso la porta 80 altrove), l'account e la password.
 4. **Verifica** interroga la telecamera e prende un'immagine. Il modulo mostra poi solo ciò che questa telecamera permette.
 5. Regola, poi **Salva**. Quattro telecamere al massimo.

@@ -13,7 +13,7 @@ Tus pódcast en la página Multimedia, por su flujo RSS, con sus capítulos. Sin
 ## Añadir un pódcast
 
 1. Busca la dirección de su **flujo RSS**: la mayoría la da en su sitio.
-2. En la administración, abre **Módulos > Pódcast > Mis pódcast**, y luego **Añadir**.
+2. En la administración, abre **Aplicaciones > Pódcast > Mis pódcast**, y luego **Añadir**.
 3. Pega la dirección. **Comprobar** lee el flujo y muestra su último episodio.
 4. **Guarda.** El nombre es el del pódcast si no escribes nada. Cincuenta pódcast como máximo.
 

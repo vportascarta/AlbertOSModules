@@ -13,7 +13,7 @@ Your podcasts in the Media page, through their RSS feed, with their chapters. No
 ## Adding a podcast
 
 1. Find the address of its **RSS feed**: most podcasts give it on their website.
-2. In the admin page, open **Modules > Podcasts > My podcasts**, then **Add**.
+2. In the admin page, open **Applications > Podcasts > My podcasts**, then **Add**.
 3. Paste the address. **Check** reads the feed and shows its latest episode.
 4. **Save.** The name is the podcast's if you write nothing. Fifty podcasts at most.
 

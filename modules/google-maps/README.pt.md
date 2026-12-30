@@ -32,12 +32,12 @@ Para a Maps Static API, ajuste as duas linhas “por dia”, com e sem assinatur
 ## Configurações
 
 - **Chave do Google Maps:** a chave que você acabou de criar.
-- **Endereço de casa:** completo, com a cidade. Serve de partida e define o fuso horário.
+- **Endereço de casa:** vazio, é o de **Casa > Localização**, se você permitir que o módulo o conheça. Senão, escreva-o completo, com a cidade. Serve de partida e define o fuso horário.
 - **Folga:** o tempo a mais além do trajeto, para sair e estacionar.
 
 ## Seus trajetos regulares
 
-- Adicione-os por voz, ou na administração: **Módulos > Google Maps > Trajetos regulares**. A página mostra o lugar encontrado pelo Google antes de salvar.
+- Adicione-os por voz, ou na administração: **Aplicativos > Google Maps > Trajetos regulares**. A página mostra o lugar encontrado pelo Google antes de salvar.
 - O módulo acompanha o trânsito a partir de 90 minutos antes da saída, e toca quando é hora de sair.
 - **Estou indo** e **Desta vez não** param os avisos desse trajeto no dia.
 - As notificações **Hora de sair** e **Trânsito incomum** são ajustadas à parte. A segunda é silenciosa no início.

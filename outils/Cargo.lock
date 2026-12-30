@@ -43,6 +43,7 @@ dependencies = [
  "base64",
  "futures-util",
  "getrandom 0.4.4",
+ "memchr",
  "reqwest",
  "rusqlite",
  "rustix",

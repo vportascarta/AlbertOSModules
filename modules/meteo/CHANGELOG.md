@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.6.0
+
+- Le module ne demande que la ville de la maison, jamais son adresse. Tu peux lui en donner moins, à 10 km près.
+- Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent.
+
 ## 0.5.0
 
 - Laisse la ville vide : le module donne la météo de la maison, réglée dans Maison > Position, si tu lui en donnes la permission. Une dizaine de kilomètres de précision suffit.

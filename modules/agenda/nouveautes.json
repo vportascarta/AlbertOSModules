@@ -1,19 +1,16 @@
 {
+  "0.2.0": {
+    "fr": ["Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent."],
+    "en": ["The module follows contract v1.beta4: it needs AlbertOS 0.17.0. Your settings stay."],
+    "es": ["El módulo sigue el contrato v1.beta4: necesita AlbertOS 0.17.0. Tus ajustes se conservan."],
+    "it": ["Il modulo segue il contratto v1.beta4: richiede AlbertOS 0.17.0. Le tue impostazioni restano."],
+    "pt": ["O módulo segue o contrato v1.beta4: exige o AlbertOS 0.17.0. Suas configurações ficam."]
+  },
   "0.1.0": {
-    "fr": [
-      "Tes rendez-vous sur la page de repos, à la voix et en rappel, depuis l'adresse iCal de tes agendas. Chaque profil a les siens."
-    ],
-    "en": [
-      "Your events on the idle page, by voice and as reminders, from the iCal address of your calendars. Each profile has its own."
-    ],
-    "es": [
-      "Tus citas en la página de reposo, por voz y como avisos, desde la dirección iCal de tus agendas. Cada perfil tiene las suyas."
-    ],
-    "it": [
-      "I tuoi appuntamenti nella pagina di riposo, a voce e come avvisi, dall'indirizzo iCal delle tue agende. Ogni profilo ha i suoi."
-    ],
-    "pt": [
-      "Seus compromissos na página de repouso, por voz e como avisos, a partir do endereço iCal das suas agendas. Cada perfil tem os seus."
-    ]
+    "fr": ["Tes rendez-vous sur la page de repos, à la voix et en rappel, depuis l'adresse iCal de tes agendas. Chaque profil a les siens."],
+    "en": ["Your events on the idle page, by voice and as reminders, from the iCal address of your calendars. Each profile has its own."],
+    "es": ["Tus citas en la página de reposo, por voz y como avisos, desde la dirección iCal de tus agendas. Cada perfil tiene las suyas."],
+    "it": ["I tuoi appuntamenti nella pagina di riposo, a voce e come avvisi, dall'indirizzo iCal delle tue agende. Ogni profilo ha i suoi."],
+    "pt": ["Seus compromissos na página de repouso, por voz e como avisos, a partir do endereço iCal das suas agendas. Cada perfil tem os seus."]
   }
 }

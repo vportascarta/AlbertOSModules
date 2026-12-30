@@ -13,7 +13,7 @@ Tes balados dans la page Média, par leur flux RSS, avec leurs chapitres. Sans c
 ## Ajouter un balado
 
 1. Trouve l'adresse de son **flux RSS** : la plupart des balados la donnent sur leur site.
-2. Dans l'administration, ouvre **Modules > Balados > Mes balados**, puis **Ajouter**.
+2. Dans l'administration, ouvre **Applications > Balados > Mes balados**, puis **Ajouter**.
 3. Colle l'adresse. **Vérifier** lit le flux et montre son dernier épisode.
 4. **Enregistre.** Le nom est celui du balado si tu n'écris rien. Cinquante balados au plus.
 

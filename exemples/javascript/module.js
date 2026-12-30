@@ -2,9 +2,9 @@
 //
 // Chaque interface de wit/module.wit que l'hôte fournit s'importe par son nom et la version
 // du contrat ; ce que le module doit écrire s'exporte dans `guest`, en camelCase.
-import { execute } from "albertos:module/database@1.0.0-beta.3";
-import { request } from "albertos:module/http@1.0.0-beta.3";
-import { write as log } from "albertos:module/log@1.0.0-beta.3";
+import { execute } from "albertos:module/database@1.0.0-beta.4";
+import { request } from "albertos:module/http@1.0.0-beta.4";
+import { write as log } from "albertos:module/log@1.0.0-beta.4";
 
 // Chaque texte français, et ses traductions.
 const TEXTS = {

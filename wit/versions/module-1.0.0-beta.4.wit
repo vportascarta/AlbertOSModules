@@ -1,0 +1,452 @@
+package albertos:module@1.0.0-beta.4;
+
+/// Contrat entre AlbertOS et un module.
+///
+/// Un module reste chargé entre les appels et garde donc ses connexions. Il ne
+/// reçoit qu'un appel à la fois.
+///
+/// Tout ce qui touche au monde extérieur demande une permission, déclarée par `describe` avec
+/// sa raison. La personne peut la refuser ou la retirer : la fonction rend alors une erreur,
+/// dont le texte commence par « DENIED » quand elle n'a que du texte, et le module continue.
+///
+/// Voici la v1.beta4. Tant que le contrat est en bêta, un module ne marche qu'avec la bêta
+/// pour laquelle il est compilé. À partir de la v1, il marchera avec toutes les 1.x.
+world module {
+  import log;
+  import http;
+  import websocket;
+  import notifications;
+  import database;
+  import media;
+  import context;
+  import files;
+  import location;
+  import credentials;
+  import tasks;
+  export guest;
+}
+
+/// Journal de l'appareil.
+interface log {
+  /// Écrit une ligne. N'y mets jamais de secret.
+  write: func(message: string);
+}
+
+/// Requêtes HTTP, vers les hôtes approuvés seulement.
+interface http {
+  /// Fait une requête et rend le corps de la réponse. Un statut autre que 2xx
+  /// est une erreur, dont le texte commence par « HTTP » et le code.
+  /// Les redirections ne sont pas suivies.
+  request: func(method: string, url: string, headers: list<tuple<string, string>>, body: option<string>) -> result<string, string>;
+
+  record response {
+    status: u16,
+    headers: list<tuple<string, string>>,
+    body: list<u8>,
+  }
+
+  /// Même chose avec des octets, pour envoyer ou recevoir une image ou un autre fichier.
+  /// Tout statut est une réponse ; seul un échec du réseau est une erreur. 16 Mo au plus.
+  fetch: func(method: string, url: string, headers: list<tuple<string, string>>, body: option<list<u8>>) -> result<response, string>;
+
+  /// Même chose que `fetch`, sans attendre : rend un numéro, et la réponse arrive par
+  /// `on-response`. Pour un serveur qui répond quand il a du nouveau. 60 s et quatre
+  /// demandes en cours au plus.
+  start: func(method: string, url: string, headers: list<tuple<string, string>>, body: option<list<u8>>) -> result<u32, string>;
+}
+
+/// Connexions WebSocket, vers les hôtes approuvés seulement.
+interface websocket {
+  /// Ouvre une connexion et rend son numéro. Les messages reçus arrivent par
+  /// `on-message`, la fermeture par `on-close`.
+  connect: func(url: string) -> result<u32, string>;
+  send: func(socket: u32, message: string) -> result<_, string>;
+}
+
+/// Notifications, dans les canaux déclarés par `describe`.
+interface notifications {
+  /// Affiche une notification. La personne décide ce que devient chaque canal : affiché,
+  /// silencieux, analysé ou ignoré. `id` la désigne : le même remplace la précédente.
+  /// Renvoyer la même ne fait rien, même si elle a été écartée ; l'appeler à chaque
+  /// `refresh` est donc sans danger.
+  notify: func(channel: string, id: string, title: string, body: string) -> result<_, string>;
+
+  record button { id: string, label: string }
+
+  record notification {
+    channel: string,
+    id: string,
+    title: string,
+    body: string,
+    /// JPEG ou PNG, 1 Mo au plus.
+    image: option<list<u8>>,
+    /// Trois au plus. Un toucher arrive dans `on-action`.
+    buttons: list<button>,
+  }
+
+  /// Même chose que `notify`, avec une image et des boutons.
+  post: func(notification: notification) -> result<_, string>;
+
+  /// Retire une notification qui n'a plus lieu d'être.
+  withdraw: func(channel: string, id: string) -> result<_, string>;
+}
+
+/// Base SQLite privée du module. Personne d'autre ne la lit, et il ne voit que la sienne.
+///
+/// Demande `"database": true` dans `describe`. La personne choisit la place accordée, 10 Mo
+/// au départ, et peut tout effacer : crée tes tables avec `create table if not exists`.
+/// Un texte, un bloc ou une ligne fait au plus 1 Mo, une instruction dure au plus 2 s.
+///
+/// `attach`, `vacuum`, les tables temporaires, les transactions et la plupart des `pragma`
+/// sont refusés. `pragma user_version` suit la version de tes tables, et `fts5` cherche
+/// dans des textes.
+interface database {
+  variant value {
+    null,
+    integer(s64),
+    real(f64),
+    text(string),
+    blob(list<u8>),
+  }
+
+  /// Une instruction. Donne toujours les valeurs par `params`, à la place des `?` :
+  /// un texte reçu de l'extérieur ne doit jamais être collé dans `sql`.
+  record statement { sql: string, params: list<value> }
+
+  record answer {
+    columns: list<string>,
+    rows: list<list<value>>,
+    /// Lignes ajoutées, changées ou effacées.
+    changed: u64,
+    /// Numéro de la dernière ligne ajoutée.
+    inserted: s64,
+  }
+
+  variant error {
+    /// La place accordée est pleine ; lire et effacer marchent encore.
+    full,
+    /// L'instruction, ou sa réponse, est trop longue.
+    too-much(string),
+    /// Un module ne peut pas faire cela.
+    forbidden(string),
+    /// SQLite refuse l'instruction.
+    sql(string),
+  }
+
+  /// Exécute une instruction ; 10 000 lignes et 4 Mo au plus reviennent.
+  execute: func(sql: string, params: list<value>) -> result<answer, error>;
+
+  /// Exécute toutes les instructions, ou aucune si l'une échoue. 1 000 au plus.
+  batch: func(statements: list<statement>) -> result<_, error>;
+}
+
+/// Images, sons et vidéos, vers les hôtes approuvés pour `media` seulement.
+///
+/// Le module demande, AlbertOS fait : il ne reçoit jamais de son ni de vidéo. Une caméra ou
+/// une carte se montre dans un widget `image` ; ce qui se joue ou se regarde s'ouvre dans la
+/// page Média.
+interface media {
+  /// Adresse `http`, `https`, `rtsp` ou `rtsps`. Un compte et un mot de passe vont dans
+  /// l'adresse, encodés. Les en-têtes ne servent qu'à `http` et `https`.
+  record origin { url: string, headers: list<tuple<string, string>> }
+
+  /// Ce que la page montre autour.
+  record about {
+    title: string,
+    /// Artiste, station ou lieu.
+    subtitle: string,
+    /// Adresse d'une image, pour un son.
+    cover: option<string>,
+    /// Vrai pour un direct : il se rouvre seul après une panne.
+    live: bool,
+  }
+
+  record info {
+    /// Largeur et hauteur, s'il y a une image.
+    picture: option<tuple<u32, u32>>,
+    sound: bool,
+    codec: string,
+    /// Durée, si elle est connue.
+    seconds: option<f64>,
+  }
+
+  enum state { opening, playing, paused, reconnecting, closed }
+
+  /// Prend une image JPEG, de cette largeur au plus. Compte une à quelques secondes.
+  snapshot: func(source: origin, max-width: u32) -> result<list<u8>, string>;
+
+  /// Dit ce que contient un flux.
+  probe: func(source: origin) -> result<info, string>;
+
+  /// Ouvre dans la page Média ; AlbertOS reconnaît un son, une photo ou une vidéo. Demande
+  /// `"media": { "open": true }` dans `describe`. Permis seulement quand la personne le
+  /// demande : pendant un outil ou `on-action`. Rend un numéro.
+  open: func(source: origin, about: about) -> result<u32, string>;
+
+  /// Change les textes ou la couverture de ce que le module a ouvert.
+  update: func(id: u32, about: about) -> result<_, string>;
+
+  /// Ferme ce que le module a ouvert.
+  close: func(id: u32) -> result<_, string>;
+
+  status: func(id: u32) -> state;
+}
+
+/// Ce que le module peut savoir de l'appareil.
+interface context {
+  enum access {
+    granted,
+    /// Facultative, et pas encore décidée. S'en servir la demande à l'écran ; la réponse
+    /// arrive par `on-permission`.
+    undecided,
+    denied,
+  }
+
+  /// À qui sert cet exemplaire du module. Il ne sait jamais de qui il s'agit.
+  enum owner { house, person }
+
+  /// Vrai si cet appareil connaît une interface du contrat, comme `database`, ou une sorte
+  /// de widget, comme `chart`. Faux pour ce que cette version d'AlbertOS ne fait pas encore.
+  supports: func(name: string) -> bool;
+
+  /// Où en est une permission déclarée par `describe`. Celle qui ne l'est pas est refusée.
+  permission: func(name: string) -> access;
+
+  /// Un module de portée `user` a un exemplaire par personne, avec sa mémoire, sa base et
+  /// ses réglages.
+  serves: func() -> owner;
+}
+
+/// Fichiers privés du module. Demande la permission `files`.
+///
+/// Un nom est fait de lettres, chiffres, points, tirets et soulignés, sans dossier. La
+/// personne choisit la place accordée et peut tout effacer.
+interface files {
+  variant error {
+    denied,
+    /// La place accordée est pleine ; lire et effacer marchent encore.
+    full,
+    missing,
+    failed(string),
+  }
+
+  record entry { name: string, size: u64 }
+
+  %list: func() -> result<list<entry>, error>;
+  /// 16 Mo au plus par fichier. L'ancien reste entier si l'écriture échoue.
+  write: func(name: string, data: list<u8>) -> result<_, error>;
+  read: func(name: string) -> result<list<u8>, error>;
+  delete: func(name: string) -> result<_, error>;
+}
+
+/// Position de la maison, telle que la personne l'a saisie. Demande la permission `location`.
+interface location {
+  /// Ce que la personne accorde : parfois moins que ce que le module a demandé.
+  enum level {
+    /// Des coordonnées arrondies à une dizaine de kilomètres, et le pays.
+    area,
+    /// La ville et le pays, avec des coordonnées qui la situent sans dire où dans la ville.
+    city,
+    /// L'adresse et les coordonnées, telles que la personne les a saisies.
+    exact,
+  }
+
+  record place {
+    level: level,
+    latitude: f64,
+    longitude: f64,
+    /// Code de deux lettres, comme « CA ».
+    country: string,
+    /// Ville ou lieu, pour l'affichage ; vide si elle n'est pas connue ou pas accordée.
+    name: string,
+    /// Adresse complète ; vide si elle n'est pas connue ou pas accordée.
+    address: string,
+  }
+
+  variant error {
+    denied,
+    /// La personne n'a pas indiqué où est la maison.
+    unknown,
+  }
+
+  current: func() -> result<place, error>;
+}
+
+/// Identifiants gardés par AlbertOS. Demande la permission `credentials`.
+///
+/// Le module ne reçoit jamais un secret : il place dans ses requêtes une marque, qu'AlbertOS
+/// remplace au moment d'envoyer, et seulement vers les adresses liées à cet identifiant. Une
+/// marque envoyée ailleurs fait échouer la requête. Elle ne vaut rien hors de l'appareil et
+/// change à chaque démarrage : ne la garde pas, garde l'`id`.
+interface credentials {
+  type id = string;
+
+  enum kind {
+    /// Une clé ou un jeton, seul.
+    token,
+    /// Un compte et son mot de passe.
+    login,
+    /// Un compte ouvert sur la page du service, par OAuth.
+    account,
+  }
+
+  /// Ce que le module cherche, montré à la personne.
+  record need {
+    /// Nom du besoin, comme `mail` : le redemander rend le même identifiant.
+    name: string,
+    kind: kind,
+    /// Service, comme `microsoft` ou `Home Assistant`.
+    service: string,
+    /// Où il servira. Chaque adresse doit aussi être permise au module.
+    hosts: list<string>,
+    /// Droits demandés au service, pour `account`.
+    scopes: list<string>,
+    why: string,
+  }
+
+  record summary {
+    id: id,
+    name: string,
+    kind: kind,
+    service: string,
+    /// Faux s'il faut s'y reconnecter.
+    ready: bool,
+  }
+
+  enum part { secret, username, password }
+
+  /// Comment écrire la valeur là où la marque est placée.
+  enum form {
+    /// Telle quelle, dans un en-tête.
+    plain,
+    /// Dans une adresse.
+    url,
+    /// Entre guillemets, dans du JSON.
+    json,
+    /// Entre deux balises, dans du XML.
+    xml,
+    /// Compte et mot de passe, pour l'en-tête « Authorization: Basic ».
+    basic,
+  }
+
+  enum algorithm { sha1, sha256, hmac-sha1, hmac-sha256 }
+
+  enum encoding { hex, base64 }
+
+  variant error {
+    denied,
+    /// La personne n'a pas encore répondu ; `on-credential` le dira.
+    pending,
+    /// Cet identifiant n'existe plus, ou n'est pas permis à ce module.
+    unknown,
+    /// Il faut s'y reconnecter.
+    expired,
+    failed(string),
+  }
+
+  /// Demande un identifiant à la personne ; elle en choisit un ou en crée un. Permis
+  /// pendant un geste de sa part, ou une seule fois par besoin sinon.
+  request: func(need: need) -> result<id, error>;
+
+  /// Identifiants permis à ce module, et rien des autres.
+  granted: func() -> list<summary>;
+
+  /// Marque remplacée par le secret à l'envoi : adresse, en-têtes ou corps d'une requête,
+  /// message WebSocket, adresse d'un média.
+  marker: func(credential: id, part: part, form: form) -> result<string, error>;
+
+  /// Marque remplacée par une empreinte de `before`, du secret, puis d'`after`. Pour les
+  /// services qui ne veulent pas du secret lui-même. Le module ne voit pas l'empreinte :
+  /// elle suffirait à retrouver un mot de passe trop simple. Pour un `hmac`, le secret est
+  /// la clé.
+  digest: func(credential: id, algorithm: algorithm, before: list<u8>, after: list<u8>, encoding: encoding) -> result<string, error>;
+
+  /// Ne plus s'en servir. AlbertOS l'efface si aucun autre module ne l'utilise.
+  release: func(credential: id) -> result<_, error>;
+}
+
+/// Travail long, dans un second exemplaire du module, avec sa propre mémoire. Demande la
+/// permission `background`. La personne voit chaque tâche et peut l'arrêter.
+interface tasks {
+  enum outcome {
+    done,
+    failed,
+    /// Arrêtée par la personne ou par le module.
+    stopped,
+    /// L'appareil a redémarré. Rien ne repart seul.
+    interrupted,
+  }
+
+  variant error {
+    denied,
+    /// Une tâche de ce module est déjà en cours.
+    busy,
+    failed(string),
+  }
+
+  /// Lance `run` dans l'autre exemplaire et rend un numéro. `title` est montré à la
+  /// personne ; la fin arrive par `on-task`. Une tâche à la fois par module.
+  start: func(name: string, args: string, title: string) -> result<u32, error>;
+
+  stop: func(task: u32) -> result<_, error>;
+
+  /// Depuis `run` : dit où il en est, de 0 à 1 si c'est connu, et rend vrai s'il faut
+  /// s'arrêter. À appeler souvent : une tâche qui ne répond plus est arrêtée de force.
+  progress: func(part: option<f32>, message: string) -> bool;
+}
+
+/// Ce que le module écrit.
+interface guest {
+  use http.{response};
+  use credentials.{id};
+  use tasks.{outcome};
+
+  /// Image donnée au modèle, en plus de `summary`.
+  record picture { alt: string, data: list<u8> }
+
+  /// `summary` est rendu au modèle ; `widgets` est un tableau JSON affiché tel quel.
+  /// `images` ne sert que si `context.supports("vision")` ; sinon, laisse la liste vide.
+  record reply { summary: string, widgets: string, images: list<picture> }
+
+  /// Décrit le module en JSON : nom, version, portée, permissions, réglages, outils et
+  /// période de rafraîchissement. Appelé avant toute approbation : rien n'est permis.
+  describe: func() -> string;
+
+  /// Reçoit les réglages : un objet JSON de textes, plus `language`. D'un secret, seulement
+  /// l'`id` à donner à `credentials.marker`. C'est aussi le moment de préparer ses tables.
+  configure: func(config: string) -> result<_, string>;
+
+  /// Exécute un outil demandé par le modèle ; `args` est un objet JSON.
+  call: func(tool: string, args: string) -> result<reply, string>;
+
+  /// Rend la tuile permanente en JSON, vide s'il n'y en a pas. Appelé
+  /// régulièrement : c'est aussi le moment de rouvrir une connexion perdue.
+  refresh: func() -> result<string, string>;
+
+  /// Bouton touché à l'écran. Le modèle ne peut pas déclencher cet appel.
+  /// Un `id` qui commence par « cancel » annule : des boutons où il y en a un
+  /// demandent une confirmation, et le visage le montre.
+  on-action: func(id: string) -> result<_, string>;
+
+  /// Rend vrai si la tuile doit être rafraîchie.
+  on-message: func(socket: u32, message: string) -> bool;
+  on-close: func(socket: u32);
+
+  /// Réponse à `http.start`. Rend vrai si la tuile doit être rafraîchie.
+  on-response: func(request: u32, answer: result<response, string>) -> bool;
+
+  /// La personne a accordé, refusé ou retiré une permission. Rend vrai si la tuile doit
+  /// être rafraîchie, comme les deux suivantes.
+  on-permission: func(name: string, granted: bool) -> bool;
+
+  /// Réponse à `credentials.request`, par le nom du besoin. Sans `id`, la personne a refusé,
+  /// ou l'identifiant vient d'être supprimé.
+  on-credential: func(need: string, credential: option<id>) -> bool;
+
+  /// Fin d'une tâche, avec ce qu'a rendu `run`, ou la raison de l'échec.
+  on-task: func(task: u32, outcome: outcome, answer: string) -> bool;
+
+  /// Le travail de `tasks.start`, dans un exemplaire à part que `configure` a préparé.
+  /// Base, fichiers et réseau sont les mêmes ; ni widget, ni outil n'y passent.
+  run: func(name: string, args: string) -> result<string, string>;
+}

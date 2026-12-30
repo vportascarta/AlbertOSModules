@@ -32,12 +32,12 @@ Pour Maps Static API, règle les deux lignes « par jour », avec et sans signat
 ## Réglages
 
 - **Clé Google Maps :** la clé que tu viens de créer.
-- **Adresse de la maison :** complète, avec la ville. Elle sert de départ et donne le fuseau horaire.
+- **Adresse de la maison :** vide, c'est celle de **Maison > Position**, si tu permets au module de la connaître. Sinon, écris-la complète, avec la ville. Elle sert de départ et donne le fuseau horaire.
 - **Avance :** le temps gardé en plus du trajet, pour sortir et te garer.
 
 ## Tes trajets réguliers
 
-- Ajoute-les à la voix, ou dans l'administration : **Modules > Google Maps > Trajets réguliers**. La page te montre le lieu trouvé par Google avant d'enregistrer.
+- Ajoute-les à la voix, ou dans l'administration : **Applications > Google Maps > Trajets réguliers**. La page te montre le lieu trouvé par Google avant d'enregistrer.
 - Le module suit le trafic dès 90 minutes avant le départ, et sonne quand il faut partir.
 - **C'est parti** et **Pas cette fois** arrêtent les rappels de ce trajet pour la journée.
 - Les notifications **Heure de départ** et **Trafic inhabituel** se règlent à part. La seconde est silencieuse au départ.

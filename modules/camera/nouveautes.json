@@ -1,4 +1,11 @@
 {
+  "0.4.0": {
+    "fr": ["Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent."],
+    "en": ["The module follows contract v1.beta4: it needs AlbertOS 0.17.0. Your settings stay."],
+    "es": ["El módulo sigue el contrato v1.beta4: necesita AlbertOS 0.17.0. Tus ajustes se conservan."],
+    "it": ["Il modulo segue il contratto v1.beta4: richiede AlbertOS 0.17.0. Le tue impostazioni restano."],
+    "pt": ["O módulo segue o contrato v1.beta4: exige o AlbertOS 0.17.0. Suas configurações ficam."]
+  },
   "0.3.0": {
     "fr": ["Ajoute une caméra sans taper son adresse : « Rechercher sur le réseau » montre celles qui s’annoncent.", "Demande « qui est à la porte ? » : l’assistant regarde l’image, si son modèle sait les lire.", "Le module ne voit plus le mot de passe de tes caméras : AlbertOS le place lui-même dans chaque demande, et seulement vers la caméra concernée.", "Le module suit le contrat v1.beta3 : il demande AlbertOS 0.16.0. Tes réglages restent."],
     "en": ["Add a camera without typing its address: “Search the network” shows the ones that announce themselves.", "Ask “who is at the door?”: the assistant looks at the picture, if its model can read images.", "The module no longer sees your cameras’ passwords: AlbertOS puts each one in the requests itself, and only for the camera it belongs to.", "The module follows contract v1.beta3: it needs AlbertOS 0.16.0. Your settings stay."],

@@ -32,12 +32,12 @@ Per Maps Static API, imposta le due righe «al giorno», con e senza firma. Ragg
 ## Impostazioni
 
 - **Chiave Google Maps:** la chiave appena creata.
-- **Indirizzo di casa:** completo, con la città. Serve da partenza e dà il fuso orario.
+- **Indirizzo di casa:** vuoto, è quello di **Casa > Posizione**, se consenti al modulo di conoscerlo. Altrimenti, scrivilo completo, con la città. Serve da partenza e dà il fuso orario.
 - **Anticipo:** il tempo in più rispetto al tragitto, per uscire e parcheggiare.
 
 ## I tuoi tragitti abituali
 
-- Aggiungili a voce, o nell'amministrazione: **Moduli > Google Maps > Tragitti abituali**. La pagina ti mostra il luogo trovato da Google prima di salvare.
+- Aggiungili a voce, o nell'amministrazione: **Applicazioni > Google Maps > Tragitti abituali**. La pagina ti mostra il luogo trovato da Google prima di salvare.
 - Il modulo segue il traffico da 90 minuti prima della partenza, e suona quando bisogna partire.
 - **Sto partendo** e **Non stavolta** fermano gli avvisi di quel tragitto per la giornata.
 - Le notifiche **Ora di partire** e **Traffico insolito** si regolano a parte. La seconda all'inizio è silenziosa.

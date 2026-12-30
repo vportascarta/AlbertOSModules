@@ -55,7 +55,7 @@ impl Guest for Meteo {
                     { "host": "tilecache.rainviewer.com", "why": all("Image radar") },
                     { "host": "ows.terrestris.de", "why": all("Carte sous l'image radar") },
                 ] },
-                { "name": "location", "optional": true, "why": all("Donner la météo de la maison sans demander la ville") },
+                { "name": "location", "level": "city", "optional": true, "why": all("Donner la météo de la maison sans demander la ville") },
             ],
             "settings": [
                 { "key": "city", "label": all("Ville"),

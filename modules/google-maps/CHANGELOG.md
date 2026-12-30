@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.5.0
+
+- Laisse l’adresse de la maison vide : tes trajets partent de celle de Maison > Position, si tu le permets.
+- Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent.
+
 ## 0.4.0
 
 - Le module ne voit plus ta clé : AlbertOS la place lui-même dans chaque demande, et seulement vers Google.

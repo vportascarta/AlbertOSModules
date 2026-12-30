@@ -13,7 +13,7 @@ I tuoi podcast nella pagina Media, tramite il loro flusso RSS, con i capitoli. S
 ## Aggiungere un podcast
 
 1. Trova l'indirizzo del suo **flusso RSS**: la maggior parte dei podcast lo dà sul proprio sito.
-2. Nell'amministrazione, apri **Moduli > Podcast > I miei podcast**, poi **Aggiungi**.
+2. Nell'amministrazione, apri **Applicazioni > Podcast > I miei podcast**, poi **Aggiungi**.
 3. Incolla l'indirizzo. **Verifica** legge il flusso e mostra l'ultimo episodio.
 4. **Salva.** Il nome è quello del podcast se non scrivi nulla. Cinquanta podcast al massimo.
 
