@@ -22,6 +22,8 @@ Luces, sensores, calefacción, cerraduras y otros aparatos de tu [Home Assistant
 - **Entidades controlables:** mostradas con sus botones y controladas por el asistente.
 - **Entidades mostradas permanentemente:** las de la página de reposo. Vacío, muestra las escenas, los scripts y los 40 primeros aparatos.
 
+Albert reconoce una entidad por su nombre, sus alias, el nombre de su dispositivo o su habitación, tal como los conoce Home Assistant. Añade un alias en Home Assistant, en los ajustes de la entidad, para llamarla de otra manera.
+
 ## Seguridad
 
 Las cerraduras, alarmas, garajes y escenas piden un toque en la pantalla: el asistente no puede accionarlas por sí solo. Las escenas se pueden liberar en los ajustes.

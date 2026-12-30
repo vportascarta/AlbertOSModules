@@ -22,6 +22,8 @@ Luci, sensori, riscaldamento, serrature e altri apparecchi del tuo [Home Assista
 - **Entità comandabili:** mostrate con i loro pulsanti e comandate dall'assistente.
 - **Entità sempre mostrate:** quelle della pagina di riposo. Se vuoto, mostra le scene, gli script e i primi 40 apparecchi.
 
+Albert riconosce un'entità dal suo nome, dai suoi alias, dal nome del suo dispositivo o dalla sua stanza, come li conosce Home Assistant. Aggiungi un alias in Home Assistant, nelle impostazioni dell'entità, per chiamarla in un altro modo.
+
 ## Sicurezza
 
 Serrature, allarmi, garage e scene richiedono un tocco sullo schermo: l'assistente da solo non può azionarli. Le scene possono essere liberate nelle impostazioni.

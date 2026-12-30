@@ -36,6 +36,10 @@ const SUBSCRIBE: u64 = 2;
 /// Ce qui dit dans quelle pièce est chaque appareil.
 const REGISTRIES: [&str; 3] = ["area", "device", "entity"];
 
+/// Alias des entités, que leur registre ne donne pas : ils se demandent à part, par lots.
+const ALIASES: &str = "aliases";
+const ALIASES_AT_ONCE: usize = 200;
+
 /// Entités de la tuile tant que la personne n'en a pas choisi.
 const DEFAULT_TILES: usize = 40;
 /// Scènes et scripts montrés en plus, dans leur carte.
@@ -70,6 +74,8 @@ struct Home {
     display: Display,
     /// Registre demandé par chaque message sans réponse.
     asked: BTreeMap<u64, &'static str>,
+    /// Vrai si les alias sont à redemander.
+    unnamed: bool,
     /// Dernier numéro de message : Home Assistant exige qu'il augmente.
     sent: u64,
     socket: Option<u32>,
@@ -130,7 +136,7 @@ impl Guest for HomeAssistant {
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            "query": { "type": "string", "description": all("Mots du nom, par exemple « lampe salon ». Vide pour tout lister.") }
+                            "query": { "type": "string", "description": all("Mots du nom, d'un alias ou de la pièce, par exemple « lampe salon ». Vide pour tout lister.") }
                         }
                     }
                 },
@@ -263,7 +269,15 @@ impl Guest for HomeAssistant {
         let Ok(message) = parse(&message) else {
             return false;
         };
-        HOME.with_borrow_mut(|home| home.receive(socket, &message))
+        HOME.with_borrow_mut(|home| {
+            let changed = home.receive(socket, &message);
+            if std::mem::take(&mut home.unnamed) {
+                for request in home.ask_aliases() {
+                    transmit(socket, &request);
+                }
+            }
+            changed
+        })
     }
 
     fn on_close(socket: u32) {
@@ -349,10 +363,15 @@ impl Home {
                     return false;
                 };
                 // Un refus laisse les appareils dans une seule carte.
+                if registry == ALIASES {
+                    self.rooms.read_aliases(&message["result"]);
+                    return false;
+                }
                 if message["success"] == true {
                     self.rooms.read(registry, &message["result"]);
                     if registry == "entity" {
                         self.display.read(&message["result"]);
+                        self.unnamed = true;
                     }
                 }
                 true
@@ -390,6 +409,19 @@ impl Home {
         self.asked.insert(self.sent, registry);
         let kind = format!("config/{registry}_registry/list");
         transmit(socket, &json!({ "id": self.sent, "type": kind }));
+    }
+
+    /// Demandes d'alias, pour les seules entités permises.
+    fn ask_aliases(&mut self) -> Vec<Value> {
+        self.rooms.forget_aliases();
+        let ids: Vec<String> = self.listed().map(|entity| entity.id.clone()).collect();
+        let mut requests = Vec::new();
+        for ids in ids.chunks(ALIASES_AT_ONCE) {
+            self.sent += 1;
+            self.asked.insert(self.sent, ALIASES);
+            requests.push(json!({ "id": self.sent, "type": "config/entity_registry/get_entries", "entity_ids": ids }));
+        }
+        requests
     }
 
     /// Entités permises, sans celles que la personne a masquées dans Home Assistant.
@@ -566,7 +598,7 @@ fn allowed(id: &str) -> Result<Entity, String> {
 
 fn find(query: &str) -> Reply {
     HOME.with_borrow(|home| {
-        let found: Vec<Entity> = search(home.listed(), query)
+        let found: Vec<Entity> = search(home.listed(), &home.rooms, query)
             .into_iter()
             .map(|entity| home.display.rounded(entity))
             .collect();
@@ -581,10 +613,13 @@ fn find(query: &str) -> Reply {
             .iter()
             .map(|entity| {
                 let colon = tr(" : ");
+                let mut about = vec![entity.id.as_str()];
+                about.extend(home.rooms.of(&entity.id).map(|(room, _)| room));
+                about.extend(home.rooms.known_as(entity));
                 format!(
                     "{} ({}){colon}{}",
                     entity.name,
-                    entity.id,
+                    about.join(", "),
                     entity.readable()
                 )
             })
@@ -761,6 +796,48 @@ mod tests {
     }
 
     #[test]
+    fn trouve_par_alias_appareil_et_piece() {
+        let mut home = home("");
+        home.rooms.read(
+            "area",
+            &json!([{ "area_id": "s", "name": "Salon", "aliases": ["Vivoir"] }]),
+        );
+        home.rooms.read(
+            "device",
+            &json!([{ "id": "d", "name": "TRADFRI bulb", "name_by_user": "Lampadaire", "area_id": "s" }]),
+        );
+        let registry = json!([
+            { "entity_id": "light.l00", "device_id": "d" },
+            { "entity_id": "light.l01", "hidden_by": "user" },
+        ]);
+        home.sent = 9;
+        home.asked.insert(9, "entity");
+        let answer = json!({ "id": 9, "type": "result", "success": true, "result": registry });
+        home.receive(1, &answer);
+        // Une seule demande, sans ce qui est masqué ou pas permis.
+        assert!(home.unnamed);
+        let requests = home.ask_aliases();
+        assert_eq!(requests.len(), 1);
+        let asked = requests[0]["entity_ids"].to_string();
+        assert!(asked.contains("light.l00"));
+        assert!(!asked.contains("light.l01") && !asked.contains("sensor.secret"));
+        let id = home.sent;
+        let entries =
+            json!({ "light.l00": { "aliases": [null, " Grosse lampe "] }, "light.l02": null });
+        let answer = json!({ "id": id, "type": "result", "success": true, "result": entries });
+        home.receive(1, &answer);
+        let found = |query: &str| -> Vec<String> {
+            let found = search(home.listed(), &home.rooms, query);
+            found.into_iter().map(|entity| entity.id.clone()).collect()
+        };
+        for query in ["la grosse lampe", "lampadaire", "vivoir"] {
+            assert_eq!(found(query), ["light.l00"], "{query}");
+        }
+        let names = home.rooms.known_as(&home.entities["light.l00"]);
+        assert_eq!(names, ["Grosse lampe", "Lampadaire"]);
+    }
+
+    #[test]
     fn montre_quelque_chose_sans_choix() {
         let ids = |home: &Home| -> Vec<String> {
             home.shown()
@@ -790,7 +867,7 @@ mod tests {
         let answer = json!({ "id": 9, "type": "result", "success": true, "result": registry });
         assert!(home.receive(1, &answer));
         assert_eq!(ids(&home), ["climate.panne", "climate.salon"]);
-        assert!(search(home.listed(), "l00").is_empty());
+        assert!(search(home.listed(), &home.rooms, "l00").is_empty());
         // Une entité choisie mais pas permise ne laisse pas un écran vide sans raison.
         let nothing = tile(&self::home("sensor.secret")).to_string();
         assert!(nothing.contains("Aucun appareil"), "{nothing}");

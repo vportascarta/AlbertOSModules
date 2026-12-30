@@ -778,6 +778,20 @@ pub struct Rooms {
     devices: BTreeMap<String, String>,
     /// Pièce propre à une entité, puis son appareil.
     entities: BTreeMap<String, (String, String)>,
+    /// Autres noms des pièces, puis des entités, choisis dans Home Assistant.
+    nicknames: BTreeMap<String, Vec<String>>,
+    aliases: BTreeMap<String, Vec<String>>,
+    /// Nom de chaque appareil : il n'a pas d'alias à lui, mais la personne peut le renommer.
+    device_names: BTreeMap<String, String>,
+}
+
+/// Lit une liste d'alias. Un `null` y tient la place du nom habituel.
+fn aliases(item: &Value) -> Vec<String> {
+    let list = item["aliases"].as_array().into_iter().flatten();
+    list.filter_map(Value::as_str)
+        .map(|alias| alias.trim().to_owned())
+        .filter(|alias| !alias.is_empty())
+        .collect()
 }
 
 impl Rooms {
@@ -787,11 +801,25 @@ impl Rooms {
         let text = |item: &Value, key: &str| item[key].as_str().unwrap_or_default().to_owned();
         match registry {
             "area" => {
+                let named = items
+                    .clone()
+                    .map(|item| (text(item, "area_id"), aliases(item)));
+                self.nicknames = named.collect();
                 self.names = items
                     .map(|item| (text(item, "area_id"), text(item, "name")))
                     .collect();
             }
             "device" => {
+                let named = items.clone().map(|item| {
+                    let own = text(item, "name_by_user");
+                    let name = if own.is_empty() {
+                        text(item, "name")
+                    } else {
+                        own
+                    };
+                    (text(item, "id"), name)
+                });
+                self.device_names = named.collect();
                 self.devices = items
                     .map(|item| (text(item, "id"), text(item, "area_id")))
                     .collect();
@@ -817,6 +845,40 @@ impl Rooms {
         };
         let (id, name) = self.names.get_key_value(area)?;
         Some((name, id))
+    }
+
+    /// Oublie les alias, avant de les redemander.
+    pub fn forget_aliases(&mut self) {
+        self.aliases.clear();
+    }
+
+    /// Retient les alias d'entités, rangées par identifiant.
+    pub fn read_aliases(&mut self, entries: &Value) {
+        let entries = entries.as_object().into_iter().flatten();
+        let named = entries.map(|(id, entry)| (id.clone(), aliases(entry)));
+        self.aliases
+            .extend(named.filter(|(_, names)| !names.is_empty()));
+    }
+
+    /// Autres noms d'une entité : ses alias, puis son appareil si son nom ne le dit pas déjà.
+    pub fn known_as(&self, entity: &Entity) -> Vec<&str> {
+        let own = self.aliases.get(&entity.id).into_iter().flatten();
+        let device = self.entities.get(&entity.id);
+        let device = device.and_then(|(_, device)| self.device_names.get(device));
+        let device = device.filter(|name| !fold(&entity.name).contains(&fold(name)));
+        own.chain(device).map(String::as_str).collect()
+    }
+
+    /// Tout ce qui peut désigner une entité, pour la chercher.
+    fn words(&self, entity: &Entity) -> String {
+        let mut words = vec![entity.name.as_str(), &entity.id];
+        words.extend(self.known_as(entity));
+        if let Some((room, id)) = self.of(&entity.id) {
+            words.push(room);
+            let nicknames = self.nicknames.get(id).into_iter().flatten();
+            words.extend(nicknames.map(String::as_str));
+        }
+        words.join(" ")
     }
 
     pub fn is_empty(&self) -> bool {
@@ -992,8 +1054,13 @@ const LINKS: [&str; 33] = [
     "per", "dos", "das", "com", "nos", "nas", "uma", "pela",
 ];
 
-/// Cherche par nom ou identifiant, sans tenir compte des accents ni de la casse.
-pub fn search<'a>(entities: impl Iterator<Item = &'a Entity>, query: &str) -> Vec<&'a Entity> {
+/// Cherche par nom, alias, appareil, pièce ou identifiant, sans tenir compte des accents ni de
+/// la casse.
+pub fn search<'a>(
+    entities: impl Iterator<Item = &'a Entity>,
+    rooms: &Rooms,
+    query: &str,
+) -> Vec<&'a Entity> {
     let query = fold(query);
     // Les mots de liaison empêcheraient « lampe du salon » de trouver « Lampe salon ».
     let words: Vec<&str> = query
@@ -1001,7 +1068,7 @@ pub fn search<'a>(entities: impl Iterator<Item = &'a Entity>, query: &str) -> Ve
         .filter(|word| word.len() > 2 && !LINKS.contains(word))
         .collect();
     let score = |entity: &Entity| {
-        let text = fold(&format!("{} {}", entity.name, entity.id));
+        let text = fold(&rooms.words(entity));
         words
             .iter()
             .filter(|word| text.contains(word.trim_end_matches('s')))
@@ -1336,7 +1403,7 @@ mod tests {
         .map(|entity| (entity.id.clone(), entity))
         .collect();
         let found = |query| -> Vec<&str> {
-            search(entities.values(), query)
+            search(entities.values(), &Rooms::default(), query)
                 .iter()
                 .map(|entity| entity.id.as_str())
                 .collect()
@@ -1377,7 +1444,10 @@ mod tests {
             "Unlock: Front door"
         );
         let entities: BTreeMap<_, _> = [(lock.id.clone(), lock)].into();
-        assert_eq!(search(entities.values(), "the front door").len(), 1);
+        assert_eq!(
+            search(entities.values(), &Rooms::default(), "the front door").len(),
+            1
+        );
         crate::traductions::speak("es");
         assert_eq!(Entity::parse(&sensor).unwrap().readable(), "21,5 °C");
         // Une langue sans dossier s'affiche en français.

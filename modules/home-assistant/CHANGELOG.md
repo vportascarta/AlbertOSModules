@@ -4,6 +4,7 @@
 
 ## 0.6.0
 
+- Albert reconnaît tes entités par leurs alias, par le nom de leur appareil et par leur pièce, alias compris, tels que Home Assistant les connaît.
 - Tes scripts se lancent comme tes scènes, dans une carte « Scènes et scripts » en tête, même s’ils ne sont dans aucune pièce.
 - Si tu n’as jamais changé « Entités commandables », les scripts y sont ajoutés. Ils demandent un toucher à l’écran, sauf si tu as choisi « Lancer sans demander ».
 - Dans une maison de plus de 20 pièces, la carte « Autres » n’est plus coupée.

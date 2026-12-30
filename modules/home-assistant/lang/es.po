@@ -211,8 +211,8 @@ msgstr "Poner en pausa"
 msgid "Monter le son"
 msgstr "Subir el volumen"
 
-msgid "Mots du nom, par exemple « lampe salon ». Vide pour tout lister."
-msgstr "Palabras del nombre, por ejemplo «lámpara salón». Vacío para listar todo."
+msgid "Mots du nom, d'un alias ou de la pièce, par exemple « lampe salon ». Vide pour tout lister."
+msgstr "Palabras del nombre, de un alias o de la habitación, por ejemplo «lámpara salón». Vacío para listarlo todo."
 
 msgid "Nettoyer ici"
 msgstr "Limpiar aquí"

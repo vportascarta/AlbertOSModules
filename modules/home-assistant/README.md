@@ -22,6 +22,8 @@ Lumières, capteurs, chauffage, serrures et autres appareils de ton [Home Assist
 - **Entités commandables :** affichées avec leurs boutons, et commandées par l'assistant.
 - **Entités affichées en permanence :** celles de la page de repos. Vide, elle montre les scènes, les scripts et les 40 premiers appareils.
 
+Albert reconnaît une entité par son nom, ses alias, le nom de son appareil ou sa pièce, tels que Home Assistant les connaît. Ajoute un alias dans Home Assistant, dans les réglages de l'entité, pour l'appeler autrement.
+
 ## Sécurité
 
 Les serrures, alarmes, garages et scènes demandent un toucher à l'écran : l'assistant seul ne peut pas les actionner. Les scènes peuvent être libérées dans les réglages.

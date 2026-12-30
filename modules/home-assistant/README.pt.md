@@ -22,6 +22,8 @@ Luzes, sensores, aquecimento, fechaduras e outros aparelhos do seu [Home Assista
 - **Entidades controláveis:** mostradas com seus botões e controladas pelo assistente.
 - **Entidades sempre mostradas:** as da página de repouso. Vazio, mostra as cenas, os scripts e os 40 primeiros aparelhos.
 
+Albert reconhece uma entidade pelo nome, pelos apelidos, pelo nome do dispositivo ou pelo cômodo, como o Home Assistant os conhece. Adicione um apelido no Home Assistant, nas configurações da entidade, para chamá-la de outro jeito.
+
 ## Segurança
 
 Fechaduras, alarmes, garagens e cenas exigem um toque na tela: o assistente sozinho não pode acioná-los. As cenas podem ser liberadas nas configurações.

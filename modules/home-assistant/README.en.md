@@ -22,6 +22,8 @@ Lights, sensors, heating, locks and other devices from your [Home Assistant](htt
 - **Controllable entities:** shown with their buttons, and controlled by the assistant.
 - **Entities always shown:** those on the home page. If empty, it shows scenes, scripts and the first 40 devices.
 
+Albert recognizes an entity by its name, its aliases, the name of its device or its room, as Home Assistant knows them. Add an alias in Home Assistant, in the entity's settings, to call it something else.
+
 ## Security
 
 Locks, alarms, garage doors and scenes require a touch on the screen: the assistant cannot operate them on its own. Scenes can be freed in the settings.

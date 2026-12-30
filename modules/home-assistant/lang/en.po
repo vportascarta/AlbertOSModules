@@ -211,8 +211,8 @@ msgstr "Pause"
 msgid "Monter le son"
 msgstr "Raise the volume"
 
-msgid "Mots du nom, par exemple « lampe salon ». Vide pour tout lister."
-msgstr "Words of the name, for example “living room lamp”. Empty to list everything."
+msgid "Mots du nom, d'un alias ou de la pièce, par exemple « lampe salon ». Vide pour tout lister."
+msgstr "Words from the name, an alias or the room, for example “living room lamp”. Empty to list everything."
 
 msgid "Nettoyer ici"
 msgstr "Clean here"
