@@ -21,10 +21,14 @@ CLES = pathlib.Path(os.environ.get("ALBERTOS_KEYS", pathlib.Path.home() / ".conf
 
 def signer(fiche):
     """Certificat et signature de la fiche, en base64 ; vides sans clé. Mêmes lignes que `signature.rs` d'AlbertOSCore."""
+    return signer_texte("".join(f"{ligne}\n" for ligne in ("albertos-module-1", fiche["id"], fiche["version"], fiche["contrat"], fiche["sha256"])))
+
+
+def signer_texte(message):
+    """La même chose pour un texte, dont la première ligne dit l'usage."""
     cle, certificat = CLES / "modules.key.pem", CLES / "modules.cert.pem"
     if not cle.exists():
         return {"certificat": "", "signature": ""}
-    message = "".join(f"{ligne}\n" for ligne in ("albertos-module-1", fiche["id"], fiche["version"], fiche["contrat"], fiche["sha256"]))
     # openssl veut un vrai fichier pour signer en Ed25519.
     with tempfile.NamedTemporaryFile() as texte:
         texte.write(message.encode())

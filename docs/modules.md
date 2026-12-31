@@ -780,6 +780,8 @@ AlbertOS signe les modules de ce dépôt, avec un certificat de la même autorit
 
 **Une version qui demande plus attend toujours un accord**, signée ou non : une permission, une adresse, un réglage `url`, un canal ou un outil de plus, un réglage qui n'est plus `secret`, ou un outil dont `mode` ou `acts` change. Évite d'en ajouter sans raison.
 
+**Un fichier signalé comme malveillant ne se lance plus,** signé ou non. `signales.json`, à la racine de ce dépôt, dit lesquels et pourquoi ; `scripts/signaler.py` l'écrit et le signe. L'appareil compare l'empreinte SHA-256 avant même de compiler le fichier.
+
 ## Limites
 
 | Limite | Valeur |
