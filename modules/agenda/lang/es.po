@@ -118,6 +118,9 @@ msgstr "de {start} a {end}"
 msgid "demain"
 msgstr "mañana"
 
+msgid "dim."
+msgstr "dom."
+
 msgid "dimanche"
 msgstr "domingo"
 
@@ -132,6 +135,9 @@ msgstr "febrero"
 
 msgid "janvier"
 msgstr "enero"
+
+msgid "jeu."
+msgstr "jue."
 
 msgid "jeudi"
 msgstr "jueves"
@@ -151,17 +157,26 @@ msgstr "la base del módulo rechaza: {reason}"
 msgid "la place accordée au module est pleine"
 msgstr "el espacio concedido al módulo está lleno"
 
+msgid "lun."
+msgstr "lun."
+
 msgid "lundi"
 msgstr "lunes"
 
 msgid "mai"
 msgstr "mayo"
 
+msgid "mar."
+msgstr "mar."
+
 msgid "mardi"
 msgstr "martes"
 
 msgid "mars"
 msgstr "marzo"
+
+msgid "mer."
+msgstr "mié."
 
 msgid "mercredi"
 msgstr "miércoles"
@@ -178,6 +193,9 @@ msgstr "herramienta desconocida: "
 msgid "réponse illisible"
 msgstr "respuesta ilegible"
 
+msgid "sam."
+msgstr "sáb."
+
 msgid "samedi"
 msgstr "sábado"
 
@@ -189,6 +207,9 @@ msgstr "todo el día"
 
 msgid "trop de redirections"
 msgstr "demasiadas redirecciones"
+
+msgid "ven."
+msgstr "vie."
 
 msgid "vendredi"
 msgstr "viernes"

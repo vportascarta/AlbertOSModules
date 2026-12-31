@@ -63,6 +63,20 @@ fn weekday(date: Date) -> &'static str {
     }
 }
 
+/// Le jour en abrégé au-dessus de son numéro, comme sur un calendrier.
+fn short(date: Date) -> String {
+    let name = match date.weekday().to_monday_zero_offset() {
+        0 => tr("lun."),
+        1 => tr("mar."),
+        2 => tr("mer."),
+        3 => tr("jeu."),
+        4 => tr("ven."),
+        5 => tr("sam."),
+        _ => tr("dim."),
+    };
+    format!("{name}\n{}", date.day())
+}
+
 fn month(date: Date) -> &'static str {
     match date.month() {
         1 => tr("janvier"),
@@ -92,14 +106,12 @@ pub fn long(date: Date) -> String {
         .replace("{month}", month(date))
 }
 
-/// « aujourd'hui », « demain », « jeudi », puis la date entière.
-pub fn near(date: Date, today: Date) -> String {
-    let apart = (date - today).get_days();
-    match apart {
-        0 => tr("aujourd'hui").to_owned(),
-        1 => tr("demain").to_owned(),
-        2..7 => weekday(date).to_owned(),
-        _ => long(date),
+/// « aujourd'hui », « demain », ou rien.
+fn soon(date: Date, today: Date) -> &'static str {
+    match (date - today).get_days() {
+        0 => tr("aujourd'hui"),
+        1 => tr("demain"),
+        _ => "",
     }
 }
 
@@ -159,21 +171,26 @@ fn timeline(id: &str, title: &str, items: &[Value]) -> Value {
     json!({ "type": "timeline", "id": id, "title": title, "items": items })
 }
 
-/// Un rendez-vous d'une liste ; `day` : dit aussi quel jour.
-fn item(shown: &Shown, day: Option<Date>, zone: &TimeZone) -> Value {
+/// Un rendez-vous d'une liste. Avec `today`, la colonne de gauche dit le jour, et l'heure
+/// passe dessous ; sans lui, la carte est déjà celle d'un jour.
+fn item(shown: &Shown, today: Option<Date>, zone: &TimeZone) -> Value {
     let event = &shown.event;
-    let (time, whole) = if event.whole {
-        (String::new(), hours(shown, zone))
+    let hour = if event.whole {
+        hours(shown, zone)
     } else {
-        (time(event.start, zone), String::new())
+        time(event.start, zone)
     };
-    let detail = [
-        day.map_or_else(String::new, |today| near(shown.from.max(today), today)),
-        whole,
-        event.place.clone(),
-    ];
-    let detail: Vec<String> = detail.into_iter().filter(|part| !part.is_empty()).collect();
-    json!({ "time": time, "label": title(event), "detail": detail.join(" · ") })
+    let (left, when) = match today {
+        Some(today) => {
+            let day = shown.from.max(today);
+            (short(day), [soon(day, today).to_owned(), hour])
+        }
+        None if event.whole => (String::new(), [String::new(), hour]),
+        None => (hour, Default::default()),
+    };
+    let detail = when.into_iter().chain([event.place.clone()]);
+    let detail: Vec<String> = detail.filter(|part| !part.is_empty()).collect();
+    json!({ "time": left, "label": title(event), "detail": detail.join(" · ") })
 }
 
 /// La page de repos : ce qui vient.
@@ -253,13 +270,17 @@ mod tests {
         let film = shown("Film", "2026-12-26T15:00:00Z", 0, false);
         let tile = tile(&[trip, film], today, &zone());
         let items = tile[0]["items"].as_array().unwrap();
+        // Une journée entière dit son jour comme les autres, et non rien.
         assert_eq!(
-            items[0]["detail"],
-            "aujourd'hui · jusqu'au vendredi 25 décembre · Salle 2"
+            (&items[0]["time"], &items[0]["detail"]),
+            (
+                &json!("jeu.\n24"),
+                &json!("aujourd'hui · jusqu'au vendredi 25 décembre · Salle 2")
+            )
         );
         assert_eq!(
             (&items[1]["time"], &items[1]["detail"]),
-            (&json!("10 h"), &json!("samedi · Salle 2"))
+            (&json!("sam.\n26"), &json!("10 h · Salle 2"))
         );
         assert_eq!(super::tile(&[], today, &zone())[0]["type"], "text");
     }

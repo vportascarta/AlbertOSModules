@@ -118,6 +118,9 @@ msgstr "from {start} to {end}"
 msgid "demain"
 msgstr "tomorrow"
 
+msgid "dim."
+msgstr "Sun"
+
 msgid "dimanche"
 msgstr "Sunday"
 
@@ -132,6 +135,9 @@ msgstr "February"
 
 msgid "janvier"
 msgstr "January"
+
+msgid "jeu."
+msgstr "Thu"
 
 msgid "jeudi"
 msgstr "Thursday"
@@ -151,17 +157,26 @@ msgstr "the module's database refuses: {reason}"
 msgid "la place accordée au module est pleine"
 msgstr "the space granted to the module is full"
 
+msgid "lun."
+msgstr "Mon"
+
 msgid "lundi"
 msgstr "Monday"
 
 msgid "mai"
 msgstr "May"
 
+msgid "mar."
+msgstr "Tue"
+
 msgid "mardi"
 msgstr "Tuesday"
 
 msgid "mars"
 msgstr "March"
+
+msgid "mer."
+msgstr "Wed"
 
 msgid "mercredi"
 msgstr "Wednesday"
@@ -178,6 +193,9 @@ msgstr "unknown tool: "
 msgid "réponse illisible"
 msgstr "unreadable answer"
 
+msgid "sam."
+msgstr "Sat"
+
 msgid "samedi"
 msgstr "Saturday"
 
@@ -189,6 +207,9 @@ msgstr "all day"
 
 msgid "trop de redirections"
 msgstr "too many redirects"
+
+msgid "ven."
+msgstr "Fri"
 
 msgid "vendredi"
 msgstr "Friday"
