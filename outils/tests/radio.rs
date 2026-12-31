@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use albertos_core::Error;
-use albertos_core::config::{Config, Module};
+use albertos_core::config::{Config, Consent, Module, Position};
 use albertos_core::database::Database;
 use albertos_core::journal::Journal;
 use albertos_core::media::{Order, State as Progress};
@@ -57,6 +57,14 @@ impl Speaker for Ear {
     }
 }
 
+/// Une maison dont on ne sait que le pays.
+fn canada() -> Position {
+    Position {
+        country: "CA".to_owned(),
+        ..Position::default()
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "demande Internet, ffmpeg et le décodeur d'AlbertOSCore"]
 async fn une_station_se_cherche_et_s_entend() {
@@ -76,10 +84,12 @@ async fn une_station_se_cherche_et_s_entend() {
         ]
         .map(str::to_owned)
         .to_vec(),
+        permissions: BTreeMap::from([("location".to_owned(), Consent::Approximate)]),
         ..Module::default()
     };
     let config = Config {
         modules: BTreeMap::from([(id.to_owned(), module)]),
+        position: Some(canada()),
         ..Config::default()
     };
     let (sender, _events) = mpsc::unbounded_channel();
@@ -121,6 +131,11 @@ async fn une_station_se_cherche_et_s_entend() {
         .await
         .expect("en marche");
     assert_eq!(modules.shops()[0].title, "Radios");
+
+    // Le pays vient de la position de la maison.
+    let folders = catalog.browse(id, "", 0).await.unwrap();
+    let mut titles = folders.items.iter().map(|entry| entry.title.as_str());
+    assert!(titles.any(|title| title == "Les plus écoutées du pays"));
 
     // Une station en HLS, puis une derrière une redirection.
     for name in ["Radio Canada Ici Musique", "ICI Musique - Montreal"] {

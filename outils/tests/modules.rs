@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use albertos_core::Event;
-use albertos_core::config::{Config, Module, Secret};
+use albertos_core::config::{Config, Consent, Module, Position, Secret};
 use albertos_core::database::Database;
 use albertos_core::journal::{Journal, Kind};
 use albertos_core::people::Who;
@@ -105,21 +105,23 @@ impl Bench {
 #[ignore = "demande Internet"]
 async fn meteo_reelle() {
     // Le délai de l'appareil : le radar demande quatre images et listes à de vrais services.
-    let bench = Bench::within(
-        Limits::default().call,
-        "meteo",
-        &config(
-            "meteo",
-            &[
-                "api.open-meteo.com".to_owned(),
-                "geocoding-api.open-meteo.com".to_owned(),
-                "api.rainviewer.com".to_owned(),
-                "tilecache.rainviewer.com".to_owned(),
-                "ows.terrestris.de".to_owned(),
-            ],
-            &[("city", "Québec")],
-        ),
-    );
+    let hosts = [
+        "api.open-meteo.com",
+        "geocoding-api.open-meteo.com",
+        "api.rainviewer.com",
+        "tilecache.rainviewer.com",
+        "ows.terrestris.de",
+    ];
+    let mut wanted = config("meteo", &hosts.map(str::to_owned), &[]);
+    let own = wanted.modules.get_mut("meteo").unwrap();
+    own.permissions.insert("location".to_owned(), Consent::City);
+    // Sans coordonnées, la ville se cherche dans son pays.
+    wanted.position = Some(Position {
+        place: "Québec".to_owned(),
+        country: "CA".to_owned(),
+        ..Position::default()
+    });
+    let bench = Bench::within(Limits::default().call, "meteo", &wanted);
     bench.until(State::Running).await;
     let modules = &bench.modules;
     let output = modules
@@ -498,7 +500,7 @@ async fn maison() {
 #[tokio::test(flavor = "multi_thread")]
 async fn les_trajets_se_reglent_dans_l_administration() {
     // Aucun hôte permis : rien ne part chez Google.
-    let settings = [("key", "essai"), ("home", "12 rue Exemple, Alma")];
+    let settings = [("key", "essai")];
     let bench = Bench::with("google-maps", &config("google-maps", &[], &settings));
     bench.until(State::Running).await;
     let edit = async |gesture, arguments: Value| {
@@ -549,4 +551,77 @@ async fn les_trajets_se_reglent_dans_l_administration() {
     assert!(heard.summary.contains("Bureau"), "{}", heard.summary);
     edit(Gesture::Delete, json!({ "id": id })).await.unwrap();
     assert_eq!(edit(Gesture::List, json!({})).await.unwrap(), json!([]));
+}
+
+/// La maison, telle que la page Position la garde ; sans rue, seulement sa ville.
+fn house(address: &str) -> Position {
+    Position {
+        place: "Alma".to_owned(),
+        country: "CA".to_owned(),
+        latitude: 48.55.into(),
+        longitude: (-71.65).into(),
+        address: address.to_owned(),
+        centre: None,
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn google_maps_part_de_la_maison_de_l_appareil() {
+    // Aucun hôte permis : l'adresse trouvée, la demande s'arrête avant Google.
+    let mut wanted = config("google-maps", &[], &[("key", "essai")]);
+    let bench = Bench::with("google-maps", &wanted);
+    bench.until(State::Running).await;
+    let ask = async || {
+        let place = json!({ "destination": "pharmacie" });
+        let asked = bench
+            .modules
+            .call(&Who::Anyone, "google-maps__travel_time", &place)
+            .await;
+        asked.unwrap_err().message().to_owned()
+    };
+    let precise = "permets « Exacte »";
+    let mut bare = house("12 rue Exemple, Alma");
+    bare.place.clear();
+    bare.country.clear();
+    (bare.latitude, bare.longitude) = (0.0.into(), 0.0.into());
+    let trials = [
+        (None, None, precise),
+        (
+            Some(Consent::City),
+            Some(house("12 rue Exemple, Alma")),
+            precise,
+        ),
+        (Some(Consent::Granted), None, "indique l'adresse"),
+        (
+            Some(Consent::Granted),
+            Some(house("")),
+            "la maison n'est connue que par sa ville",
+        ),
+        (
+            Some(Consent::Granted),
+            Some(house("12 rue Exemple, Alma")),
+            "Google Maps ne répond pas",
+        ),
+        // Écrite à la main, sans ville ni coordonnées.
+        (
+            Some(Consent::Granted),
+            Some(bare),
+            "Google Maps ne répond pas",
+        ),
+    ];
+    for (consent, position, expected) in trials {
+        let own = wanted.modules.get_mut("google-maps").unwrap();
+        if let Some(consent) = consent {
+            own.permissions.insert("location".to_owned(), consent);
+        }
+        wanted.position = position;
+        bench.modules.set_config(&wanted);
+        let wait = async {
+            while !ask().await.starts_with(expected) {
+                sleep(Duration::from_millis(50)).await;
+            }
+        };
+        let reached = timeout(Duration::from_secs(5), wait).await;
+        assert!(reached.is_ok(), "{consent:?} : {}", ask().await);
+    }
 }

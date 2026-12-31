@@ -343,6 +343,8 @@ Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se pas
 - **La personne change d'avis à tout moment**, dans **Applications > Permissions**, sans relancer le module. Un refus est une réponse normale : continue sans.
 - **`why`** est lu par la personne : dis à quoi sert la permission, pas ce qu'elle est.
 - **Demande le moins possible.** Se servir d'une interface sans demander sa permission fait échouer l'appel.
+- **Ne redemande pas ce que l'appareil sait déjà :** la ville, l'adresse, le pays, le fuseau horaire, la langue ou le thème. Prends-les dans `location`, `zone`, `language` et `theme`, plutôt que d'en faire un réglage.
+- **La position peut être incomplète :** écrite à la main, elle peut n'avoir que l'adresse. La ville et le pays sont alors vides, et la latitude et la longitude valent zéro.
 - **La position peut manquer** (`unknown`) ou être moins précise que demandé : regarde `level`. L'adresse est vide sans `exact`, le nom de la ville aussi sans `city`.
 
 **`hosts`** accompagne `http`, `websocket` et `media` : `hôte` ou `hôte:port`, sans `https://` ni chemin. Pour une raison propre à une adresse, écris `{ "host": "api.exemple.ca", "why": "Lire les horaires" }`. Une permission sans `hosts` suffit si les adresses viennent d'un réglage ou d'une liste `url`.
@@ -431,7 +433,7 @@ La personne choisit la langue de l'appareil : français, anglais, espagnol, ital
 **Dans `describe`**, tout texte montré à la personne peut être un objet, un texte par langue :
 
 ```json
-{ "key": "city", "label": { "fr": "Ville", "en": "City" }, "default": "Montréal" }
+{ "key": "stop", "label": { "fr": "Arrêt", "en": "Stop" }, "default": "12" }
 ```
 
 L'hôte garde la langue de l'appareil, sinon le français, sinon l'anglais. `describe` est appelé une seule fois, avant de connaître la langue : donne-les toutes. Traduis aussi les descriptions d'outils et de paramètres : le modèle les lit, et la page d'administration montre celles des outils.
@@ -737,7 +739,7 @@ Un `id` qui commence par `cancel` annule, et le visage le montre. Pour le second
 ## Essayer
 
 ```sh
-albertos module meteo.wasm --reglage city=Québec --image meteo.png forecast '{}'
+albertos module meteo.wasm --position '{"place":"Québec","country":"CA"}' --image meteo.png forecast '{}'
 ```
 
 La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la description, la tuile, le résumé, les widgets, les notifications et le journal. Elle se termine en erreur dès qu'une étape échoue.
@@ -746,6 +748,7 @@ La commande lance le fichier dans le vrai hôte, l'approuve, puis montre la desc
 | --- | --- |
 | `--reglage CLÉ=VALEUR` | Donne un réglage |
 | `--element 'LISTE={"champ":"valeur"}'` | Contrôle puis ajoute un élément à une liste |
+| `--position '{…}'` | Dit où est la maison, avec `place`, `country`, `latitude`, `longitude` et `address`. Sans elle, le module reçoit `unknown` |
 | `--hote HÔTE` | Permet un hôte de plus, par exemple un faux serveur local |
 | `--geste ID` | Touche un bouton après l'outil |
 | `--attendre SECONDES` | Laisse vivre le module, pour un WebSocket ou une tuile |
