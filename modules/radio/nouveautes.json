@@ -1,4 +1,11 @@
 {
+  "0.4.0": {
+    "fr": ["Ton pays vient de Réglages > Maison > Position : le champ de l’application disparaît. Radios te demande la permission de connaître la région, à 10 km près ; sans elle, les stations viennent du monde entier.", "Cette permission est nouvelle : la mise à jour attend ton accord."],
+    "en": ["Your country comes from Settings > Home > Location: the application’s own field is gone. Radios asks for permission to know the area, to within 10 km; without it, stations come from the whole world.", "This permission is new: the update waits for your approval."],
+    "es": ["Tu país viene de Ajustes > Casa > Ubicación: el campo de la aplicación desaparece. Radios te pide permiso para conocer la zona, con 10 km de margen; sin él, las emisoras vienen de todo el mundo.", "Este permiso es nuevo: la actualización espera tu aprobación."],
+    "it": ["Il tuo paese viene da Impostazioni > Casa > Posizione: il campo dell’applicazione scompare. Radio ti chiede il permesso di conoscere la zona, con 10 km di approssimazione; senza, le stazioni arrivano da tutto il mondo.", "Questo permesso è nuovo: l’aggiornamento attende il tuo consenso."],
+    "pt": ["Seu país vem de Configurações > Casa > Localização: o campo do aplicativo desaparece. Rádios pede permissão para conhecer a região, com 10 km de margem; sem ela, as estações vêm do mundo todo.", "Esta permissão é nova: a atualização espera a sua aprovação."]
+  },
   "0.3.0": {
     "fr": ["Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent."],
     "en": ["The module follows contract v1.beta4: it needs AlbertOS 0.17.0. Your settings stay."],

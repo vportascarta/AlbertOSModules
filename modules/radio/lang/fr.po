@@ -73,6 +73,9 @@ msgstr "Mes stations"
 msgid "Metal"
 msgstr "Metal"
 
+msgid "Montrer d'abord les stations de ton pays"
+msgstr "Montrer d'abord les stations de ton pays"
+
 msgid "Nom"
 msgstr "Nom"
 
@@ -81,9 +84,6 @@ msgstr "Par genre"
 
 msgid "Par langue"
 msgstr "Par langue"
-
-msgid "Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"
-msgstr "Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"
 
 msgid "Pop"
 msgstr "Pop"
@@ -126,9 +126,6 @@ msgstr "la base du module refuse : {reason}"
 
 msgid "la place accordée au module est pleine"
 msgstr "la place accordée au module est pleine"
-
-msgid "le pays s'écrit en deux lettres, comme CA ou FR"
-msgstr "le pays s'écrit en deux lettres, comme CA ou FR"
 
 msgid "outil inconnu : "
 msgstr "outil inconnu : "

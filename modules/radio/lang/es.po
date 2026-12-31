@@ -73,6 +73,9 @@ msgstr "Mis emisoras"
 msgid "Metal"
 msgstr "Metal"
 
+msgid "Montrer d'abord les stations de ton pays"
+msgstr "Mostrar primero las emisoras de tu país"
+
 msgid "Nom"
 msgstr "Nombre"
 
@@ -81,9 +84,6 @@ msgstr "Por género"
 
 msgid "Par langue"
 msgstr "Por idioma"
-
-msgid "Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"
-msgstr "País, en dos letras (CA, FR, US); vacío para todo el mundo"
 
 msgid "Pop"
 msgstr "Pop"
@@ -126,9 +126,6 @@ msgstr "la base del módulo rechaza: {reason}"
 
 msgid "la place accordée au module est pleine"
 msgstr "el espacio dado al módulo está lleno"
-
-msgid "le pays s'écrit en deux lettres, comme CA ou FR"
-msgstr "el país se escribe en dos letras, como CA o FR"
 
 msgid "outil inconnu : "
 msgstr "herramienta desconocida: "

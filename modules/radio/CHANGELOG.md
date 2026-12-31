@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.4.0
+
+- Ton pays vient de Réglages > Maison > Position : le champ de l’application disparaît. Radios te demande la permission de connaître la région, à 10 km près ; sans elle, les stations viennent du monde entier.
+- Cette permission est nouvelle : la mise à jour attend ton accord.
+
 ## 0.3.0
 
 - Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent.

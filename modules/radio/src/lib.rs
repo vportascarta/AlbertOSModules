@@ -20,6 +20,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use api::Wish;
+use bindings::albertos::module::location;
 use bindings::exports::albertos::module::guest::{Guest, Outcome, Reply};
 use serde_json::{Value, json};
 use station::{Station, merge};
@@ -51,8 +52,6 @@ const LANGUAGES: [(&str, &str); 14] = [
 ];
 
 thread_local! {
-    /// Code du pays, vide pour le monde entier.
-    static COUNTRY: RefCell<String> = const { RefCell::new(String::new()) };
     static SEEN: RefCell<BTreeMap<String, Station>> = const { RefCell::new(BTreeMap::new()) };
 }
 
@@ -73,12 +72,9 @@ impl Guest for Radio {
                 { "name": "media", "why": all("Jouer la station choisie : chacune a son adresse"),
                   "hosts": ["https://*", "http://*"] },
                 { "name": "database", "why": all("Garder tes stations") },
+                { "name": "location", "optional": true,
+                  "why": all("Montrer d'abord les stations de ton pays") },
             ],
-            "settings": [{
-                "key": "country",
-                "label": all("Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"),
-                "default": "CA",
-            }],
             "lists": [mine::list()],
             "media": { "source": { "title": all("Radios"), "icon": "radio", "search": true, "browse": true } },
             "tools": [],
@@ -89,7 +85,6 @@ impl Guest for Radio {
     fn configure(config: String) -> Result<(), String> {
         let config = parse(&config)?;
         speak(config["language"].as_str().unwrap_or("fr"));
-        COUNTRY.set(country(config["country"].as_str().unwrap_or_default())?);
         mine::open()
     }
 
@@ -158,14 +153,9 @@ fn parse(json: &str) -> Result<Value, String> {
         .map_err(|error| format!("{}{}{error}", tr("réponse illisible"), tr(" : ")))
 }
 
-/// Code de pays saisi, en majuscules.
-fn country(typed: &str) -> Result<String, String> {
-    let code = typed.trim().to_ascii_uppercase();
-    if code.is_empty() || (code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_uppercase())) {
-        Ok(code)
-    } else {
-        Err(tr("le pays s'écrit en deux lettres, comme CA ou FR").to_owned())
-    }
+/// Pays de la maison ; vide pour le monde entier, si la personne ne le donne pas.
+fn country() -> String {
+    location::current().map_or_else(|_| String::new(), |home| home.country)
 }
 
 fn folder(id: &str, title: &str) -> Value {
@@ -173,7 +163,7 @@ fn folder(id: &str, title: &str) -> Value {
 }
 
 fn browse(place: &str, page: usize) -> Result<Value, String> {
-    let home = COUNTRY.with_borrow(Clone::clone);
+    let home = country();
     let items = match place.split_once('/').unwrap_or((place, "")) {
         ("", _) => {
             let mut items = Vec::new();
@@ -314,7 +304,7 @@ fn search(text: &str, page: usize) -> Result<Value, String> {
     if text.is_empty() {
         return Ok(json!({ "items": [], "more": false }));
     }
-    let home = COUNTRY.with_borrow(Clone::clone);
+    let home = country();
     let words = text.to_lowercase();
     let genre = known_genres()
         .into_iter()
@@ -377,14 +367,6 @@ fn resolve(item: &str) -> Result<Value, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn le_pays_est_un_code() {
-        assert_eq!(country(" ca ").unwrap(), "CA");
-        assert_eq!(country("").unwrap(), "");
-        country("Canada").unwrap_err();
-        country("C1").unwrap_err();
-    }
 
     #[test]
     fn les_genres_se_lisent_dans_l_ordre() {

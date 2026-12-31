@@ -20,8 +20,9 @@ El título de la canción aparece si la emisora lo envía. Tras un corte, la rad
 
 ## Ajustes
 
-- **País:** dos letras, como `CA`, `FR` o `US`. Las emisoras de ese país van primero. Vacío, todo el mundo. AlbertOS nunca lo adivina.
 - **Mis emisoras:** para una radio ausente del directorio, o la tuya en casa. Da un nombre y la dirección del flujo, no la del sitio.
+
+Las emisoras de tu país van primero si indicas dónde está la casa en **Ajustes > Casa > Ubicación**, y permites que Radios conozca la zona, con 10 km de margen, en **Ajustes > Aplicaciones > Permisos**. Si no, vienen de todo el mundo.
 
 ## Si no funciona
 

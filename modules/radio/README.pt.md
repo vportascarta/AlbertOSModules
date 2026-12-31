@@ -20,8 +20,9 @@ O título da música aparece se a estação o envia. Depois de uma queda, a rád
 
 ## Configurações
 
-- **País:** duas letras, como `CA`, `FR` ou `US`. As estações desse país vêm primeiro. Vazio, o mundo todo. O AlbertOS nunca o adivinha.
 - **Minhas estações:** para uma rádio ausente do diretório, ou a sua em casa. Informe um nome e o endereço do fluxo, não o do site.
+
+As estações do seu país vêm primeiro se você indicar onde fica a casa em **Configurações > Casa > Localização**, e permitir que Rádios conheça a região, com 10 km de margem, em **Configurações > Aplicativos > Permissões**. Senão, elas vêm do mundo todo.
 
 ## Se não funcionar
 

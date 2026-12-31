@@ -73,6 +73,9 @@ msgstr "Le mie stazioni"
 msgid "Metal"
 msgstr "Metal"
 
+msgid "Montrer d'abord les stations de ton pays"
+msgstr "Mostrare prima le stazioni del tuo paese"
+
 msgid "Nom"
 msgstr "Nome"
 
@@ -81,9 +84,6 @@ msgstr "Per genere"
 
 msgid "Par langue"
 msgstr "Per lingua"
-
-msgid "Pays, en deux lettres (CA, FR, US) ; vide pour le monde entier"
-msgstr "Paese, in due lettere (CA, FR, US); vuoto per tutto il mondo"
 
 msgid "Pop"
 msgstr "Pop"
@@ -126,9 +126,6 @@ msgstr "il database del modulo rifiuta: {reason}"
 
 msgid "la place accordée au module est pleine"
 msgstr "lo spazio dato al modulo è pieno"
-
-msgid "le pays s'écrit en deux lettres, comme CA ou FR"
-msgstr "il paese si scrive in due lettere, come CA o FR"
 
 msgid "outil inconnu : "
 msgstr "strumento sconosciuto: "

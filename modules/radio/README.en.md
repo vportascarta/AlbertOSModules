@@ -20,8 +20,9 @@ The song title shows if the station sends it. After a dropout, the radio resumes
 
 ## Settings
 
-- **Country:** two letters, such as `CA`, `FR` or `US`. Stations from that country come first. Empty, the whole world. AlbertOS never guesses it.
 - **My stations:** for a radio missing from the directory, or your own at home. Give a name and the stream address, not the website's.
+
+Stations from your country come first if you say where home is in **Settings > Home > Location**, and allow Radios to know the area, to within 10 km, in **Settings > Applications > Permissions**. Otherwise, they come from the whole world.
 
 ## If it does not work
 

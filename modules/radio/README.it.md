@@ -20,8 +20,9 @@ Il titolo del brano appare se la stazione lo invia. Dopo un'interruzione, la rad
 
 ## Impostazioni
 
-- **Paese:** due lettere, come `CA`, `FR` o `US`. Le stazioni di quel paese vengono prima. Vuoto, tutto il mondo. AlbertOS non lo indovina mai.
 - **Le mie stazioni:** per una radio assente dall'elenco, o la tua in casa. Indica un nome e l'indirizzo del flusso, non quello del sito.
+
+Le stazioni del tuo paese vengono prima se indichi dov'è la casa in **Impostazioni > Casa > Posizione**, e consenti a Radio di conoscere la zona, con 10 km di approssimazione, in **Impostazioni > Applicazioni > Permessi**. Altrimenti, arrivano da tutto il mondo.
 
 ## Se non funziona
 

@@ -20,8 +20,9 @@ Le titre du morceau s'affiche si la station l'envoie. Après une coupure, la rad
 
 ## Réglages
 
-- **Pays :** deux lettres, comme `CA`, `FR` ou `US`. Les stations de ce pays passent en premier. Vide, le monde entier. AlbertOS ne le devine jamais.
 - **Mes stations :** pour une radio absente de l'annuaire, ou la tienne à la maison. Donne un nom et l'adresse du flux, pas celle du site.
+
+Les stations de ton pays passent en premier si tu dis où est la maison dans **Réglages > Maison > Position**, et permets à Radios de connaître la région, à 10 km près, dans **Réglages > Applications > Permissions**. Sinon, elles viennent du monde entier.
 
 ## Si ça ne marche pas
 
