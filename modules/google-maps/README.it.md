@@ -32,8 +32,9 @@ Per Maps Static API, imposta le due righe «al giorno», con e senza firma. Ragg
 ## Impostazioni
 
 - **Chiave Google Maps:** la chiave appena creata.
-- **Indirizzo di casa:** vuoto, è quello di **Casa > Posizione**, se consenti al modulo di conoscerlo. Altrimenti, scrivilo completo, con la città. Serve da partenza e dà il fuso orario.
 - **Anticipo:** il tempo in più rispetto al tragitto, per uscire e parcheggiare.
+
+L'indirizzo di casa si imposta una volta sola, in **Impostazioni > Casa > Posizione**. Concedi **Esatta** a Google Maps in **Impostazioni > Applicazioni > Permessi**: i tuoi tragitti partono allora da casa tua. Va bene anche un indirizzo scritto a mano, con la sua città.
 
 ## I tuoi tragitti abituali
 

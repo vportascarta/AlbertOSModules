@@ -32,8 +32,9 @@ Para a Maps Static API, ajuste as duas linhas “por dia”, com e sem assinatur
 ## Configurações
 
 - **Chave do Google Maps:** a chave que você acabou de criar.
-- **Endereço de casa:** vazio, é o de **Casa > Localização**, se você permitir que o módulo o conheça. Senão, escreva-o completo, com a cidade. Serve de partida e define o fuso horário.
 - **Folga:** o tempo a mais além do trajeto, para sair e estacionar.
+
+O endereço de casa é definido uma única vez, em **Configurações > Casa > Localização**. Permita **Exata** ao Google Maps em **Configurações > Aplicativos > Permissões**: seus trajetos partem então da sua casa. Um endereço digitado à mão também serve, com a cidade.
 
 ## Seus trajetos regulares
 

@@ -16,9 +16,6 @@ msgstr "Indirizzo con la città, o nome preciso di un'attività."
 msgid "Adresse d'arrivée, ou nom précis d'un commerce ; « bureau », « travail » ou « école » ne suffisent pas, demande l'adresse. Facultatif pour changer un trajet existant"
 msgstr "Indirizzo di arrivo, o nome preciso di un'attività; «ufficio», «lavoro» o «scuola» non bastano, chiedi l'indirizzo. Facoltativo per cambiare un tragitto esistente"
 
-msgid "Adresse de la maison"
-msgstr "Indirizzo di casa"
-
 msgid "Ajoute un trajet régulier, ou change celui du même nom. La personne est ensuite prévenue quand partir, selon le trafic."
 msgstr "Aggiunge un tragitto abituale, o cambia quello con lo stesso nome. La persona viene poi avvisata quando partire, in base al traffico."
 
@@ -127,6 +124,9 @@ msgstr "Google Maps"
 msgid "Google Maps ne répond pas"
 msgstr "Google Maps non risponde"
 
+msgid "Google Maps ne trouve pas l'adresse de la maison, « {place} » : corrige-la dans Réglages > Maison > Position"
+msgstr "Google Maps non trova l’indirizzo di casa, «{place}»: correggilo in Impostazioni > Casa > Posizione"
+
 msgid "Google Maps refuse la clé : vérifie-la, et les services qu'elle permet"
 msgstr "Google Maps rifiuta la chiave: controllala, e i servizi che consente"
 
@@ -207,6 +207,9 @@ msgstr "Parti ora: {name}"
 
 msgid "Pars maintenant : {traffic}. {credit}"
 msgstr "Parti ora: {traffic}. {credit}"
+
+msgid "Partir de chez toi, et chercher d'abord les lieux proches"
+msgstr "Partire da casa tua, e cercare prima i luoghi vicini"
 
 msgid "Pas cette fois"
 msgstr "Non stavolta"
@@ -304,9 +307,6 @@ msgstr "domenica"
 msgid "du lundi au vendredi"
 msgstr "da lunedì a venerdì"
 
-msgid "fuseau horaire de la maison inconnu"
-msgstr "fuso orario di casa sconosciuto"
-
 msgid "heure illisible : {time}"
 msgstr "ora illeggibile: {time}"
 
@@ -318,6 +318,9 @@ msgstr "manca la destinazione"
 
 msgid "il manque « {name} »"
 msgstr "manca «{name}»"
+
+msgid "indique l'adresse de la maison dans Réglages > Maison > Position"
+msgstr "indica l’indirizzo di casa in Impostazioni > Casa > Posizione"
 
 msgid "indique la clé Google Maps"
 msgstr "indica la chiave Google Maps"
@@ -336,6 +339,9 @@ msgstr "il limite di chiamate a Google Maps è stato raggiunto"
 
 msgid "la maison"
 msgstr "casa"
+
+msgid "la maison n'est connue que par sa ville : ajoute son adresse complète dans Réglages > Maison > Position"
+msgstr "della casa si conosce solo la città: aggiungi l’indirizzo completo in Impostazioni > Casa > Posizione"
 
 msgid "la place accordée au module est pleine"
 msgstr "lo spazio concesso al modulo è pieno"
@@ -357,6 +363,9 @@ msgstr "mercoledì"
 
 msgid "outil inconnu : {name}"
 msgstr "strumento sconosciuto: {name}"
+
+msgid "permets « Exacte » à Google Maps dans Réglages > Applications > Permissions, pour partir de chez toi"
+msgstr "concedi «Esatta» a Google Maps in Impostazioni > Applicazioni > Permessi, per partire da casa tua"
 
 msgid "samedi"
 msgstr "sabato"
@@ -408,12 +417,3 @@ msgstr "{traffic}. Parti alle {leave}."
 
 msgid "« {place} » est trop vague : il faut l'adresse"
 msgstr "«{place}» è troppo vago: serve l'indirizzo"
-
-msgid "Vide : celle de Maison > Position, si tu la permets. Sinon, l'adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
-msgstr "Vuoto: quello di Casa > Posizione, se lo permetti. Altrimenti, l'indirizzo completo, con la città. Serve da partenza e dà il fuso orario."
-
-msgid "indique l'adresse de la maison dans les réglages, ou permets à ce module de la connaître"
-msgstr "indica l'indirizzo di casa nelle impostazioni, o permetti a questo modulo di conoscerlo"
-
-msgid "Partir de l'adresse de la maison sans l'écrire de nouveau"
-msgstr "Partire dall'indirizzo di casa senza riscriverlo"

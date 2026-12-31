@@ -16,9 +16,6 @@ msgstr "Adresse avec la ville, ou nom précis d'un commerce."
 msgid "Adresse d'arrivée, ou nom précis d'un commerce ; « bureau », « travail » ou « école » ne suffisent pas, demande l'adresse. Facultatif pour changer un trajet existant"
 msgstr "Adresse d'arrivée, ou nom précis d'un commerce ; « bureau », « travail » ou « école » ne suffisent pas, demande l'adresse. Facultatif pour changer un trajet existant"
 
-msgid "Adresse de la maison"
-msgstr "Adresse de la maison"
-
 msgid "Ajoute un trajet régulier, ou change celui du même nom. La personne est ensuite prévenue quand partir, selon le trafic."
 msgstr "Ajoute un trajet régulier, ou change celui du même nom. La personne est ensuite prévenue quand partir, selon le trafic."
 
@@ -127,6 +124,9 @@ msgstr "Google Maps"
 msgid "Google Maps ne répond pas"
 msgstr "Google Maps ne répond pas"
 
+msgid "Google Maps ne trouve pas l'adresse de la maison, « {place} » : corrige-la dans Réglages > Maison > Position"
+msgstr "Google Maps ne trouve pas l'adresse de la maison, « {place} » : corrige-la dans Réglages > Maison > Position"
+
 msgid "Google Maps refuse la clé : vérifie-la, et les services qu'elle permet"
 msgstr "Google Maps refuse la clé : vérifie-la, et les services qu'elle permet"
 
@@ -207,6 +207,9 @@ msgstr "Pars maintenant : {name}"
 
 msgid "Pars maintenant : {traffic}. {credit}"
 msgstr "Pars maintenant : {traffic}. {credit}"
+
+msgid "Partir de chez toi, et chercher d'abord les lieux proches"
+msgstr "Partir de chez toi, et chercher d'abord les lieux proches"
 
 msgid "Pas cette fois"
 msgstr "Pas cette fois"
@@ -304,9 +307,6 @@ msgstr "dimanche"
 msgid "du lundi au vendredi"
 msgstr "du lundi au vendredi"
 
-msgid "fuseau horaire de la maison inconnu"
-msgstr "fuseau horaire de la maison inconnu"
-
 msgid "heure illisible : {time}"
 msgstr "heure illisible : {time}"
 
@@ -318,6 +318,9 @@ msgstr "il manque la destination"
 
 msgid "il manque « {name} »"
 msgstr "il manque « {name} »"
+
+msgid "indique l'adresse de la maison dans Réglages > Maison > Position"
+msgstr "indique l'adresse de la maison dans Réglages > Maison > Position"
 
 msgid "indique la clé Google Maps"
 msgstr "indique la clé Google Maps"
@@ -336,6 +339,9 @@ msgstr "la limite d'appels à Google Maps est atteinte"
 
 msgid "la maison"
 msgstr "la maison"
+
+msgid "la maison n'est connue que par sa ville : ajoute son adresse complète dans Réglages > Maison > Position"
+msgstr "la maison n'est connue que par sa ville : ajoute son adresse complète dans Réglages > Maison > Position"
 
 msgid "la place accordée au module est pleine"
 msgstr "la place accordée au module est pleine"
@@ -357,6 +363,9 @@ msgstr "mercredi"
 
 msgid "outil inconnu : {name}"
 msgstr "outil inconnu : {name}"
+
+msgid "permets « Exacte » à Google Maps dans Réglages > Applications > Permissions, pour partir de chez toi"
+msgstr "permets « Exacte » à Google Maps dans Réglages > Applications > Permissions, pour partir de chez toi"
 
 msgid "samedi"
 msgstr "samedi"
@@ -408,12 +417,3 @@ msgstr "{traffic}. Pars à {leave}."
 
 msgid "« {place} » est trop vague : il faut l'adresse"
 msgstr "« {place} » est trop vague : il faut l'adresse"
-
-msgid "Vide : celle de Maison > Position, si tu la permets. Sinon, l'adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
-msgstr "Vide : celle de Maison > Position, si tu la permets. Sinon, l'adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire."
-
-msgid "indique l'adresse de la maison dans les réglages, ou permets à ce module de la connaître"
-msgstr "indique l'adresse de la maison dans les réglages, ou permets à ce module de la connaître"
-
-msgid "Partir de l'adresse de la maison sans l'écrire de nouveau"
-msgstr "Partir de l'adresse de la maison sans l'écrire de nouveau"

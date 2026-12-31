@@ -32,8 +32,9 @@ For Maps Static API, set both “per day” rows, with and without a signature. 
 ## Settings
 
 - **Google Maps key:** the key you just created.
-- **Home address:** empty, it is the one in **Home > Location**, if you allow the module to know it. Otherwise, write it in full, with the city. It is the starting point and gives the time zone.
 - **Extra time:** the time kept on top of the route, to get out and park.
+
+The home address is set only once, in **Settings > Home > Location**. Allow **Exact** for Google Maps in **Settings > Applications > Permissions**: your routes then start from your home. An address typed by hand works too, with its city.
 
 ## Your regular routes
 

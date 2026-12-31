@@ -32,8 +32,9 @@ Para Maps Static API, ajusta las dos líneas «por día», con y sin firma. Al l
 ## Ajustes
 
 - **Clave de Google Maps:** la clave que acabas de crear.
-- **Dirección de casa:** vacía, es la de **Casa > Ubicación**, si permites que el módulo la conozca. Si no, escríbela completa, con la ciudad. Sirve de salida y da la zona horaria.
 - **Margen:** el tiempo añadido al trayecto, para salir y aparcar.
+
+La dirección de casa se ajusta una sola vez, en **Ajustes > Casa > Ubicación**. Permite **Exacta** a Google Maps en **Ajustes > Aplicaciones > Permisos**: tus trayectos salen entonces de tu casa. Una dirección escrita a mano también sirve, con su ciudad.
 
 ## Tus trayectos habituales
 

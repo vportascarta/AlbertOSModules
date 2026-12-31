@@ -32,8 +32,9 @@ Pour Maps Static API, règle les deux lignes « par jour », avec et sans signat
 ## Réglages
 
 - **Clé Google Maps :** la clé que tu viens de créer.
-- **Adresse de la maison :** vide, c'est celle de **Maison > Position**, si tu permets au module de la connaître. Sinon, écris-la complète, avec la ville. Elle sert de départ et donne le fuseau horaire.
 - **Avance :** le temps gardé en plus du trajet, pour sortir et te garer.
+
+L'adresse de la maison se règle une seule fois, dans **Réglages > Maison > Position**. Permets **Exacte** à Google Maps dans **Réglages > Applications > Permissions** : tes trajets partent alors de chez toi. Une adresse écrite à la main convient aussi, avec sa ville.
 
 ## Tes trajets réguliers
 

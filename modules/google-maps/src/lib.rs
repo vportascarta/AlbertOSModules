@@ -56,7 +56,8 @@ const SHIFT: SignedDuration = SignedDuration::from_mins(5);
 #[derive(Clone, Default)]
 struct Settings {
     google: Google,
-    home: String,
+    /// Fuseau de l'appareil.
+    zone: Option<TimeZone>,
     margin: i64,
 }
 
@@ -95,13 +96,11 @@ impl Guest for GoogleMaps {
                 { "name": "database", "why": all("Garder tes trajets") },
                 { "name": "notifications", "why": all("Te dire quand partir") },
                 { "name": "location", "level": "exact", "optional": true,
-                  "why": all("Partir de l'adresse de la maison sans l'écrire de nouveau") },
+                  "why": all("Partir de chez toi, et chercher d'abord les lieux proches") },
             ],
             "settings": [
                 { "key": "key", "label": all("Clé Google Maps"), "kind": "secret",
                   "hint": all("Une clé de Google Cloud qui permet Places API (New), Routes API et Maps Static API. Mets-y une limite d'appels par jour : une alerte de budget n'arrête pas la dépense.") },
-                { "key": "home", "label": all("Adresse de la maison"),
-                  "hint": all("Vide : celle de Maison > Position, si tu la permets. Sinon, l'adresse complète, avec la ville. Elle sert de départ et donne le fuseau horaire.") },
                 { "key": "margin", "label": all("Avance"), "kind": "choice", "default": "10",
                   "hint": all("Temps gardé en plus du trajet, pour sortir et se garer."),
                   "options": [
@@ -113,6 +112,7 @@ impl Guest for GoogleMaps {
                     { "value": "30", "label": "30 min" },
                   ] },
             ],
+            "zone": true,
             "refresh_seconds": 60,
             "channels": [
                 { "name": LEAVE, "title": all("Heure de départ"),
@@ -196,7 +196,7 @@ impl Guest for GoogleMaps {
                 key: text("key"),
                 language: spoken(&language),
             },
-            home: text("home"),
+            zone: TimeZone::get(&text("zone")).ok(),
             margin: text("margin").parse().unwrap_or(10),
         };
         if settings.google.key.is_empty() {
@@ -233,10 +233,15 @@ impl Guest for GoogleMaps {
             );
             return Ok(json!([show::note(hint)]).to_string());
         }
-        // Une erreur serait redemandée sans attendre, à chaque fois un appel à Google.
-        let home = match home(false) {
-            Ok(home) => home,
-            Err(error) => return Ok(json!([show::note(&error)]).to_string()),
+        // Un trajet entre deux autres lieux se passe de la maison.
+        let home = if routes.iter().any(Route::needs_home) {
+            match home(false) {
+                Ok(home) => home.id,
+                // Une erreur serait redemandée sans attendre, à chaque fois un appel à Google.
+                Err(error) => return Ok(json!([show::note(&error)]).to_string()),
+            }
+        } else {
+            String::new()
         };
         Ok(Value::Array(tile(&routes, &home)?).to_string())
     }
@@ -329,20 +334,53 @@ fn needed<'a>(args: &'a Value, name: &str) -> Result<&'a str, String> {
     argument(args, name)?.ok_or_else(|| fill(tr("il manque « {name} »"), &[("name", name)]))
 }
 
-/// Adresse de la maison : celle des réglages, sinon celle de l'appareil, si elle est permise.
-fn address() -> Result<String, String> {
-    let written = settings().home;
-    if !written.is_empty() {
-        return Ok(written);
+/// Où est la maison, telle que l'appareil la connaît.
+fn residence() -> Result<location::Place, String> {
+    let too_little = || {
+        tr("permets « Exacte » à Google Maps dans Réglages > Applications > Permissions, pour partir de chez toi")
+            .to_owned()
+    };
+    let place = location::current().map_err(|error| match error {
+        location::Error::Denied => too_little(),
+        location::Error::Unknown => {
+            tr("indique l'adresse de la maison dans Réglages > Maison > Position").to_owned()
+        }
+    })?;
+    if place.level != location::Level::Exact {
+        return Err(too_little());
     }
-    location::current()
-        .ok()
-        .map(|place| place.address)
-        .filter(|address| !address.is_empty())
-        .ok_or_else(|| {
-            tr("indique l'adresse de la maison dans les réglages, ou permets à ce module de la connaître")
-                .to_owned()
-        })
+    if place.address.is_empty() {
+        return Err(tr(
+            "la maison n'est connue que par sa ville : ajoute son adresse complète dans Réglages > Maison > Position",
+        )
+        .to_owned());
+    }
+    Ok(place)
+}
+
+/// Adresse à chercher. Écrite à la main, elle n'a pas toujours sa ville.
+fn complete(address: &str, city: &str) -> String {
+    if city.is_empty() || address.to_lowercase().contains(&city.to_lowercase()) {
+        address.to_owned()
+    } else {
+        format!("{address}, {city}")
+    }
+}
+
+/// Point de la maison ; rien si seul le texte de son adresse est connu.
+fn point(place: &location::Place) -> Option<Place> {
+    let known = place.latitude != 0.0 || place.longitude != 0.0;
+    known.then(|| Place {
+        latitude: place.latitude,
+        longitude: place.longitude,
+        ..Place::default()
+    })
+}
+
+/// Autour de quoi chercher un lieu, à la précision permise. Sans rien, Google cherche partout.
+fn around() -> Option<Place> {
+    let given = location::current().ok().as_ref().and_then(point);
+    given.or_else(|| home(false).ok())
 }
 
 /// Lieu de la maison. Sans `insist`, un échec récent est rendu sans rappeler Google.
@@ -351,7 +389,9 @@ fn home(insist: bool) -> Result<Place, String> {
     if let Some(home) = HOME.with_borrow(Clone::clone) {
         return Ok(home);
     }
-    let (google, address) = (settings().google, address()?);
+    let google = settings().google;
+    let residence = residence()?;
+    let address = complete(&residence.address, &residence.name);
     let since = (now - HOME_AGE).as_second();
     let recent = LOST.with_borrow(Clone::clone);
     let home = if let Some(home) = store::home(&address, since)? {
@@ -364,12 +404,15 @@ fn home(insist: bool) -> Result<Place, String> {
                 return Err(error);
             }
         }
-        let found = google.locate(&address, None).and_then(|home| {
-            if TimeZone::get(&home.zone).is_ok() {
-                Ok(home)
-            } else {
-                Err(tr("fuseau horaire de la maison inconnu").to_owned())
-            }
+        let near = point(&residence);
+        let found = google.locate(&address, near.as_ref(), &residence.country);
+        let found = found.and_then(|home| {
+            home.ok_or_else(|| {
+                fill(
+                    tr("Google Maps ne trouve pas l'adresse de la maison, « {place} » : corrige-la dans Réglages > Maison > Position"),
+                    &[("place", &address)],
+                )
+            })
         });
         match found {
             Ok(home) => {
@@ -387,9 +430,8 @@ fn home(insist: bool) -> Result<Place, String> {
     Ok(home)
 }
 
-fn zone(home: &Place) -> TimeZone {
-    // Vérifié quand la maison est trouvée.
-    TimeZone::get(&home.zone).unwrap_or(TimeZone::UTC)
+fn zone() -> TimeZone {
+    settings().zone.unwrap_or(TimeZone::UTC)
 }
 
 /// Jour de Google, sur lequel se comptent ses limites.
@@ -443,15 +485,16 @@ fn is_vague(text: &str) -> bool {
     matches!((words.next(), words.next()), (Some(word), None) if PLACES.contains(&word))
 }
 
-/// Situe un lieu dit par la personne, près de la maison.
-fn find(google: &Google, text: &str, home: &Place) -> Result<Place, String> {
+/// Situe un lieu dit par la personne, d'abord autour de `near`.
+fn find(google: &Google, text: &str, near: Option<&Place>) -> Result<Place, String> {
     if is_vague(text) {
         return Err(fill(
             tr("« {place} » est trop vague : il faut l'adresse"),
             &[("place", text)],
         ));
     }
-    google.locate(text, Some(home))
+    let found = google.locate(text, near, "")?;
+    found.ok_or_else(|| fill(tr("lieu introuvable : {place}"), &[("place", text)]))
 }
 
 fn named<'a>(routes: &'a [Route], name: &str) -> Option<&'a Route> {
@@ -463,27 +506,29 @@ fn named<'a>(routes: &'a [Route], name: &str) -> Option<&'a Route> {
 
 fn find_place(args: &Value) -> Result<Reply, String> {
     let query = needed(args, "query")?;
-    let home = home(true)?;
     let google = settings().google;
-    let found = google.search(query, Some(&home), true)?;
-    let best = google::place(&found[0]);
+    let found = google.search(query, around().as_ref(), "", true)?;
+    let Some(first) = found.first() else {
+        return Err(fill(tr("lieu introuvable : {place}"), &[("place", query)]));
+    };
+    let best = google::place(first);
     let map = best.and_then(|place| google.map("", &[(place.latitude, place.longitude)]));
-    let (summary, widgets) = show::about(&found, map.as_deref(), Timestamp::now(), &zone(&home));
+    let (summary, widgets) = show::about(&found, map.as_deref(), Timestamp::now(), &zone());
     Ok(reply(summary, widgets))
 }
 
 fn travel_time(args: &Value) -> Result<Reply, String> {
     let destination = needed(args, "destination")?;
     let origin = argument(args, "origin")?;
-    let home = home(true)?;
     let google = settings().google;
     let routes = store::routes()?;
+    let near = around();
     let resolve = |text: &str| -> Result<Place, String> {
         if is_home(text) {
             return Ok(Place {
                 name: tr("la maison").to_owned(),
-                address: address()?,
-                ..home.clone()
+                address: residence()?.address,
+                ..home(true)?
             });
         }
         if let Some(route) = named(&routes, text) {
@@ -494,7 +539,7 @@ fn travel_time(args: &Value) -> Result<Reply, String> {
                 ..Place::default()
             });
         }
-        find(&google, text, &home)
+        find(&google, text, near.as_ref())
     };
     let from = resolve(origin.unwrap_or("home"))?;
     let to = resolve(destination)?;
@@ -504,7 +549,7 @@ fn travel_time(args: &Value) -> Result<Reply, String> {
         .drive(&from.id, &to.id, None)?
         .ok_or_else(|| tr("aucune route en voiture vers ce lieu").to_owned())?;
     let map = google.map(&drive.line, &google::ends(&drive.line));
-    let zone = zone(&home);
+    let zone = zone();
     let moment = Moment {
         now: Timestamp::now(),
         zone: &zone,
@@ -520,25 +565,21 @@ fn list_routes() -> Result<Reply, String> {
         return Ok(reply(tr("Aucun trajet régulier.").to_owned(), Vec::new()));
     }
     let mut facts: Vec<String> = routes.iter().map(show::describe).collect();
-    // La liste reste utile sans Google.
-    if let Ok(home) = home(false) {
-        let zone = zone(&home);
-        let margin = settings().margin;
-        let trips = trips(&routes, Timestamp::now(), &zone)?;
-        let next = trips.first().and_then(|trip| {
-            let leave =
-                WATCHES.with_borrow(|watches| watches.get(&trip.key())?.leave(trip, margin));
-            Some((trip, leave?))
-        });
-        if let Some((trip, leave)) = next {
-            facts.push(fill(
-                tr("Prochain départ : {name}, à {time}"),
-                &[
-                    ("name", &trip.route.name),
-                    ("time", &show::time(leave, &zone)),
-                ],
-            ));
-        }
+    let zone = zone();
+    let margin = settings().margin;
+    let trips = trips(&routes, Timestamp::now(), &zone)?;
+    let next = trips.first().and_then(|trip| {
+        let leave = WATCHES.with_borrow(|watches| watches.get(&trip.key())?.leave(trip, margin));
+        Some((trip, leave?))
+    });
+    if let Some((trip, leave)) = next {
+        facts.push(fill(
+            tr("Prochain départ : {name}, à {time}"),
+            &[
+                ("name", &trip.route.name),
+                ("time", &show::time(leave, &zone)),
+            ],
+        ));
     }
     Ok(reply(facts.join(". ") + ".", vec![show::list(&routes)]))
 }
@@ -571,11 +612,11 @@ fn save_route(args: &Value) -> Result<Reply, String> {
         }
         _ => known.map_or(Days::WEEK, |route| route.days),
     };
-    let home = home(true)?;
     let google = settings().google;
+    let near = around();
     let mut found = None;
     let mut resolve = |text: &str| -> Result<Stop, String> {
-        let place = find(&google, text, &home)?;
+        let place = find(&google, text, near.as_ref())?;
         let stop = Stop {
             text: text.to_owned(),
             id: place.id.clone(),
@@ -591,19 +632,18 @@ fn save_route(args: &Value) -> Result<Reply, String> {
     let destination = match argument(args, "destination")? {
         Some(text) if is_home(text) => Stop {
             text: tr("la maison").to_owned(),
-            id: home.id.clone(),
+            id: home(true)?.id,
         },
         Some(text) => resolve(text)?,
         None => known
             .map(|route| route.destination.clone())
             .ok_or_else(|| tr("il manque la destination").to_owned())?,
     };
-    if destination.id
-        == origin
-            .as_ref()
-            .map_or(&home.id, |origin| &origin.id)
-            .as_str()
-    {
+    let from = match &origin {
+        Some(origin) => origin.id.clone(),
+        None => home(true)?.id,
+    };
+    if destination.id == from {
         return Err(tr("le départ et l'arrivée sont au même endroit").to_owned());
     }
     let route = Route {
@@ -686,10 +726,10 @@ fn withdraw(channel: &str, id: &str) {
     }
 }
 
-/// Suit le trafic, prévient au besoin, et dessine la tuile.
-fn tile(routes: &[Route], home: &Place) -> Result<Vec<Value>, String> {
+/// Suit le trafic, prévient au besoin, et dessine la tuile. `home` est la maison, chez Google.
+fn tile(routes: &[Route], home: &str) -> Result<Vec<Value>, String> {
     let now = Timestamp::now();
-    let zone = zone(home);
+    let zone = zone();
     let Settings { google, margin, .. } = settings();
     let trips = trips(routes, now, &zone)?;
     let today = today_at_google();
@@ -749,21 +789,17 @@ fn tile(routes: &[Route], home: &Place) -> Result<Vec<Value>, String> {
 }
 
 /// Redemande le trafic d'un trajet.
-fn look(
-    trip: &Trip,
-    watch: &mut Watch,
-    google: &Google,
-    home: &Place,
-    margin: i64,
-    now: Timestamp,
-) {
+fn look(trip: &Trip, watch: &mut Watch, google: &Google, home: &str, margin: i64, now: Timestamp) {
     let origin = trip.route.origin.as_ref();
-    let origin = origin.map_or(&home.id, |origin| &origin.id);
+    let origin = origin.map_or(home, |origin| &origin.id);
+    // La maison a pu changer de place depuis que le trajet est gardé.
+    let destination = if is_home(&trip.route.destination.text) {
+        home
+    } else {
+        &trip.route.destination.id
+    };
     let departure = watch.departure(trip, margin, now);
-    watch.note(
-        google.drive(origin, &trip.route.destination.id, departure),
-        now,
-    );
+    watch.note(google.drive(origin, destination, departure), now);
 }
 
 /// Dessine la carte une fois, puis seulement si Google propose une autre route.
@@ -825,6 +861,31 @@ fn send(channel: &str, id: &str, title: &str, body: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn une_adresse_ecrite_a_la_main_recoit_sa_ville() {
+        assert_eq!(complete("12 rue Exemple", "Alma"), "12 rue Exemple, Alma");
+        assert_eq!(
+            complete("12 rue Exemple, ALMA, Québec", "Alma"),
+            "12 rue Exemple, ALMA, Québec"
+        );
+        assert_eq!(complete("12 rue Exemple", ""), "12 rue Exemple");
+    }
+
+    #[test]
+    fn une_maison_sans_coordonnees_n_est_pas_dans_l_ocean() {
+        let mut place = location::Place {
+            level: location::Level::Exact,
+            latitude: 0.0,
+            longitude: 0.0,
+            country: String::new(),
+            name: String::new(),
+            address: "12 rue Exemple".to_owned(),
+        };
+        assert_eq!(point(&place), None);
+        place.longitude = -71.65;
+        assert_eq!(point(&place).unwrap().longitude, -71.65);
+    }
 
     #[test]
     fn reconnait_un_lieu_trop_vague() {

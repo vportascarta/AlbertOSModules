@@ -2,6 +2,15 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.6.0
+
+- L’adresse de la maison se règle seulement dans Réglages > Maison > Position, même écrite à la main : le champ de l’application disparaît. Permets « Exacte » à Google Maps pour que tes trajets partent de chez toi.
+- Google cherche ton adresse dans ton pays, autour de la position de la maison, et non plus dans le monde entier.
+- Si l’adresse manque, l’application dit pourquoi : la permission, ou l’adresse à compléter.
+- Chercher un lieu, ou un trajet entre deux autres endroits, marche sans l’adresse de la maison.
+- Un trajet qui revient à la maison suit un changement d’adresse.
+- Le fuseau horaire est celui de l’appareil.
+
 ## 0.5.0
 
 - Laisse l’adresse de la maison vide : tes trajets partent de celle de Maison > Position, si tu le permets.

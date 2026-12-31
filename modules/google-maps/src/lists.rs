@@ -7,7 +7,7 @@ use crate::bindings::exports::albertos::module::guest::Reply;
 use crate::plan::{self, Days, NAMES, Route, Stop};
 use crate::show::{self, fill};
 use crate::traductions::{all, tr};
-use crate::{MAX_ROUTES, argument, find, forget, home, is_home, needed, settings, store};
+use crate::{MAX_ROUTES, argument, around, find, forget, home, is_home, needed, settings, store};
 
 pub fn describe() -> Value {
     let days = [
@@ -141,8 +141,8 @@ fn read(args: &Value) -> Result<Route, String> {
 /// Situe les lieux, et rend ce que la personne doit reconnaître avant d'enregistrer.
 pub fn check(args: &Value) -> Result<Reply, String> {
     let route = read(args)?;
-    let home = home(true)?;
     let google = settings().google;
+    let near = around();
     let mut values = args["values"].clone();
     let mut notes = Vec::new();
     let mut ids = Vec::new();
@@ -157,15 +157,16 @@ pub fn check(args: &Value) -> Result<Reply, String> {
     for (key, label, stop) in stops {
         let Some(stop) = stop else {
             values[key] = "".into();
-            ids.push(home.id.clone());
+            ids.push(home(true)?.id);
             continue;
         };
         if is_home(&stop.text) {
-            values[key] = home.id.as_str().into();
-            ids.push(home.id.clone());
+            let home = home(true)?.id;
+            values[key] = home.as_str().into();
+            ids.push(home);
             continue;
         }
-        let place = find(&google, &stop.text, &home)?;
+        let place = find(&google, &stop.text, near.as_ref())?;
         // Google donne souvent la rue comme nom : ne la répète pas.
         let found = if place.address.starts_with(&place.name) {
             place.address

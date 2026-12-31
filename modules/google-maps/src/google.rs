@@ -70,12 +70,13 @@ impl Drive {
 }
 
 impl Google {
-    /// Cherche un lieu, d'abord autour de `near` ; rend les réponses brutes, la meilleure
-    /// en tête. `details` ajoute heures, téléphone, site et note.
+    /// Cherche un lieu, d'abord autour de `near` et selon les usages de `country` ; rend les
+    /// réponses brutes, la meilleure en tête. `details` ajoute heures, téléphone, site et note.
     pub fn search(
         &self,
         query: &str,
         near: Option<&Place>,
+        country: &str,
         details: bool,
     ) -> Result<Vec<Value>, String> {
         let mut body = json!({
@@ -89,18 +90,26 @@ impl Google {
                 "radius": NEARBY,
             } });
         }
+        if country.len() == 2 {
+            body["regionCode"] = country.into();
+        }
         let mask = if details { DETAILS } else { POSITION };
         let mut answer = self.post(PLACES, "/v1/places:searchText", mask, &body)?;
         match answer["places"].take() {
-            Value::Array(places) if !places.is_empty() => Ok(places),
-            _ => Err(tr("lieu introuvable : {place}").replace("{place}", query)),
+            Value::Array(places) => Ok(places),
+            _ => Ok(Vec::new()),
         }
     }
 
-    /// Situe un lieu.
-    pub fn locate(&self, query: &str, near: Option<&Place>) -> Result<Place, String> {
-        let places = self.search(query, near, false)?;
-        place(&places[0]).ok_or_else(|| tr("lieu introuvable : {place}").replace("{place}", query))
+    /// Situe un lieu ; rien si Google ne le connaît pas.
+    pub fn locate(
+        &self,
+        query: &str,
+        near: Option<&Place>,
+        country: &str,
+    ) -> Result<Option<Place>, String> {
+        let places = self.search(query, near, country, false)?;
+        Ok(places.first().and_then(place))
     }
 
     /// Trajet entre deux lieux, par leur identifiant ; rien si aucune route n'y mène. Sans

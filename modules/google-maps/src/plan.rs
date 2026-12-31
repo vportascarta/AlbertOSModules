@@ -57,6 +57,13 @@ pub struct Route {
     pub arrive: i16,
 }
 
+impl Route {
+    /// Vrai si le trajet part de la maison ou y mène.
+    pub fn needs_home(&self) -> bool {
+        self.origin.is_none() || crate::is_home(&self.destination.text)
+    }
+}
+
 /// Jours de la semaine, un bit chacun, lundi d'abord.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Days(pub u8);
