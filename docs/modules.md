@@ -298,8 +298,14 @@ Règles à connaître :
 | `text` (par défaut) | Texte | Le texte |
 | `secret` | Masqué, jamais réaffiché | Un identifiant, jamais le secret, ou un texte vide. Voir [les secrets](#les-secrets) |
 | `url` | Adresse | L'adresse. L'enregistrer permet aussi son hôte, pour les moyens de `"for"` ; `"ports": "all"` permet tous les ports de cet appareil. `"find"` y ajoute une [recherche](#chercher-un-appareil) |
+| `email` | Adresse de courriel | Le texte |
+| `number` | Nombre entier et positif ; `"decimal": true` permet la virgule, `"negative": true` le signe | Le nombre, avec un point : `-1.5` |
+| `time` | Heure | `08:45`, toujours sur 24 heures |
+| `date` | Calendrier | `2027-01-14` |
 | `choice` | Liste, d'après `options` | Le `value` choisi |
 | `toggle` | Interrupteur | `yes` ou `no` |
+
+`email`, `number`, `time` et `date` choisissent le clavier de l'écran. Ils demandent AlbertOS 0.17.0-beta.2 dans un réglage : une version plus ancienne refuse le module. Un champ peut rester vide. Vérifie quand même la valeur.
 
 Ajoute `"hint"` pour expliquer un réglage sous son champ, surtout ce qui se passe s'il reste vide, et `"tool": "next_buses"` pour le ranger sous un outil.
 
@@ -677,7 +683,7 @@ Un réglage a une seule valeur. Pour des éléments qu'on ajoute, change et reti
 }]
 ```
 
-`kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many`, `toggle` (`yes` ou `no`), `url` ou `secret`. `many` donne un tableau de textes, les autres un texte. Quatre listes au plus.
+`kind` vaut `text` (par défaut), `time` (`08:45`), `choice`, `many`, `toggle` (`yes` ou `no`), `url`, `secret`, ou `email`, `number` et `date` comme dans un réglage. `many` donne un tableau de textes, les autres un texte. Quatre listes au plus.
 
 - **`url`** permet son hôte, comme un réglage : pendant `check` et `save`, puis pour de bon une fois l'élément enregistré. Il prend les mêmes `for`, `ports` et `find`.
 - **`secret`** est gardé par AlbertOS, pas par toi. Son identifiant arrive dans les `values` de `check` et de `save`, le temps de ce geste, puis dans `configure`, sous `lists.LISTE.ID.CHAMP`. Ne garde pas le premier. Il est oublié si l'adresse change.
