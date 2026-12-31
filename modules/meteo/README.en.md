@@ -20,8 +20,9 @@ RainViewer is free for personal or educational use. Map: © [OpenStreetMap](http
 
 ## Settings
 
-- **City:** the one on the home page, and for questions where you don't name any. Empty, it is where home is: set it in **Home > Location**, and allow the module to know it.
 - **Radar map area:** from near (about 100 km around the city) to very wide (about 800 km).
+
+The home page shows the weather at home, and so do questions without a city. Say where home is in **Settings > Home > Location**, and allow Weather to know it in **Settings > Applications > Permissions**.
 
 ## Your data
 

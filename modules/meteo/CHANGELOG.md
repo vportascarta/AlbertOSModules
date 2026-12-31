@@ -2,6 +2,11 @@
 
 Écrit par `scripts/version.py` d'après `nouveautes.json`.
 
+## 0.7.0
+
+- La ville se règle seulement dans Réglages > Maison > Position : le champ de l’application disparaît. Si tu t’en servais, indique ta ville là-bas et permets à Météo de la connaître.
+- Une position écrite à la main, sans coordonnées, donne aussi la météo : la ville suffit.
+
 ## 0.6.0
 
 - Le module ne demande que la ville de la maison, jamais son adresse. Tu peux lui en donner moins, à 10 km près.

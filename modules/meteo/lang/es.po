@@ -58,8 +58,8 @@ msgstr "Domingo"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Da el tiempo actual y la previsión de los próximos días. Sin ciudad, usa la de la casa."
 
-msgid "Donner la météo de la maison sans demander la ville"
-msgstr "Dar el tiempo de la casa sin pedir la ciudad"
+msgid "Donner la météo de la maison"
+msgstr "Dar el tiempo de la casa"
 
 msgid "Image radar"
 msgstr "Imagen de radar"
@@ -145,12 +145,6 @@ msgstr "Muy amplia (unos 800 km alrededor)"
 msgid "Vendredi"
 msgstr "Viernes"
 
-msgid "Vide : là où est la maison, réglé dans Maison > Position."
-msgstr "Vacío: donde está la casa, ajustado en Casa > Ubicación."
-
-msgid "Ville"
-msgstr "Ciudad"
-
 msgid "Ville, seulement si la personne en nomme une"
 msgstr "Ciudad, solo si la persona nombra una"
 
@@ -160,14 +154,17 @@ msgstr "falta la imagen de radar"
 msgid "image radar illisible"
 msgstr "imagen de radar ilegible"
 
-msgid "indique une ville dans les réglages, ou la position de la maison"
-msgstr "indica una ciudad en los ajustes, o la ubicación de la casa"
+msgid "indique où est la maison dans Réglages > Maison > Position"
+msgstr "indica dónde está la casa en Ajustes > Casa > Ubicación"
 
-msgid "indique une ville dans les réglages, ou permets de connaître la position de la maison"
-msgstr "indica una ciudad en los ajustes, o permite conocer la ubicación de la casa"
+msgid "la position de la maison est incomplète : ajoute sa ville ou ses coordonnées dans Réglages > Maison > Position"
+msgstr "la ubicación de la casa está incompleta: añade su ciudad o sus coordenadas en Ajustes > Casa > Ubicación"
 
 msgid "maintenant : "
 msgstr "ahora: "
+
+msgid "permets la position de la maison à Météo dans Réglages > Applications > Permissions"
+msgstr "permite a Tiempo conocer la ubicación de la casa en Ajustes > Aplicaciones > Permisos"
 
 msgid "ressenti"
 msgstr "sensación de"

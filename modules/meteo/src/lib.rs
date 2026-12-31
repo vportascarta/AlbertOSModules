@@ -55,11 +55,9 @@ impl Guest for Meteo {
                     { "host": "tilecache.rainviewer.com", "why": all("Image radar") },
                     { "host": "ows.terrestris.de", "why": all("Carte sous l'image radar") },
                 ] },
-                { "name": "location", "level": "city", "optional": true, "why": all("Donner la météo de la maison sans demander la ville") },
+                { "name": "location", "level": "city", "optional": true, "why": all("Donner la météo de la maison") },
             ],
             "settings": [
-                { "key": "city", "label": all("Ville"),
-                  "hint": all("Vide : là où est la maison, réglé dans Maison > Position.") },
                 {
                     "key": "map", "label": all("Étendue de la carte radar"), "kind": "choice",
                     "default": "region",
@@ -104,17 +102,15 @@ impl Guest for Meteo {
         speak(&language);
         LANGUAGE.set(language);
         STYLE.set(Some(radar::Style::read(&config)));
-        let name = config["city"].as_str().unwrap_or_default().trim();
         // Les coordonnées viendront au premier besoin : le réseau peut être encore absent.
         HOME.set(None);
-        CITY.set(name.to_owned());
         Ok(())
     }
 
     fn call(tool: String, args: String) -> Result<Reply, String> {
         let args = parse(&args)?;
         let place = match args["city"].as_str().map(str::trim) {
-            Some(city) if !city.is_empty() => locate(city)?,
+            Some(city) if !city.is_empty() => locate(city, "")?,
             _ => home()?,
         };
         if tool == "radar" {
@@ -192,7 +188,6 @@ bindings::export!(Meteo with_types_in bindings);
 thread_local! {
     /// Langue des noms de lieux ; le service en connaît plus que ce module.
     static LANGUAGE: RefCell<String> = RefCell::new("fr".to_owned());
-    static CITY: RefCell<String> = const { RefCell::new(String::new()) };
     static STYLE: Cell<Option<radar::Style>> = const { Cell::new(None) };
 }
 
@@ -215,12 +210,7 @@ fn home() -> Result<Place, String> {
     if let Some(place) = HOME.with_borrow(Clone::clone) {
         return Ok(place);
     }
-    let city = CITY.with_borrow(Clone::clone);
-    let place = if city.is_empty() {
-        here()?
-    } else {
-        locate(&city)?
-    };
+    let place = here()?;
     HOME.set(Some(place.clone()));
     Ok(place)
 }
@@ -229,13 +219,24 @@ fn home() -> Result<Place, String> {
 fn here() -> Result<Place, String> {
     let place = location::current().map_err(|error| match error {
         location::Error::Denied => tr(
-            "indique une ville dans les réglages, ou permets de connaître la position de la maison",
+            "permets la position de la maison à Météo dans Réglages > Applications > Permissions",
         )
         .to_owned(),
         location::Error::Unknown => {
-            tr("indique une ville dans les réglages, ou la position de la maison").to_owned()
+            tr("indique où est la maison dans Réglages > Maison > Position").to_owned()
         }
     })?;
+    // Écrite à la main, la position n'a pas toujours ses coordonnées : zéro partout, elle
+    // serait dans l'océan.
+    if place.latitude == 0.0 && place.longitude == 0.0 {
+        if place.name.is_empty() {
+            return Err(tr(
+                "la position de la maison est incomplète : ajoute sa ville ou ses coordonnées dans Réglages > Maison > Position",
+            )
+            .to_owned());
+        }
+        return locate(&place.name, &place.country);
+    }
     let name = if place.name.is_empty() {
         tr("Maison").to_owned()
     } else {
@@ -248,9 +249,14 @@ fn here() -> Result<Place, String> {
     })
 }
 
-fn locate(city: &str) -> Result<Place, String> {
+/// Situe une ville, dans `country` s'il est donné : bien des villes portent le même nom.
+fn locate(city: &str, country: &str) -> Result<Place, String> {
+    let country = match country {
+        "" => String::new(),
+        code => format!("&countryCode={}", encode(code)),
+    };
     let found = get(&format!(
-        "https://geocoding-api.open-meteo.com/v1/search?count=1&language={}&name={}",
+        "https://geocoding-api.open-meteo.com/v1/search?count=1&language={}&name={}{country}",
         encode(&LANGUAGE.with_borrow(Clone::clone)),
         encode(city)
     ))?;

@@ -1,4 +1,11 @@
 {
+  "0.7.0": {
+    "fr": ["La ville se règle seulement dans Réglages > Maison > Position : le champ de l’application disparaît. Si tu t’en servais, indique ta ville là-bas et permets à Météo de la connaître.", "Une position écrite à la main, sans coordonnées, donne aussi la météo : la ville suffit."],
+    "en": ["The city is set only in Settings > Home > Location: the application’s own field is gone. If you used it, enter your city there and allow Weather to know it.", "A location typed by hand, without coordinates, gives the weather too: the city is enough."],
+    "es": ["La ciudad se ajusta solo en Ajustes > Casa > Ubicación: el campo de la aplicación desaparece. Si lo usabas, indica tu ciudad allí y permite que Tiempo la conozca.", "Una ubicación escrita a mano, sin coordenadas, también da el tiempo: basta con la ciudad."],
+    "it": ["La città si imposta solo in Impostazioni > Casa > Posizione: il campo dell’applicazione scompare. Se lo usavi, indica lì la tua città e consenti a Meteo di conoscerla.", "Anche una posizione scritta a mano, senza coordinate, dà il meteo: basta la città."],
+    "pt": ["A cidade é definida só em Configurações > Casa > Localização: o campo do aplicativo desaparece. Se você o usava, indique sua cidade lá e permita que o Tempo a conheça.", "Uma localização digitada à mão, sem coordenadas, também dá o tempo: basta a cidade."]
+  },
   "0.6.0": {
     "fr": ["Le module ne demande que la ville de la maison, jamais son adresse. Tu peux lui en donner moins, à 10 km près.", "Le module suit le contrat v1.beta4 : il demande AlbertOS 0.17.0. Tes réglages restent."],
     "en": ["The module only asks for your home’s city, never its address. You can give it less, to within 10 km.", "The module follows contract v1.beta4: it needs AlbertOS 0.17.0. Your settings stay."],

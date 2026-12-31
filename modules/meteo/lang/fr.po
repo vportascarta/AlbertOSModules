@@ -58,8 +58,8 @@ msgstr "Dimanche"
 msgid "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 msgstr "Donne la météo actuelle et les prévisions des prochains jours. Sans ville, utilise celle de la maison."
 
-msgid "Donner la météo de la maison sans demander la ville"
-msgstr "Donner la météo de la maison sans demander la ville"
+msgid "Donner la météo de la maison"
+msgstr "Donner la météo de la maison"
 
 msgid "Image radar"
 msgstr "Image radar"
@@ -145,12 +145,6 @@ msgstr "Très large (environ 800 km autour)"
 msgid "Vendredi"
 msgstr "Vendredi"
 
-msgid "Vide : là où est la maison, réglé dans Maison > Position."
-msgstr "Vide : là où est la maison, réglé dans Maison > Position."
-
-msgid "Ville"
-msgstr "Ville"
-
 msgid "Ville, seulement si la personne en nomme une"
 msgstr "Ville, seulement si la personne en nomme une"
 
@@ -160,14 +154,17 @@ msgstr "image radar absente"
 msgid "image radar illisible"
 msgstr "image radar illisible"
 
-msgid "indique une ville dans les réglages, ou la position de la maison"
-msgstr "indique une ville dans les réglages, ou la position de la maison"
+msgid "indique où est la maison dans Réglages > Maison > Position"
+msgstr "indique où est la maison dans Réglages > Maison > Position"
 
-msgid "indique une ville dans les réglages, ou permets de connaître la position de la maison"
-msgstr "indique une ville dans les réglages, ou permets de connaître la position de la maison"
+msgid "la position de la maison est incomplète : ajoute sa ville ou ses coordonnées dans Réglages > Maison > Position"
+msgstr "la position de la maison est incomplète : ajoute sa ville ou ses coordonnées dans Réglages > Maison > Position"
 
 msgid "maintenant : "
 msgstr "maintenant : "
+
+msgid "permets la position de la maison à Météo dans Réglages > Applications > Permissions"
+msgstr "permets la position de la maison à Météo dans Réglages > Applications > Permissions"
 
 msgid "ressenti"
 msgstr "ressenti"
